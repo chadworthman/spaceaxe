@@ -1,0 +1,80 @@
+{
+  "models": [
+    {
+      "name": "Clean \u00b7 Roland JC-120",
+      "file": "presets/models/jc.nam",
+      "credit": "TONE3000 (MIT)",
+      "cab": "Celestion"
+    },
+    {
+      "name": "Clean \u00b7 Fender Deluxe Reverb",
+      "file": "presets/models/deluxe-a2.nam",
+      "credit": "TONE3000 (MIT)",
+      "cab": "Eminence"
+    },
+    {
+      "name": "Chime \u00b7 Vox AC10",
+      "file": "presets/models/ac10.nam",
+      "credit": "TONE3000 (MIT)",
+      "cab": "Celestion"
+    },
+    {
+      "name": "Crunch \u00b7 Marshall JCM800",
+      "file": "presets/models/jcm.nam",
+      "credit": "TONE3000 (MIT)",
+      "cab": "Celestion"
+    },
+    {
+      "name": "Overdrive \u00b7 Dumble ODS",
+      "file": "presets/models/dumble.nam",
+      "credit": "TONE3000 (MIT)",
+      "cab": "Eminence"
+    },
+    {
+      "name": "High gain \u00b7 Boosted EVH 5153",
+      "file": "presets/models/5153.nam",
+      "credit": "pippress / TONE3000 (MIT)",
+      "cab": "Celestion"
+    },
+    {
+      "name": "High gain \u00b7 Omega Obsidian",
+      "file": "presets/models/obsidian.nam",
+      "credit": "Steven Atkinson (MIT)",
+      "cab": "Mesa"
+    },
+    {
+      "name": "Ampeg V-2",
+      "file": "presets/models/ampeg.nam",
+      "credit": "TONE3000 (MIT)",
+      "cab": "Ampeg"
+    },
+    {
+      "name": "Bass \u00b7 Joel Jaffe's bass rig",
+      "file": "presets/models/bass-rig.nam",
+      "credit": "Joel A. Jaffe (MIT)",
+      "cab": "Ampeg"
+    }
+  ],
+  "irs": [
+    {
+      "name": "Celestion",
+      "file": "presets/irs/celestion.wav",
+      "credit": "TONE3000 (MIT)"
+    },
+    {
+      "name": "Eminence",
+      "file": "presets/irs/eminence.wav",
+      "credit": "TONE3000 (MIT)"
+    },
+    {
+      "name": "Mesa",
+      "file": "presets/irs/mesa.wav",
+      "credit": "TONE3000 (MIT)"
+    },
+    {
+      "name": "Ampeg",
+      "file": "presets/irs/ampeg.wav",
+      "credit": "TONE3000 (MIT)"
+    }
+  ]
+}

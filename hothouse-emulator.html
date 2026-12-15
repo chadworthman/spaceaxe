@@ -15,11 +15,26 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--warn);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{max-width:1240px;margin:0 auto;padding:24px 20px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header{max-width:1720px;margin:0 auto;padding:24px 20px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
 header p{margin:0;color:var(--dim);max-width:62ch}
-main{max-width:1240px;margin:0 auto;padding:12px 20px 40px}
-.bottom{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:900px){.bottom{grid-template-columns:minmax(0,1fr)}}
+main{max-width:1720px;margin:0 auto;padding:12px 20px 40px}
+.row2{display:grid;grid-template-columns:auto minmax(380px,1fr);gap:24px;align-items:stretch}
+.row2>section{min-width:0}
+@media(max-width:1380px){.row2{grid-template-columns:minmax(0,1fr)}}
+.row2 .card[aria-label="Patch code"]{display:flex;flex-direction:column}
+.row2 .card[aria-label="Patch code"] textarea{flex:1;min-height:360px}
+.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;margin-bottom:22px}
+@media(max-width:1100px){.top{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}}
+.top .card{padding:12px 14px}
+.top .card h2{font-size:15px;margin:0 0 8px}
+.top .btn{min-height:38px;padding:6px 11px;font-size:14px}
+.top select,.top .num{min-height:38px;padding:6px 8px;font-size:14px}
+.top .row{gap:8px}
+.top .meters{margin-top:8px}
+.top #status{font-size:12px;margin-top:6px}
+.top .amprow{margin-top:8px;gap:6px 8px}
+.top #ampst{margin-top:6px}
 
 /* ---------- chain ---------- */
 .chainbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -29,7 +44,8 @@ main{max-width:1240px;margin:0 auto;padding:12px 20px 40px}
 .vbtn{background:#2c3036;border:1px solid var(--line);padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;color:var(--dim)}
 .vbtn:first-child{border-radius:8px 0 0 8px}.vbtn:last-child{border-radius:0 8px 8px 0;border-left:0}
 .vbtn[aria-pressed="true"]{background:#3a3f46;color:var(--ink);font-weight:700}
-.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),320px));justify-content:center;gap:24px;margin-bottom:28px}
+.chain{display:grid;grid-template-columns:repeat(3,300px);justify-content:start;gap:20px;margin-bottom:28px}
+@media(max-width:1000px){.chain{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),300px));justify-content:center}}
 .pslot{display:flex;flex-direction:column;gap:10px}
 .pbar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
 .pbar .pn{font:600 12px "JetBrains Mono",monospace;color:var(--dim);margin-right:auto}
@@ -43,11 +59,11 @@ main{max-width:1240px;margin:0 auto;padding:12px 20px 40px}
 .mini{background:#2c3036;border:1px solid var(--line);border-radius:7px;min-width:40px;min-height:36px;padding:4px 10px;cursor:pointer;font-size:13px;color:var(--ink)}
 .mini[data-act=left],.mini[data-act=right]{font-size:18px;line-height:1}
 .mini:disabled{opacity:.35;cursor:default}
-.addp{border:2px dashed var(--line);border-radius:14px;background:none;color:var(--dim);font-size:16px;font-weight:600;min-height:200px;cursor:pointer;max-width:320px;width:100%}
+.addp{border:2px dashed var(--line);border-radius:14px;background:none;color:var(--dim);font-size:16px;font-weight:600;min-height:200px;cursor:pointer;max-width:300px;width:100%}
 .addp:hover{color:var(--ink);border-color:#555b63}
 
 /* ---------- pedal: enclosure ---------- */
-.pedal{background:linear-gradient(160deg,var(--en1,var(--enamel)),var(--en2,var(--enamel2)));border-radius:12px;padding:20px 16px 22px;box-shadow:0 2px 0 #ffffff22 inset,0 16px 32px #0008;position:relative;user-select:none;max-width:320px;margin:0 auto;width:100%;cursor:pointer}
+.pedal{background:linear-gradient(160deg,var(--en1,var(--enamel)),var(--en2,var(--enamel2)));border-radius:12px;padding:20px 16px 22px;box-shadow:0 2px 0 #ffffff22 inset,0 16px 32px #0008;position:relative;user-select:none;max-width:300px;margin:0 auto;width:100%;cursor:pointer}
 .pslot.sel .pedal{outline:2px solid var(--warn);outline-offset:5px}
 .pedal>*{position:relative;z-index:1}
 .pedal .name{font-weight:800;font-stretch:125%;letter-spacing:.02em;font-size:18px;color:#fff3ec;text-align:center;margin:2px 0 14px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -67,7 +83,7 @@ main{max-width:1240px;margin:0 auto;padding:12px 20px 40px}
 .led.on{background:var(--led);box-shadow:0 0 12px 3px #ff3b2faa,0 0 0 2px #0004}
 .fs{width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#f2f2f2,#8b8b8b 60%,#555);box-shadow:0 5px 0 #333,0 8px 14px #0008;touch-action:none}
 .fs:active{transform:translateY(3px);box-shadow:0 2px 0 #333,0 4px 8px #0008}
-.hint{color:var(--dim);font-size:13px;text-align:center;margin:-12px 0 24px}
+.hint{color:var(--dim);font-size:13px;margin:-14px 0 0}
 
 /* ---------- pedal: board view ---------- */
 .traces{position:absolute!important;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:0!important}
@@ -119,7 +135,7 @@ select{background:#111316;border:1px solid var(--line);border-radius:8px;padding
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok) 70%,var(--warn) 88%,var(--led))}
 .mono{font:12px "JetBrains Mono",monospace}
 #status{font-size:14px;color:var(--dim);margin-top:10px}
-textarea{width:100%;min-height:420px;background:#0d0f11;color:#dfe3e8;border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.5 "JetBrains Mono",monospace;tab-size:2;resize:vertical}
+textarea{width:100%;min-height:360px;background:#0d0f11;color:#dfe3e8;border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.5 "JetBrains Mono",monospace;tab-size:2;resize:vertical}
 #err{font:13px "JetBrains Mono",monospace;margin-top:8px;white-space:pre-wrap}
 #err.bad{color:#ff8a7a}#err.good{color:var(--ok)}
 label.small{font-size:14px;color:var(--dim)}
@@ -139,12 +155,12 @@ label.small{font-size:14px;color:var(--dim)}
 
 /* ---------- tuner ---------- */
 #tun[aria-pressed="true"]{background:var(--enamel);border-color:var(--enamel);color:#fff;font-weight:700}
-.strobe{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:14px;align-items:center}
+.strobe{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:14px;align-items:center}
 .scw{position:relative}
-#scv{width:100%;height:126px;display:block;border-radius:8px;background:#121417;box-shadow:inset 0 0 0 1px #2a2e34}
+#scv{width:100%;height:84px;display:block;border-radius:8px;background:#121417;box-shadow:inset 0 0 0 1px #2a2e34}
 .scw span{position:absolute;bottom:3px;font-size:13px;color:#6d727a}.scw .fl{left:8px}.scw .sh{right:8px}
 .tread{text-align:center}
-.note{font-weight:800;font-size:52px;line-height:1;font-stretch:110%;color:var(--ink);transition:color .2s}
+.note{font-weight:800;font-size:40px;line-height:1;font-stretch:110%;color:var(--ink);transition:color .2s}
 .note sub{font-size:20px;font-weight:600;color:var(--dim);vertical-align:baseline;margin-left:2px}
 .note.ok{color:var(--ok)}
 #tcent{color:var(--dim);margin-top:6px;font-size:14px}
@@ -157,19 +173,7 @@ label.small{font-size:14px;color:var(--dim)}
 </header>
 
 <main>
-<section aria-label="Pedal chain">
-  <div class="chainbar">
-    <div class="flow" id="flow"></div>
-    <div class="viewsw" role="group" aria-label="View">
-      <button class="vbtn" data-v="enc" aria-pressed="true">Enclosure</button><button class="vbtn" data-v="pcb" aria-pressed="false">Board</button>
-    </div>
-  </div>
-  <div class="chain" id="chain"></div>
-  <p class="hint">Click a pedal to edit its patch. Drag knobs vertically, scroll or use arrow keys; double-click resets. Keys: 1 and 2 stomp, B board, T tuner.</p>
-</section>
-
-<div class="bottom">
-<div class="side">
+<div class="top">
   <section class="card" aria-label="Audio setup">
     <h2>Input</h2>
     <div class="row">
@@ -225,7 +229,19 @@ label.small{font-size:14px;color:var(--dim)}
   </section>
 </div>
 
-  <section class="card" aria-label="Patch code">
+<div class="row2">
+<section aria-label="Pedal chain">
+  <div class="chainbar">
+    <div class="flow" id="flow"></div>
+    <div class="viewsw" role="group" aria-label="View">
+      <button class="vbtn" data-v="enc" aria-pressed="true">Enclosure</button><button class="vbtn" data-v="pcb" aria-pressed="false">Board</button>
+    </div>
+  </div>
+  <div class="chain" id="chain"></div>
+  <p class="hint">Click a pedal to edit its patch. Drag knobs vertically, scroll or use arrow keys; double-click resets. Keys: 1 and 2 stomp, B board, T tuner.</p>
+</section>
+
+<section class="card" aria-label="Patch code">
     <h2>Patch · <span id="ptitle"></span></h2>
     <div class="row" style="margin-bottom:10px">
       <button class="btn pri" id="load">Load patch (⌘↵)</button>
@@ -236,7 +252,7 @@ label.small{font-size:14px;color:var(--dim)}
       </select>
       <button class="btn" id="copy">Copy</button>
     </div>
-    <textarea id="code" spellcheck="false" aria-label="Patch source"></textarea>
+    <textarea id="code" spellcheck="false" wrap="off" aria-label="Patch source"></textarea>
     <div id="err"></div>
   </section>
 </div>
@@ -808,8 +824,10 @@ const ampSt = (t) => { $('ampst').textContent = t; };
 function modelLabel(m) {
   try {
     const j = JSON.parse(m.text), md = j.metadata || {};
-    const gear = [md.gear_make, md.gear_model].filter(Boolean).join(' ') || md.name || '';
-    return [gear, j.architecture, j.config && j.config.layers ? j.config.layers.map((l) => l.channels).join('/') + ' ch' : ''].filter(Boolean).join(' · ');
+    const ok = (x) => x && !/null|^tz-/i.test(x);                  // skip placeholder metadata
+    const gear = [md.gear_make, md.gear_model].filter(ok).join(' ');
+    const arch = j.architecture === 'SlimmableContainer' ? 'A2' : j.architecture;
+    return [gear, arch, j.config && j.config.layers ? j.config.layers.map((l) => l.channels).join('/') + ' ch' : ''].filter(Boolean).join(' · ');
   } catch (e) { return ''; }
 }
 function renderAmp() {
@@ -885,7 +903,7 @@ async function loadAmpFile(f) {
 }
 $('mfile').addEventListener('change', () => { loadAmpFile($('mfile').files[0]); $('mfile').value = ''; });
 $('ifile').addEventListener('change', () => { loadAmpFile($('ifile').files[0]); $('ifile').value = ''; });
-// bundled presets (presets/index.json): { models: [{name, file, credit}], irs: [...] }
+// bundled presets (presets/index.json): { models: [{name, file, credit, cab}], irs: [...] }; cab names an IR
 const PRESETS = { models: [], irs: [] };
 fetch('presets/index.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((j) => {
   if (j) { PRESETS.models = j.models || []; PRESETS.irs = j.irs || []; renderAmp(); }
@@ -900,6 +918,8 @@ async function pickPreset(kind, v) {
     if (kind === 'model') {
       A.model = { name: p.name, text: await r.text(), preset: +v, credit: p.credit || '' };
       idb.set('model', A.model).catch(() => {}); renderAmp();
+      const ci = PRESETS.irs.findIndex((x) => x.name === p.cab);        // each amp preset brings its default cab
+      if (ci >= 0 && !(A.ir && A.ir.preset === ci)) await pickPreset('ir', String(ci));
       if (A.nam) engineModel(); else ampSt('Model ready. Start audio to run it.');
     } else {
       A.ir = { name: p.name, bytes: await r.arrayBuffer(), preset: +v, credit: p.credit || '' };

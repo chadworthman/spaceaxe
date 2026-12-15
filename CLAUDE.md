@@ -18,6 +18,9 @@ Custom guitar/bass effects. Prototype in the browser, then port the good ones to
   - **Chain:** up to 3 pedals in series, each with its own patch, controls and CPU meter (share of real time in the browser, not yet scaled to the Daisy). Click a pedal to edit its patch. One worklet runs the chain pedal by pedal per block.
   - **Board view** (B): stylised PCB with the Seed3, silkscreen designators and traces routed to the real control positions. It is not the actual Hothouse layout.
   - **Strobe tuner** (T): runs on the chain input. YIN picks the note, then quadrature mixers at 1×/2×/4× the note drive the strobe bands. It mutes the output by default.
+  - **Layout:** Input, Amp · Cab and Tuner are compact cards across the top. The second row holds three pedal slots and the patch editor; below 1380 px the editor drops under the pedals.
+  - **Amp presets:** `presets/index.json` lists the bundled models and IRs. Each model names its default `cab`, which loads with it. All are MIT; see `presets/CREDITS.md`. Ask TONE3000 to confirm that MIT covers their `library/` before a public launch.
+  - **Headless tests:** always launch Chrome with `--mute-audio`, or the test audio plays through the speakers.
   - **Amp · Cab:** after the chain. `.nam` models run through vendored `neural-amp-modeler-wasm` 4.1.0 (TONE3000, MIT) in `vendor/nam/`, and cab IRs through its `IrNode`. The model and IR persist in IndexedDB. The AudioContext runs at the device's native rate, because forcing a rate makes Chrome resample and adds latency. NAM models are trained at 48 kHz and the library doesn't resample, so set the interface to 48 kHz.
 
 ## Patch API (emulator)
@@ -42,7 +45,7 @@ Don't copy Strymon's algorithm, name or branding. The control map below is the C
 - **Knobs:** Decay, Mix, Pre-delay, Tone, Mod, Ensemble amount (continuous; on the Cloudburst it's a 3-position switch).
 - **T1:** Diffusion low / mid / high. On the Cloudburst, diffusion is fixed by Decay.
 - **T2:** Low end cut / flat / boost. Also fixed on the Cloudburst.
-- **T3:** Ensemble voicing: unison / +oct / oct+5th.
+- **T3:** Ensemble voice: strings / vox / a third voice, still to choose. This replaced the earlier voicing idea (unison / +oct / oct+5th). Voices are ported from petal's synth presets (`~/claude-projects/petal/site/app/index.html`, `PRESETS`) as per-sample DSP: oscillators + SVF + ADSR, which map to DaisySP `Oscillator`/`Svf`/`Adsr`.
 - **FS1:** bypass with trails.
 - **FS2:** tap = Freeze, hold = Infinite. Hothouse footswitches are momentary, so this is pure firmware.
 
