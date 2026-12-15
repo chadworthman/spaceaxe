@@ -249,6 +249,10 @@ label.small{font-size:14px;color:var(--dim)}
         <option value="" disabled selected>Bundled patches…</option>
         <option value="default">Drive → delay</option>
         <option value="patches/ambient-reverb.js">Ambient reverb</option>
+        <option value="patches/phaser.js">Phaser</option>
+        <option value="patches/chorus.js">Chorus · vibrato · flange</option>
+        <option value="patches/tremolo.js">Tremolo</option>
+        <option value="patches/rotary.js">Rotary</option>
       </select>
       <button class="btn" id="copy">Copy</button>
     </div>
@@ -490,7 +494,7 @@ const $ = (id) => document.getElementById(id);
 const DEF = $('defpatch').textContent;
 const MAX = 3;
 const PAL = [['#d4471f', '#a8350f'], ['#2a8a8a', '#1c6262'], ['#7a52c4', '#56398f']];
-const BUNDLED = { 'patches/ambient-reverb.js': 'Ambient reverb' };
+const BUNDLED = { 'patches/ambient-reverb.js': 'Ambient reverb', 'patches/phaser.js': 'Phaser', 'patches/chorus.js': 'Chorus', 'patches/tremolo.js': 'Tremolo', 'patches/rotary.js': 'Rotary' };
 let ctx = null, node = null, inGain = null, src = null, stream = null, fileBuf = null;
 
 // ---------- persistence ----------

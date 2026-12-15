@@ -14,7 +14,7 @@ Custom guitar/bass effects. Prototype in the browser, then port the good ones to
   - Run it: `python3 -m http.server 8792 --bind 127.0.0.1`, then open http://127.0.0.1:8792/hothouse-emulator.html in Chrome. The browser needs localhost for mic/interface access. Port 8791 belongs to petal and 8765 to another project.
   - Guitar goes into input 1 of the audio interface. Only channel 1 is processed. Use headphones.
   - **Load DI file…** loops a WAV for testing without a guitar.
-  - Bundled patches live in `patches/` and load from the patch picker. `patches/ambient-reverb.js` is the FDN reverb.
+  - Bundled patches live in `patches/` and load from the patch picker: `ambient-reverb.js` (FDN reverb), `phaser.js`, `chorus.js` (chorus/vibrato/flange), `tremolo.js` (amplitude/harmonic/opto) and `rotary.js`. The mod pedals use FS2 for tap tempo; the rotary uses it for slow/fast. `labels.defaults` sets each patch's starting knobs.
   - **Chain:** up to 3 pedals in series, each with its own patch, controls and CPU meter (share of real time in the browser, not yet scaled to the Daisy). Click a pedal to edit its patch. One worklet runs the chain pedal by pedal per block.
   - **Board view** (B): stylised PCB with the Seed3, silkscreen designators and traces routed to the real control positions. It is not the actual Hothouse layout.
   - **Strobe tuner** (T): runs on the chain input. YIN picks the note, then quadrature mixers at 1×/2×/4× the note drive the strobe bands. It mutes the output by default.
