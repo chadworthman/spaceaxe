@@ -1,0 +1,83 @@
+# guitar-fx: notes for Claude
+
+Custom guitar/bass effects. Prototype in the browser, then port the good ones to a Daisy Seed pedal.
+
+## Goals, in order
+
+1. **Ambient reverb pedal**: an original, more customizable take on the Strymon Cloudburst idea (modulated ambient reverb + "ensemble" pad). Current focus.
+2. **Browser pedalboard**: chain stock effects (gate, comp, drive, amp, cab, chorus, delay, reverb) plus custom pedals, for guitar and bass.
+3. **Hardware**: take proven effects to a physical pedal (Daisy Seed3).
+
+## What's here
+
+- `hothouse-emulator.html`: a virtual Hothouse pedal (6 knobs, 3 three-way toggles, 2 footswitches, 2 LEDs) with live guitar input. The patch editor is on the page, and ⌘↵ hot-reloads the patch. The default patch is drive → delay. One file, no build step.
+  - Run it: `python3 -m http.server 8792 --bind 127.0.0.1`, then open http://127.0.0.1:8792/hothouse-emulator.html in Chrome. The browser needs localhost for mic/interface access. Port 8791 belongs to petal and 8765 to another project.
+  - Guitar goes into input 1 of the audio interface. Only channel 1 is processed. Use headphones.
+  - **Load DI file…** loops a WAV for testing without a guitar.
+  - Bundled patches live in `patches/` and load from the patch picker. `patches/ambient-reverb.js` is the FDN reverb.
+
+## Patch API (emulator)
+
+The patch is a JS function body called once with `sr`. It returns `{ labels, block(k, t, fs), process(x) }`:
+
+- `k[0..5]`: knobs, 0..1.
+- `t[0..2]`: toggles, 0 = up, 1 = middle, 2 = down.
+- `fs[0..1]`: footswitches, true = engaged (latched by the host on each press).
+- `down[0..1]` (optional 4th `block` arg): physical press state, true while held. Use it for tap/hold logic, as momentary Hothouse switches need.
+- `block()`: runs once per 128-sample block (read controls here, like a Daisy AudioCallback). It can return `[led1, led2]`.
+- `process(x)`: per sample, mono in, mono out. The host clamps output to ±1 (like the hardware) and zeroes NaN/Inf.
+- Write patches so they port line for line to DaisySP C++:
+  - `let` state becomes class members.
+  - Preallocate buffers (`Float32Array`, sized from `sr`).
+  - No allocation or closures created per sample.
+
+## Ambient reverb plan (Cloudburst-style, own algorithm)
+
+Don't copy Strymon's algorithm, name or branding. The control map below is the Cloudburst's, opened up:
+
+- **Knobs:** Decay, Mix, Pre-delay, Tone, Mod, Ensemble amount (continuous; on the Cloudburst it's a 3-position switch).
+- **T1:** Diffusion low / mid / high. On the Cloudburst, diffusion is fixed by Decay.
+- **T2:** Low end cut / flat / boost. Also fixed on the Cloudburst.
+- **T3:** Ensemble voicing: unison / +oct / oct+5th.
+- **FS1:** bypass with trails.
+- **FS2:** tap = Freeze, hold = Infinite. Hothouse footswitches are momentary, so this is pure firmware.
+
+DSP:
+
+- **Reverb core:** stereo 8-line FDN (Householder or Hadamard feedback matrix), slow random modulation per line, one-pole damping in the loop (Tone), and a low shelf or HPF in the loop (Low end). Diffusion means input allpass stages. Dattorro plate is the cheaper fallback.
+- **Ensemble pad v1:** two detuned granular pitch shifters inside the feedback loop, with a slow swell and gated by an input envelope follower so the pad tracks picking dynamics. **v2:** an FFT spectral pad, which costs more CPU.
+- **Freeze:** feedback 1.0, input muted into the tank, modulation keeps running.
+- Mind the Daisy CPU budget (480 MHz M7). An FDN plus pitch shifters fits. Keep an eye on the FFT pad.
+
+Build order: reverb + knobs + Freeze first. Tune by ear in the emulator, then add the Ensemble pad.
+
+## Hardware decisions
+
+- **Brain:** Daisy Seed3 (Daisy Audio, formerly Electrosmith). 480 MHz Cortex-M7, 65 MB RAM, 8 MB flash, USB-C, new codec (32-bit/192 kHz). It drops into Seed-based pedal PCBs and runs the same firmware.
+- **Board options** (same 6 knobs / 3 toggles / 2 footswitches, so one control map works on both):
+  - **Seed3 Pedal Dev Kit** ($199.99, includes a Seed3 and a 9V PSU). Adds 2 tactile buttons, an RGB LED and an **expression input**. Bare board, no enclosure.
+  - **Cleveland Music Co. Hothouse** kit + Seed3 (~$155). 125B powder-coated enclosure, momentary footswitches. No expression or MIDI. Holding FS1 for 2 s enters the bootloader.
+  - Possible path: develop on the Dev Kit, then flash the same firmware to a Hothouse for the pedalboard. Only the pin/hardware class differs.
+- **FunBox** (GuitarML) is the DIY option if expression + MIDI are needed in a 125B.
+- Electrosmith's Daisy Petal is discontinued. libDaisy's `daisy_petal` class lives on in the community boards.
+
+## Toolchain (not set up yet)
+
+- Arm GCC toolchain + libDaisy + DaisySP. Check the current Daisy docs (docs.daisy.audio) for the macOS install steps before installing anything.
+- Hothouse: Cleveland Music Co.'s companion repo supplies `hothouse.h`.
+- Flash with the Daisy web programmer in Chrome (DFU over USB), or `make program-dfu`.
+- Faust is the planned portable source language: one `.dsp` file compiles to WAM2 (browser pedalboard), LV2 (MOD Dwarf) and C++ (Daisy). It isn't used yet.
+
+## Browser pedalboard notes (later)
+
+- Host on the **WAM 2.0** plugin standard so stock pedals, Faust exports and third-party WAMs all chain the same way.
+- Amps: `neural-amp-modeler-wasm` (TONE3000's NAM core build). Cabs: ConvolverNode with user-loaded IRs.
+- Show a per-pedal CPU meter scaled to the Daisy budget, so it's clear what will fit on hardware.
+- Bass: a dry-low-end blend (crossover around 100 Hz) on drive and fuzz pedals.
+- Target Chromium. Expect 10–25 ms round-trip latency on a Mac with a decent interface.
+- Prior art: Axion (browser rig with NAM), the WAM pedalboard (Université Côte d'Azur).
+
+## Conventions
+
+- Chad wants terse, technical answers and direct commands.
+- Commit and push only when asked.
