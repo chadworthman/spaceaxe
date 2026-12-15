@@ -33,6 +33,7 @@ Custom guitar/bass effects. Prototype in the browser, then port the good ones to
 
 ## Publishing
 
+- GitHub: https://github.com/chadworthman/spaceaxe (public, `main`). Commit as chadworthman <chadworthman@gmail.com>; push only when asked. The repo has no LICENSE yet.
 - Space: **spaceaxe** (`spc_a2c84335f9a44568a8ecb23eb8b0dcb2`, Chad's Team), public, at https://spaceaxe.space.fast/.
 - Site layout: the landing page is at `/` (`landing.html` in the repo) and the rig is at `/app/` (`index.html` in the repo, with `<base href="/">` so its root-relative assets resolve). Assets live at the root: `patches/`, `presets/`, `vendor/nam/`, `icons/`, `img/`, `favicon.svg`, `manifest.webmanifest` (start_url `/app/`) and `og.png`.
 - Publish from a staging folder: copy `landing.html` to `index.html` and `index.html` to `app/index.html`, plus the assets above. Leave out `drafts/`, `CLAUDE.md` and `.git`. Run `sf publish <staging> --space spaceaxe --json`, then verify the live URLs.
