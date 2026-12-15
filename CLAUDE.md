@@ -19,6 +19,8 @@ Custom guitar/bass effects. Prototype in the browser, then port the good ones to
   - **Board view** (B): stylised PCB with the Seed3, silkscreen designators and traces routed to the real control positions. It is not the actual Hothouse layout.
   - **Strobe tuner** (T): runs on the chain input. YIN picks the note, then quadrature mixers at 1×/2×/4× the note drive the strobe bands. It mutes the output by default.
   - **Layout:** Input, Amp · Cab and Tuner are compact cards across the top. The second row holds three pedal slots and the patch editor; below 1380 px the editor drops under the pedals.
+  - **Amp knobs:** Gain (pre-model drive), then Bass / Middle / Treble / Presence as a tone stack after the model and before the cab, then Master. Noon is flat/unity.
+  - **Noise gate:** in the worklet on the chain input, after the tuner tap and before pedal 1. Threshold −90..−20 dB, Release 10 ms..1 s, 6 dB hysteresis, 40 ms hold. Its card sits between Amp and Tuner.
   - **Amp presets:** `presets/index.json` lists the bundled models and IRs. Each model names its default `cab`, which loads with it. All are MIT; see `presets/CREDITS.md`. Ask TONE3000 to confirm that MIT covers their `library/` before a public launch.
   - **Headless tests:** always launch Chrome with `--mute-audio`, or the test audio plays through the speakers.
   - **Amp · Cab:** after the chain. `.nam` models run through vendored `neural-amp-modeler-wasm` 4.1.0 (TONE3000, MIT) in `vendor/nam/`, and cab IRs through its `IrNode`. The model and IR persist in IndexedDB. The AudioContext runs at the device's native rate, because forcing a rate makes Chrome resample and adds latency. NAM models are trained at 48 kHz and the library doesn't resample, so set the interface to 48 kHz.

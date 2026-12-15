@@ -23,8 +23,8 @@ main{max-width:1720px;margin:0 auto;padding:12px 20px 40px}
 @media(max-width:1380px){.row2{grid-template-columns:minmax(0,1fr)}}
 .row2 .card[aria-label="Patch code"]{display:flex;flex-direction:column}
 .row2 .card[aria-label="Patch code"] textarea{flex:1;min-height:360px}
-.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;margin-bottom:22px}
-@media(max-width:1100px){.top{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,.62fr) minmax(0,1.1fr);gap:14px;align-items:stretch;margin-bottom:22px}
+@media(max-width:1300px){.top{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}}
 .top .card{padding:12px 14px}
 .top .card h2{font-size:15px;margin:0 0 8px}
@@ -153,6 +153,18 @@ label.small{font-size:14px;color:var(--dim)}
 #ampst{font:12px "JetBrains Mono",monospace;color:var(--dim);margin-top:10px;min-height:1.5em}
 .card.drop{outline:2px dashed var(--warn);outline-offset:-6px}
 
+/* ---------- amp + gate knobs ---------- */
+.aknobs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:10px}
+.aknobs.g2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+.ak{display:flex;flex-direction:column;align-items:center;gap:3px}
+.aknob{width:38px;height:38px;border-radius:50%;position:relative;cursor:ns-resize;touch-action:none;background:radial-gradient(circle at 35% 30%,#f4ecd9,#bfb197 72%);box-shadow:0 0 0 2px #2a2620,0 3px 6px #0008}
+.aknob::after{content:"";position:absolute;left:50%;top:3px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:#2a2620;transform-origin:1.5px 16px;transform:rotate(var(--r,0deg))}
+.akl{font-size:11px;font-weight:600;color:var(--ink);text-align:center;line-height:1.1}
+.akv{font:11px "JetBrains Mono",monospace;color:var(--dim);white-space:nowrap}
+#gon[aria-pressed="true"]{background:var(--enamel);border-color:var(--enamel);color:#fff;font-weight:700}
+.gled{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a3d42;margin-left:6px;vertical-align:middle;transition:background .08s}
+.gled.open{background:var(--ok);box-shadow:0 0 8px var(--ok)}.gled.shut{background:#7a2a22}
+
 /* ---------- tuner ---------- */
 #tun[aria-pressed="true"]{background:var(--enamel);border-color:var(--enamel);color:#fff;font-weight:700}
 .strobe{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:14px;align-items:center}
@@ -207,10 +219,17 @@ label.small{font-size:14px;color:var(--dim)}
       <label for="isel">Cab IR</label><select id="isel" aria-label="Cab impulse response"></select>
       <label class="btn" for="ifile">Load IR…</label><button class="mini" id="iclr" aria-label="Clear IR">×</button>
       <input type="file" id="ifile" accept="audio/*,.wav" hidden>
-      <label class="small" for="again">Gain</label><input type="range" id="again" min="-24" max="24" step="0.5" value="0"><span class="mono" id="againv">0.0 dB</span>
-      <label class="small" for="alev">Level</label><input type="range" id="alev" min="-30" max="12" step="0.5" value="0"><span class="mono" id="alevv">0.0 dB</span>
     </div>
+    <div class="aknobs" id="aknobs"></div>
     <div id="ampst">Drop a .nam model or a cab IR (.wav) here.</div>
+  </section>
+
+  <section class="card" aria-label="Noise gate" id="gatecard">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Gate <span class="gled" id="gled" title="Gate open"></span></h2>
+      <button class="btn" id="gon" aria-pressed="false">Off</button>
+    </div>
+    <div class="aknobs g2" id="gknobs"></div>
   </section>
 
   <section class="card" aria-label="Tuner">
@@ -280,6 +299,9 @@ class HothouseHost extends AudioWorkletProcessor {
     this.note = -1; this.cand = -1; this.candN = 0; this.quiet = 0; this.yc = 0; this.fr = 0;
     this.ph = new Float64Array(3); this.iq = new Float64Array(12);
     this.sC = 1 - Math.exp(-2 * Math.PI * 8 / sampleRate);
+    // noise gate (after the tuner tap, before the first pedal): peak follower, hysteresis, hold
+    this.gOn = false; this.gThr = 0.001; this.gRelC = 0; this.gEnv = 0; this.gG = 1; this.gOpen = true; this.gHold = 0;
+    this.gEnvR = Math.exp(-1 / (0.01 * sampleRate)); this.gAtk = 1 - Math.exp(-1 / (0.001 * sampleRate)); this.gHoldN = Math.round(0.04 * sampleRate);
     this.port.onmessage = (e) => this.msg(e.data);
   }
   slot(i) {
@@ -299,6 +321,7 @@ class HothouseHost extends AudioWorkletProcessor {
       m.slots.forEach((d, i) => { Object.assign(this.slot(i), { k: d.k, t: d.t, fs: d.fs, down: d.down }); this.load(i, d.code); });
     } else if (m.type === 'code') this.load(m.slot, m.code);
     else if (m.type === 'ctl') { const s = this.slots[m.slot]; if (s) { s.k = m.k; s.t = m.t; s.fs = m.fs; s.down = m.down; } }
+    else if (m.type === 'gate') { this.gOn = m.on; this.gThr = Math.pow(10, m.thr / 20); this.gRelC = 1 - Math.exp(-1 / (m.rel / 1000 * sampleRate)); if (!m.on) { this.gG = 1; this.gOpen = true; } }
     else if (m.type === 'tun') { this.tun = m.on; this.mute = m.mute; this.ref = m.ref || 440; if (!m.on) this.note = -1; }
   }
   // Pedal-at-a-time over the block (same result as sample-at-a-time for a series
@@ -310,9 +333,17 @@ class HothouseHost extends AudioWorkletProcessor {
     if (!this.buf || this.buf.length < len) this.buf = new Float32Array(len);
     const b = this.buf;
     for (let i = 0; i < len; i++) {
-      const x = inp ? inp[i] : 0; b[i] = x;
+      let x = inp ? inp[i] : 0;
       const ax = x < 0 ? -x : x; if (ax > this.pi) this.pi = ax;
       if (this.tun) this.tune(x);
+      if (this.gOn) {
+        const e = this.gEnv * this.gEnvR; this.gEnv = ax > e ? ax : e;
+        if (this.gEnv > this.gThr) { this.gOpen = true; this.gHold = this.gHoldN; }
+        else if (this.gEnv < this.gThr * 0.5) { if (this.gHold > 0) this.gHold--; else this.gOpen = false; }   // 6 dB hysteresis
+        this.gG += (this.gOpen ? this.gAtk : this.gRelC) * ((this.gOpen ? 1 : 0) - this.gG);
+        x *= this.gG;
+      }
+      b[i] = x;
     }
     let cur = -1;
     try {
@@ -338,7 +369,7 @@ class HothouseHost extends AudioWorkletProcessor {
       const ay = y < 0 ? -y : y; if (ay > this.po) this.po = ay;
     }
     if (++this.n >= 8) {
-      this.port.postMessage({ type: 'm', i: this.pi, o: this.po, leds: S.map((s) => s.leds) });
+      this.port.postMessage({ type: 'm', i: this.pi, o: this.po, leds: S.map((s) => s.leds), g: this.gOn ? this.gG : -1 });
       this.pi = this.po = 0; this.n = 0;
     }
     this.cs = (this.cs || 0) + len;
@@ -515,6 +546,8 @@ if (!chain.length) {                                        // migrate single-pe
 }
 let sel = Math.min(+store.get('hh.sel') || 0, chain.length - 1);
 let board = store.get('hh.view') === 'pcb';
+const G = { on: false, thr: 0.45, rel: 0.4 };               // gate knobs 0..1
+try { const g = JSON.parse(store.get('hh.gate') || 'null'); if (g) Object.assign(G, { on: !!g.on, thr: +g.thr, rel: +g.rel }); } catch (e) {}
 let saveT = 0;
 function save() {
   clearTimeout(saveT);
@@ -598,7 +631,7 @@ function pedalHTML(c, s) {
 function renderChain() {
   chainEl.innerHTML = chain.map(pedalHTML).join('') +
     (chain.length < MAX ? '<button class="addp" id="addp">+ Add pedal</button>' : '');
-  $('flow').innerHTML = 'Guitar → ' + chain.map((c, s) => `<b>${esc(pname(c, s))}</b>`).join(' → ') +
+  $('flow').innerHTML = 'Guitar → ' + (G.on ? '<b>Gate</b> → ' : '') + chain.map((c, s) => `<b>${esc(pname(c, s))}</b>`).join(' → ') +
     (A.on && A.model ? ' → <b>Amp</b>' : '') + (A.on && A.ir ? ' → <b>Cab</b>' : '') + ' → out';
   document.querySelectorAll('.vbtn').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === 'pcb') === board)));
   if (board) requestAnimationFrame(drawAllTraces);
@@ -821,8 +854,53 @@ const idb = (() => {
   };
   return { get: (k) => tx('readonly', (st) => st.get(k)), set: (k, v) => tx('readwrite', (st) => st.put(v, k)), del: (k) => tx('readwrite', (st) => st.delete(k)) };
 })();
-const A = { on: true, gainDb: 0, levelDb: 0, model: null, ir: null, nam: null, irNode: null, pre: null, post: null, dry: null, NAM: null };
-try { const s = JSON.parse(store.get('hh.amp') || 'null'); if (s) Object.assign(A, { on: !!s.on, gainDb: +s.gainDb || 0, levelDb: +s.levelDb || 0 }); } catch (e) {}
+const A = { on: true, kn: { gain: 0.5, bass: 0.5, mid: 0.5, treble: 0.5, presence: 0.5, master: 0.5 }, eq: null, model: null, ir: null, nam: null, irNode: null, pre: null, post: null, dry: null, NAM: null };
+try {
+  const s = JSON.parse(store.get('hh.amp') || 'null');
+  if (s) { A.on = !!s.on; if (s.kn) Object.assign(A.kn, s.kn); else { A.kn.gain = 0.5 + (+s.gainDb || 0) / 36; A.kn.master = 0.5 + (+s.levelDb || 0) / 36; } }
+} catch (e) {}
+// amp knobs: [key, label, dB at 0, dB at 1]; noon is flat / unity
+const AK = [['gain', 'Gain', -18, 18], ['bass', 'Bass', -12, 12], ['mid', 'Middle', -12, 12], ['treble', 'Treble', -12, 12], ['presence', 'Presence', -9, 9], ['master', 'Master', -18, 18]];
+const akDb = (key) => { const d = AK.find((a) => a[0] === key); return d[2] + (d[3] - d[2]) * A.kn[key]; };
+const fmtDb = (v) => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + Math.abs(v).toFixed(1);
+// generic small knob: drag vertically, wheel, arrows, double-click for noon
+function knobHTML(id, label, v, val) {
+  return `<div class="ak"><div class="aknob" role="slider" tabindex="0" data-k="${id}" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v * 100)}" style="--r:${-135 + v * 270}deg"></div><div class="akl">${esc(label)}</div><div class="akv" data-v="${id}">${val}</div></div>`;
+}
+function bindKnobs(box, get, set) {
+  let dr = null;
+  const upd = (id, v) => { v = Math.min(1, Math.max(0, v)); set(id, v); const el = box.querySelector(`[data-k="${id}"]`); el.style.setProperty('--r', (-135 + v * 270) + 'deg'); el.setAttribute('aria-valuenow', Math.round(v * 100)); };
+  box.addEventListener('pointerdown', (e) => { const k = e.target.closest('.aknob'); if (!k) return; k.setPointerCapture(e.pointerId); dr = { id: k.dataset.k, y: e.clientY, v: get(k.dataset.k) }; });
+  box.addEventListener('pointermove', (e) => { if (dr) upd(dr.id, dr.v + (dr.y - e.clientY) / (e.shiftKey ? 800 : 200)); });
+  box.addEventListener('pointerup', () => { dr = null; }); box.addEventListener('pointercancel', () => { dr = null; });
+  box.addEventListener('wheel', (e) => { const k = e.target.closest('.aknob'); if (!k) return; e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) - e.deltaY * 0.0015); }, { passive: false });
+  box.addEventListener('dblclick', (e) => { const k = e.target.closest('.aknob'); if (k) upd(k.dataset.k, 0.5); });
+  box.addEventListener('keydown', (e) => {
+    const k = e.target.closest('.aknob'); if (!k) return;
+    const st = e.shiftKey ? 0.1 : 0.01;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) + st); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) - st); }
+  });
+}
+$('aknobs').innerHTML = AK.map(([k, l]) => knobHTML(k, l, A.kn[k], fmtDb(akDb(k)))).join('');
+bindKnobs($('aknobs'), (k) => A.kn[k], (k, v) => { A.kn[k] = v; $('aknobs').querySelector(`[data-v="${k}"]`).textContent = fmtDb(akDb(k)); saveAmp(); applyAmp(); });
+
+// ---------- noise gate ----------
+const gThrDb = () => -90 + 70 * G.thr;                       // −90 .. −20 dB
+const gRelMs = () => 10 * Math.pow(100, G.rel);              // 10 ms .. 1 s
+function sendGate() { store.set('hh.gate', JSON.stringify(G)); if (node) node.port.postMessage({ type: 'gate', on: G.on, thr: gThrDb(), rel: gRelMs() }); }
+function renderGate() {
+  $('gon').setAttribute('aria-pressed', String(G.on)); $('gon').textContent = G.on ? 'On' : 'Off';
+  if (!G.on) $('gled').className = 'gled';
+}
+$('gknobs').innerHTML = knobHTML('thr', 'Threshold', G.thr, gThrDb().toFixed(0) + ' dB') + knobHTML('rel', 'Release', G.rel, Math.round(gRelMs()) + ' ms');
+bindKnobs($('gknobs'), (k) => G[k], (k, v) => {
+  G[k] = v;
+  $('gknobs').querySelector(`[data-v="${k}"]`).textContent = k === 'thr' ? gThrDb().toFixed(0) + ' dB' : Math.round(gRelMs()) + ' ms';
+  sendGate();
+});
+$('gon').addEventListener('click', () => { G.on = !G.on; renderGate(); sendGate(); renderChain(); });
+renderGate();
 const dbl = (d) => Math.pow(10, d / 20);
 const ampSt = (t) => { $('ampst').textContent = t; };
 function modelLabel(m) {
@@ -845,16 +923,15 @@ function renderAmp() {
   ms.value = A.model ? (A.model.preset != null ? String(A.model.preset) : 'own') : '';
   is.value = A.ir ? (A.ir.preset != null ? String(A.ir.preset) : 'own') : '';
   ms.title = A.model ? modelLabel(A.model) : '';
-  $('again').value = A.gainDb; $('againv').textContent = A.gainDb.toFixed(1) + ' dB';
-  $('alev').value = A.levelDb; $('alevv').textContent = A.levelDb.toFixed(1) + ' dB';
   $('flow') && renderChain();
 }
-function saveAmp() { store.set('hh.amp', JSON.stringify({ on: A.on, gainDb: A.gainDb, levelDb: A.levelDb })); }
+function saveAmp() { store.set('hh.amp', JSON.stringify({ on: A.on, kn: A.kn })); }
 function applyAmp() {
   if (!A.post) return;
   const t = ctx.currentTime;
-  A.pre.gain.setTargetAtTime(dbl(A.gainDb), t, 0.01);
-  A.post.gain.setTargetAtTime(A.on ? dbl(A.levelDb) : 0, t, 0.01);
+  A.pre.gain.setTargetAtTime(dbl(akDb('gain')), t, 0.01);
+  A.post.gain.setTargetAtTime(A.on ? dbl(akDb('master')) : 0, t, 0.01);
+  if (A.eq) ['bass', 'mid', 'treble', 'presence'].forEach((k, i) => A.eq[i].gain.setTargetAtTime(akDb(k), t, 0.02));
   A.dry.gain.setTargetAtTime(A.on ? 0 : 1, t, 0.01);
 }
 async function engineModel() {
@@ -885,7 +962,10 @@ async function setupAmp() {
     const eng = await A.NAM.NamEngine.attach(ctx, { assetBaseUrl: 'vendor/nam/' });
     A.nam = await eng.createNode();
     A.irNode = new A.NAM.IrNode(ctx);
-    node.connect(A.pre); A.pre.connect(A.nam); A.nam.connect(A.irNode.input);
+    // tone stack after the amp model, before the cab
+    A.eq = [['lowshelf', 120, 0.7], ['peaking', 650, 0.8], ['highshelf', 2800, 0.7], ['peaking', 4800, 0.9]].map(([type, frequency, Q]) => new BiquadFilterNode(ctx, { type, frequency, Q }));
+    node.connect(A.pre); A.pre.connect(A.nam); A.nam.connect(A.eq[0]);
+    A.eq.forEach((f, i) => f.connect(i < 3 ? A.eq[i + 1] : A.irNode.input));
     A.irNode.output.connect(A.post); A.post.connect(ctx.destination);
     applyAmp(); await engineIr(); await engineModel();
   } catch (e) { ampSt('Amp engine unavailable: ' + e.message); }
@@ -937,8 +1017,6 @@ $('isel').addEventListener('change', () => pickPreset('ir', $('isel').value));
 $('mclr').addEventListener('click', () => { A.model = null; idb.del('model').catch(() => {}); renderAmp(); engineModel(); });
 $('iclr').addEventListener('click', () => { A.ir = null; idb.del('ir').catch(() => {}); renderAmp(); engineIr(); });
 $('ampon').addEventListener('click', () => { A.on = !A.on; saveAmp(); renderAmp(); applyAmp(); });
-$('again').addEventListener('input', () => { A.gainDb = +$('again').value; $('againv').textContent = A.gainDb.toFixed(1) + ' dB'; saveAmp(); applyAmp(); });
-$('alev').addEventListener('input', () => { A.levelDb = +$('alev').value; $('alevv').textContent = A.levelDb.toFixed(1) + ' dB'; saveAmp(); applyAmp(); });
 const ampCard = $('ampcard');
 ampCard.addEventListener('dragover', (e) => { e.preventDefault(); ampCard.classList.add('drop'); });
 ampCard.addEventListener('dragleave', () => ampCard.classList.remove('drop'));
@@ -1039,6 +1117,7 @@ async function ensureCtx() {
     const m = e.data;
     if (m.type === 'm') {
       meter('mi', 'mit', m.i); meter('mo', 'mot', m.o);
+      $('gled').className = 'gled' + (m.g < 0 ? '' : m.g > 0.5 ? ' open' : ' shut');
       m.leds.forEach((l, s) => {
         const ps = slotEl(s); if (!ps || !l) return;
         ps.querySelectorAll('.led').forEach((el, i) => el.classList.toggle('on', l[i] > 0.5));
@@ -1056,7 +1135,7 @@ async function ensureCtx() {
     else if (m.type === 'ok') { if (m.slot === sel) showErr('Patch running at ' + ctx.sampleRate + ' Hz.', true); }
     else if (m.type === 'err') showErr((m.slot >= 0 ? 'Pedal ' + (m.slot + 1) + ': ' : '') + m.msg);
   };
-  sendChain(); sendTun();
+  sendChain(); sendTun(); sendGate();
   await setupAmp();
 }
 const cpuS = [];                                             // smoothed; the worklet clock may be 1 ms
