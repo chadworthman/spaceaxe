@@ -1,4 +1,5 @@
 // Ambient reverb: 8-line FDN, Hadamard feedback, slow random modulation per line,
+// an allpass inside each line (smears the tail into a wash), long input diffusion (bloom),
 // in-loop damping (Tone) and two-band decay (Low end), input diffusion, Freeze/Infinite.
 // Knob 6 (Ensemble) and T3 (voicing) are reserved for the ensemble pad (not built yet).
 //
@@ -57,18 +58,27 @@ let pdTime = 0, pdTarget = 0;
 const pdC = coef(2);                                         // ~80 ms glide
 
 // --- input diffusion (Schroeder allpasses, all run, tap after stage n) ---
-const AP_MS = [4.31, 3.23, 11.07, 8.39, 6.53, 13.71];
+// Later stages are long, so "Diff hi" blooms in rather than starting with a click.
+const AP_MS = [4.71, 6.31, 9.13, 13.71, 21.33, 31.87];
 const NAP = AP_MS.length;
 const apBuf = [], apLen = new Int32Array(NAP), apIdx = new Int32Array(NAP);
 for (let s = 0; s < NAP; s++) { apLen[s] = nextPrime(Math.round(AP_MS[s] * sr / 1000)); apBuf.push(new Float32Array(apLen[s])); }
-const DIFF_N = [2, 4, 6], DIFF_G = [0.5, 0.62, 0.72];
-let nDiff = 4, gDiff = 0.62;
+const DIFF_N = [2, 4, 6], DIFF_G = [0.55, 0.65, 0.72];
+let nDiff = 4, gDiff = 0.65;
+
+// --- in-loop allpass per line (lossless; adds density every pass) ------
+const LAP_MS = [3.11, 4.37, 5.93, 7.31, 8.87, 10.33, 11.93, 13.71];
+const lapBuf = [], lapLen = new Int32Array(N), lapIdx = new Int32Array(N);
+for (let i = 0; i < N; i++) { lapLen[i] = nextPrime(Math.round(LAP_MS[i] * sr / 1000)); lapBuf.push(new Float32Array(lapLen[i])); }
+const LAP_G = [0.35, 0.5, 0.6];
+let gLap = 0.5;
 
 // --- params / smoothed gains --------------------------------------------
 let dampC = 1, xoC = coef(250), outC = 1, modDepth = 0, modInc = 0;
 let inG = 1, inT = 1, dryG = 1, dryT = 1, wetG = 0.5, wetT = 0.5;
 const sC = coef(30);                                         // gain smoothing
-let hpX = 0, hpY = 0;
+let hpX = 0, hpY = 0, whX = 0, whY = 0;
+const whR = 1 - TAU * 90 / sr;                               // 90 Hz low cut on the wet signal
 const hpR = 1 - TAU * 30 / sr;                               // 30 Hz DC/rumble block
 let outLp = 0;
 
@@ -85,6 +95,7 @@ const sat = (x) => {                                         // soft limit, ±3 
 return {
   labels: {
     name: 'Ambient',
+    defaults: { k: [0.65, 0.5, 0.15, 0.55, 0.5, 0], t: [1, 1, 0] }, // ~12 s decay, noon mix
     knobs: ['Decay', 'Mix', 'Pre-delay', 'Tone', 'Mod', 'Ensemble'],
     toggles: [['Diff lo', 'Diff mid', 'Diff hi'], ['Low cut', 'Flat', 'Low boost'], ['Unison', '+Oct', 'Oct+5th']],
     fs: ['Bypass', 'Freeze'],
@@ -111,8 +122,9 @@ return {
     const rt = 0.6 * Math.pow(100, k[0]);
     const lowMul = [0.35, 1, 1.8][t[1]];
     for (let i = 0; i < N; i++) {
-      gH[i] = hold ? 1 : Math.pow(10, -3 * len[i] / (rt * sr));
-      gL[i] = hold ? 1 : Math.min(0.99995, Math.pow(10, -3 * len[i] / (rt * lowMul * sr)));
+      const L = len[i] + lapLen[i];                            // loop length includes the allpass
+      gH[i] = hold ? 1 : Math.pow(10, -3 * L / (rt * sr));
+      gL[i] = hold ? 1 : Math.min(0.99995, Math.pow(10, -3 * L / (rt * lowMul * sr)));
     }
 
     // Tone: in-loop damping 600 Hz .. 14 kHz; output LP an octave above.
@@ -130,7 +142,7 @@ return {
     modDepth = (0.1 + k[4] * k[4] * 2.9) * sr / 1000;       // 0.1 .. 3 ms
     modInc = (0.12 + 0.8 * k[4]) / sr;                       // ~0.1 .. 1 Hz targets
 
-    nDiff = DIFF_N[t[0]]; gDiff = DIFF_G[t[0]];
+    nDiff = DIFF_N[t[0]]; gDiff = DIFF_G[t[0]]; gLap = LAP_G[t[0]];
     // k[5] Ensemble, t[2] voicing: reserved.
 
     blink = (blink + 1) % 64;
@@ -188,11 +200,17 @@ return {
     }
     const inj = dOut * 0.35;
     for (let i = 0; i < N; i++) {
-      lines[i][w & lmask[i]] = sat(v[i] * 0.35355339 + INJ[i] * inj);
+      const a = v[i] * 0.35355339 + INJ[i] * inj;
+      const b = lapBuf[i], j = lapIdx[i], z = b[j];
+      const u = a - gLap * z;
+      b[j] = u;
+      lapIdx[i] = j + 1 >= lapLen[i] ? 0 : j + 1;
+      lines[i][w & lmask[i]] = sat(z + gLap * u);            // limit last: Infinite stays bounded
     }
     w = (w + 1) & 0x3fffffff;
 
-    outLp += outC * (wet * 0.7 - outLp);
+    const wh = wet - whX + whR * whY; whX = wet; whY = wh;
+    outLp += outC * (wh * 0.7 - outLp);
     return x * dryG + outLp * wetG;
   },
 };

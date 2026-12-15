@@ -393,7 +393,8 @@ registerProcessor('hothouse-host', HothouseHost);
 </script>
 
 <script type="text/plain" id="defpatch">// Hothouse patch: function body, called once with `sr` (sample rate).
-// Return { labels, block(k, t, fs, down), process(x) }. labels.name titles the pedal.
+// Return { labels, block(k, t, fs, down), process(x) }. labels.name titles the pedal;
+// labels.defaults = { k: [...], t: [...] } sets the knobs when picked from Bundled patches.
 //   k[0..5]  knobs 0..1      (Hothouse KNOB_1..KNOB_6)
 //   t[0..2]  toggles 0/1/2   (UP / MIDDLE / DOWN)
 //   fs[0..1] footswitch state, true = engaged
@@ -769,6 +770,8 @@ $('pset').addEventListener('change', async () => {
   try {
     const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
     code.value = await r.text(); loadPatch();
+    const c = chain[sel], D = c.labels && c.labels.defaults;          // bundled patches can set their own starting knobs
+    if (D) { if (D.k) c.k = D.k.slice(0, 6); if (D.t) c.t = D.t.slice(0, 3); renderChain(); sendCtl(sel); }
   } catch (e) { showErr('Could not load ' + (BUNDLED[f] || f) + ' (' + e.message + '). Serve from localhost.'); }
 });
 $('copy').addEventListener('click', async () => {
