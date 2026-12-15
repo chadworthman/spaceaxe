@@ -4,6 +4,10 @@ A guitar rig that runs in the browser, and a bench for building pedals for the [
 
 **Live:** https://spaceaxe.space.fast/ (the rig is at [/app/](https://spaceaxe.space.fast/app/))
 
+![The spaceaxe rack: input and strobe tuner, a neural amp head with tone knobs, and dynamics with gate, compressor, limiter and meters](img/rack.png)
+
+![Four pedals in the chain: Fuzz, Delay, Rotary and Ambient, each with six knobs, three toggles, two footswitches and a CPU meter](img/pedals.png)
+
 Write an effect as a short JavaScript patch, or have an AI assistant write it. Play it through your guitar straight away, then port it line for line to DaisySP C++ for a [Hothouse](https://clevelandmusicco.com/products/hothouse-digital-signal-processing-platform-kit) or the [Seed3 Pedal Dev Kit](https://daisy.audio/products/seed3-development-kit-pedal).
 
 ## What's in it
