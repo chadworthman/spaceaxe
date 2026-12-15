@@ -79,26 +79,27 @@ main{max-width:1240px;margin:0 auto;padding:12px 20px 40px}
   var(--hole) left 6px bottom 6px/22px 22px no-repeat,var(--hole) right 6px bottom 6px/22px 22px no-repeat,
   linear-gradient(160deg,#2f8150,#22683d);
   border-radius:6px;box-shadow:0 0 0 1px #164a2a inset,0 20px 40px #0008;padding-top:14px}
-.pcb .name{font:600 12px "JetBrains Mono",monospace;letter-spacing:.22em;color:#f3f4ec;margin:2px 0 14px}
-.pcb .name::after{content:"  ·  REV A";color:#bfe0c9}
+.pcb .name{position:absolute!important;top:14px;left:76px;right:124px;margin:0;font:600 11px/24px "JetBrains Mono",monospace;letter-spacing:.14em;color:#f3f4ec;text-align:left}
 .pcb .kl{font:600 10px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.02em;color:#f3f4ec;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.pcb .kv{color:#cfe8d6}
+.pcb .kv{display:none}
+.pcb .trow{margin:2px 0 10px}
 .pcb .krow{counter-reset:pot}.pcb .kw{counter-increment:pot}
 .pcb .kw .kl::before{content:"POT" counter(pot) " ";color:#a9d4b6;font-weight:400}
 .pcb .trow{counter-reset:sw}.pcb .tog{counter-increment:sw}
 .pcb .tog .kl::before{content:"SW" counter(sw) " ";color:#a9d4b6;font-weight:400}
 .pcb .frow{counter-reset:fs}.pcb .frow>div{counter-increment:fs}
 .pcb .frow .kl::before{content:"FS" counter(fs) " ";color:#a9d4b6;font-weight:400}
-.pcb .knob{width:36px;height:36px;margin:9px 0;background:repeating-conic-gradient(#d3d6da 0 7deg,#8e949a 7deg 14deg);box-shadow:0 0 0 3px #b8bcc1,0 0 0 10px #24457a,0 0 0 11px #13294a,0 5px 10px 9px #0006}
+.pcb .knob{width:36px;height:36px;margin:7px 0 8px;background:repeating-conic-gradient(#d3d6da 0 7deg,#8e949a 7deg 14deg);box-shadow:0 0 0 3px #b8bcc1,0 0 0 10px #24457a,0 0 0 11px #13294a,0 5px 10px 9px #0006}
 .pcb .knob::before{content:"";position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#eef0f2,#a3a9af)}
 .pcb .knob::after{top:3px;height:15px;background:#3b3f44;transform-origin:2px 15px;z-index:1}
 .pcb .slot{border-radius:3px;background:#2a2c30;box-shadow:0 0 0 3px #b9bec4 inset,0 0 0 7px #1d1e21}
 .pcb .fs{background:radial-gradient(circle at 40% 35%,#eef0f2,#9aa1a8 55%,#5b6168);box-shadow:0 0 0 8px #1f2123,0 0 0 10px #d2ad48,0 5px 12px 7px #0006}
 .pcb .fs:active{box-shadow:0 0 0 8px #1f2123,0 0 0 10px #d2ad48,0 2px 8px 6px #0006}
-.jacks{justify-content:space-between;align-items:flex-start;margin:-4px 16px 8px}
+.jacks{align-items:flex-start;gap:8px;margin:0 16px 12px}
+.jack.j-in{margin-right:auto}
 .jack{width:40px;height:24px;background:#1b1b1d;border-radius:4px;box-shadow:inset 0 0 0 2px #4a4d52,0 4px 8px #0006;display:grid;place-items:center;font:600 10px "JetBrains Mono",monospace;color:#e6e6e6}
 .jack.dc{width:34px}
-.seed{margin:2px auto 20px;width:100%;max-width:260px;aspect-ratio:51/18;background:linear-gradient(160deg,#232c3b,#171d28);border-radius:3px;box-shadow:0 0 0 1px #0c1018,0 6px 12px #0007;align-items:center;justify-content:center;gap:6%}
+.seed{margin:0 auto 6px;width:100%;max-width:200px;aspect-ratio:51/18;background:linear-gradient(160deg,#232c3b,#171d28);border-radius:3px;box-shadow:0 0 0 1px #0c1018,0 6px 12px #0007;align-items:center;justify-content:center;gap:6%}
 .hdr{position:absolute;left:4%;right:4%;height:9px;background:radial-gradient(circle,#e7c55c 0 2.6px,#0c1018 3px 3.6px,transparent 4px) 0 0/5% 100%}
 .hdr.top{top:3px}.hdr.bot{bottom:3px}
 .usb{position:absolute;left:-7px;top:50%;width:15px;height:24px;transform:translateY(-50%);background:linear-gradient(90deg,#9aa0a6,#dfe2e5 40%,#9aa0a6);border-radius:3px}
