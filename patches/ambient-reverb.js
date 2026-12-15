@@ -2,6 +2,7 @@
 // an allpass inside each line (smears the tail into a wash), long input diffusion (bloom),
 // in-loop damping (Tone) and two-band decay (Low end), input diffusion, Freeze/Infinite.
 // Ensemble pad: tracks the note you play (YIN, locked to the semitone, glided) and voices it
+// at an interval (T1: −1 oct / unison / +5th)
 // as strings / vox / glass (T3), ported from petal's presets. Its level follows your picking;
 // it feeds the tank, so Freeze captures it. Knob 6 sets the amount (0 = off, no CPU).
 //
@@ -94,6 +95,7 @@ const yaC = coef(1000);
 let eNote = -1, eCand = -1, eCandN = 0, eQuiet = 0;
 let eF = 220, eFT = 220;                                     // glided / target frequency
 const glC = coef(8);                                         // ~20 ms glide
+let eShift = 0;                                              // T1: pad interval in semitones
 let eEnv = 0, eAmp = 0, eLvl = 0, eVoice = 0, eAtt = 0, eRel = 0, vibAmt = 0, vibPh = 0, vibInc = 0, vibDep = 0;
 const eEA = coef(80), eER = coef(3);
 const oPh = new Float64Array(4);
@@ -141,13 +143,14 @@ function detect() {                                          // YIN: picks the n
     if (yD[tau] < 0.15) { while (tau + 1 < YT && yD[tau + 1] < yD[tau]) tau++; best = tau; break; }
   }
   if (best < 0) return;
+  if (2 * best + 1 < YT && yD[2 * best] < 0.5 * yD[best]) best = 2 * best;   // a strong 2nd harmonic: take the true period, not an octave up
   const a = yD[best - 1], b = yD[best], c = yD[best + 1], den = a - 2 * b + c;
   const f = SR2 / (best + (den ? 0.5 * (a - c) / den : 0));
   const n = Math.round(69 + 12 * Math.log2(f / 440));
   if (eNote < 0) eNote = n;
   else if (n !== eNote) { if (n === eCand) { if (++eCandN >= 2) { eNote = n; eCandN = 0; } } else { eCand = n; eCandN = 1; } }
   else eCandN = 0;
-  eFT = 440 * Math.pow(2, (eNote - 69) / 12);
+  eFT = 440 * Math.pow(2, (eNote - 69 + eShift) / 12);
 }
 
 // --- footswitch state ----------------------------------------------------
@@ -165,7 +168,7 @@ return {
     name: 'Ambient',
     defaults: { k: [0.65, 0.5, 0.15, 0.55, 0.5, 0.4], t: [1, 1, 0] }, // ~12 s decay, noon mix, some pad
     knobs: ['Decay', 'Mix', 'Pre-delay', 'Tone', 'Mod', 'Ensemble'],
-    toggles: [['Diff lo', 'Diff mid', 'Diff hi'], ['Low cut', 'Flat', 'Low boost'], ['Strings', 'Vox', 'Glass']],
+    toggles: [['−1 oct', 'Unison', '+5th'], ['Low cut', 'Flat', 'Low boost'], ['Strings', 'Vox', 'Glass']],
     fs: ['Bypass', 'Freeze'],
   },
 
@@ -210,7 +213,9 @@ return {
     modDepth = (0.1 + k[4] * k[4] * 2.9) * sr / 1000;       // 0.1 .. 3 ms
     modInc = (0.12 + 0.8 * k[4]) / sr;                       // ~0.1 .. 1 Hz targets
 
-    nDiff = DIFF_N[t[0]]; gDiff = DIFF_G[t[0]]; gLap = LAP_G[t[0]];
+    nDiff = DIFF_N[1]; gDiff = DIFF_G[1]; gLap = LAP_G[1];   // diffusion fixed at medium; T1 sets the pad interval
+    const sh = [-12, 0, 7][t[0]];
+    if (sh !== eShift) { eShift = sh; if (eNote >= 0) eFT = 440 * Math.pow(2, (eNote - 69 + eShift) / 12); }
     eLvl = k[5] * 0.3; eVoice = t[2];                      // full = a few dB over the reverb
     const V = VOX[eVoice];
     eAtt = 1 - Math.exp(-1 / (V[0] * 0.4 * sr)); eRel = 1 - Math.exp(-1 / (V[1] * 0.35 * sr));

@@ -31,6 +31,10 @@ main{max-width:1720px;margin:0 auto;padding:12px 20px 40px}
 .top .btn{min-height:38px;padding:6px 11px;font-size:14px}
 .top select,.top .num{min-height:38px;padding:6px 8px;font-size:14px}
 .top .row{gap:8px}
+.inrow{flex-wrap:nowrap}
+.inrow>*{flex:none;white-space:nowrap}
+.inrow #dev{flex:1 1 0;min-width:0;text-overflow:ellipsis}
+.top #status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .meters{margin-top:8px}
 .top #status{font-size:12px;margin-top:6px}
 .top .amprow{margin-top:8px;gap:6px 8px}
@@ -51,6 +55,10 @@ main{max-width:1720px;margin:0 auto;padding:12px 20px 40px}
 .pbar .pn{font:600 12px "JetBrains Mono",monospace;color:var(--dim);margin-right:auto}
 .cpu{display:flex;align-items:center;gap:6px;font:12px "JetBrains Mono",monospace;color:var(--dim);margin-right:6px}
 .cpu .cv{min-width:3.6em}
+.route{display:flex;max-width:300px;width:100%;margin:0 auto}
+.rt{flex:1;background:#2c3036;border:1px solid var(--line);min-height:30px;padding:2px 7px;font-size:13px;color:var(--dim);cursor:pointer}
+.rt:first-child{border-radius:6px 0 0 6px}.rt:last-child{border-radius:0 6px 6px 0}.rt+.rt{border-left:0}
+.rt[aria-pressed="true"]{background:#3a3f46;color:var(--ink);font-weight:700}
 .vu{width:84px;height:46px;display:block;border-radius:5px;box-shadow:0 0 0 2px #0b0c0e,0 2px 6px #0007}
 .vu .ndl{transform-box:view-box;transform-origin:42px 52px;transform:rotate(-50deg);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
 .cpu.off .vu{opacity:.45}
@@ -143,6 +151,16 @@ label.small{font-size:14px;color:var(--dim)}
 #ptitle{color:var(--warn)}
 
 /* ---------- amp ---------- */
+.atabs{display:flex;margin-top:8px;align-items:center}
+#awidth{margin-left:10px}
+#awidth .ak{flex-direction:row;gap:6px}
+#awidth .aknob{width:28px;height:28px}
+#awidth .aknob::after{height:10px;transform-origin:1.5px 11px}
+.atab{flex:1;background:#2c3036;border:1px solid var(--line);padding:5px 10px;min-height:34px;cursor:pointer;font-size:13px;color:var(--dim)}
+.atab:first-child{border-radius:7px 0 0 7px}.atab:last-child{border-radius:0 7px 7px 0;border-left:0}
+.atab[aria-pressed="true"]{background:#3a3f46;color:var(--ink);font-weight:700}
+#astereo[aria-pressed="true"]{background:#3a3f46;color:var(--ink);font-weight:700}
+#acpu .vu{width:64px;height:35px}
 #ampon[aria-pressed="true"]{background:var(--enamel);border-color:var(--enamel);color:#fff;font-weight:700}
 .amprow{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto auto;gap:8px 10px;align-items:center;margin-top:12px}
 .amprow>label{font-size:14px;color:var(--dim)}
@@ -188,12 +206,12 @@ label.small{font-size:14px;color:var(--dim)}
 <div class="top">
   <section class="card" aria-label="Audio setup">
     <h2>Input</h2>
-    <div class="row">
+    <div class="row inrow">
       <button class="btn pri" id="start">Start audio</button>
       <select id="dev" aria-label="Input device"><option value="">Default input</option></select>
-      <label class="btn" for="file" style="display:inline-flex;align-items:center">Load DI file…</label>
+      <label class="btn" for="file" style="display:inline-flex;align-items:center" title="Loop a WAV instead of the live input">DI file…</label>
       <input type="file" id="file" accept="audio/*" hidden>
-      <button class="btn" id="live" hidden>Back to live input</button>
+      <button class="btn" id="live" hidden title="Back to the live input">Live</button>
     </div>
     <div class="row" style="margin-top:10px">
       <label class="small" for="ing">Input trim</label>
@@ -203,6 +221,8 @@ label.small{font-size:14px;color:var(--dim)}
     <div class="meters">
       <span>In</span><div class="bar"><i id="mi"></i></div><span class="mono" id="mit">–∞</span>
       <span>Pedals</span><div class="bar"><i id="mo"></i></div><span class="mono" id="mot">–∞</span>
+      <span>Out L</span><div class="bar"><i id="mL"></i></div><span class="mono" id="mLt">–∞</span>
+      <span>Out R</span><div class="bar"><i id="mR"></i></div><span class="mono" id="mRt">–∞</span>
     </div>
     <div id="status">Use headphones. Guitar into input 1 of your interface; only channel 1 is processed.</div>
   </section>
@@ -210,7 +230,15 @@ label.small{font-size:14px;color:var(--dim)}
   <section class="card" aria-label="Amp and cab" id="ampcard">
     <div class="row" style="justify-content:space-between">
       <h2 style="margin:0">Amp · Cab</h2>
-      <button class="btn" id="ampon" aria-pressed="true">On</button>
+      <div class="row">
+        <span class="cpu" id="acpu" title="CPU: share of real time the amp models take (measured offline when a model loads)"></span>
+        <button class="btn" id="astereo" aria-pressed="false" title="Two amps, panned left and right">Mono</button>
+        <button class="btn" id="ampon" aria-pressed="true">On</button>
+      </div>
+    </div>
+    <div class="atabs" id="atabs" role="group" aria-label="Which amp to edit" hidden>
+      <button class="atab" data-a="0" aria-pressed="true">Amp 1 · left</button><button class="atab" data-a="1" aria-pressed="false">Amp 2 · right</button>
+      <div id="awidth"></div>
     </div>
     <div class="amprow">
       <label for="msel">Model</label><select id="msel" aria-label="Amp model"></select>
@@ -289,7 +317,7 @@ class HothouseHost extends AudioWorkletProcessor {
   constructor() {
     super();
     this.slots = [];
-    this.pi = 0; this.po = 0; this.n = 0; this.tn = 0;
+    this.pi = 0; this.po = 0; this.n = 0; this.tn = 0; this.stereo = false;
     // tuner
     this.tun = false; this.mute = false; this.ref = 440;
     this.tb = new Float32Array(2048); this.tw = 0; this.dec = 0; this.hop = 0;
@@ -305,22 +333,29 @@ class HothouseHost extends AudioWorkletProcessor {
     this.port.onmessage = (e) => this.msg(e.data);
   }
   slot(i) {
-    return this.slots[i] || (this.slots[i] = { p: null, k: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5], t: [0, 0, 0], fs: [true, true], down: [false, false], leds: [0, 0] });
+    return this.slots[i] || (this.slots[i] = { p: null, p2: null, code: '', route: 0, k: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5], t: [0, 0, 0], fs: [true, true], down: [false, false], leds: [0, 0] });
   }
   load(i, code) {
     const s = this.slot(i);
+    s.code = code; s.p2 = null;
     try {
       const p = new Function('sr', code)(sampleRate);
       if (!p || typeof p.process !== 'function') throw new Error('patch must return { process(x) }');
-      s.p = p; this.port.postMessage({ type: 'ok', slot: i });
+      s.p = p; this.twin(s); this.port.postMessage({ type: 'ok', slot: i });
     } catch (err) { s.p = null; this.port.postMessage({ type: 'err', slot: i, msg: String(err && err.stack || err) }); }
+  }
+  // stereo: a pedal routed to both sides gets a second instance for the right path
+  twin(s) {
+    if (!this.stereo || !s.p || s.p2 || s.route !== 0) return;
+    try { s.p2 = new Function('sr', s.code)(sampleRate); } catch (e) { s.p2 = null; }
   }
   msg(m) {
     if (m.type === 'chain') {
       this.slots = [];
-      m.slots.forEach((d, i) => { Object.assign(this.slot(i), { k: d.k, t: d.t, fs: d.fs, down: d.down }); this.load(i, d.code); });
+      m.slots.forEach((d, i) => { Object.assign(this.slot(i), { k: d.k, t: d.t, fs: d.fs, down: d.down, route: d.route || 0 }); this.load(i, d.code); });
     } else if (m.type === 'code') this.load(m.slot, m.code);
-    else if (m.type === 'ctl') { const s = this.slots[m.slot]; if (s) { s.k = m.k; s.t = m.t; s.fs = m.fs; s.down = m.down; } }
+    else if (m.type === 'ctl') { const s = this.slots[m.slot]; if (s) { s.k = m.k; s.t = m.t; s.fs = m.fs; s.down = m.down; if ((m.route || 0) !== s.route) { s.route = m.route || 0; this.twin(s); } } }
+    else if (m.type === 'stereo') { this.stereo = !!m.on; this.slots.forEach((s) => this.twin(s)); }
     else if (m.type === 'gate') { this.gOn = m.on; this.gThr = Math.pow(10, m.thr / 20); this.gRelC = 1 - Math.exp(-1 / (m.rel / 1000 * sampleRate)); if (!m.on) { this.gG = 1; this.gOpen = true; } }
     else if (m.type === 'tun') { this.tun = m.on; this.mute = m.mute; this.ref = m.ref || 440; if (!m.on) this.note = -1; }
   }
@@ -329,9 +364,9 @@ class HothouseHost extends AudioWorkletProcessor {
   process(inputs, outputs) {
     const inp = inputs[0] && inputs[0][0], out = outputs[0];
     if (!out || !out[0]) return true;
-    const len = out[0].length, S = this.slots, ns = S.length;
-    if (!this.buf || this.buf.length < len) this.buf = new Float32Array(len);
-    const b = this.buf;
+    const len = out[0].length, S = this.slots, ns = S.length, st = this.stereo;
+    if (!this.buf || this.buf.length < len) { this.buf = new Float32Array(len); this.bufR = new Float32Array(len); }
+    const b = this.buf, bR = this.bufR;
     for (let i = 0; i < len; i++) {
       let x = inp ? inp[i] : 0;
       const ax = x < 0 ? -x : x; if (ax > this.pi) this.pi = ax;
@@ -343,30 +378,45 @@ class HothouseHost extends AudioWorkletProcessor {
         this.gG += (this.gOpen ? this.gAtk : this.gRelC) * ((this.gOpen ? 1 : 0) - this.gG);
         x *= this.gG;
       }
-      b[i] = x;
+      b[i] = x; bR[i] = x;
     }
+    // mono: every pedal on the one path. Stereo: route 0 = both (second instance on the right),
+    // 1 = left only, 2 = right only; the other side passes the pedal by.
     let cur = -1;
     try {
       for (cur = 0; cur < ns; cur++) {
         const s = S[cur], p = s.p;
         if (!p) continue;
-        const t0 = now();
+        const t0 = now(), r = st ? s.route : 1;
         if (p.block) { const l = p.block(s.k, s.t, s.fs, s.down); if (l) s.leds = l; }
+        const tgt = r === 2 ? bR : b;
         for (let i = 0; i < len; i++) {
-          let y = p.process(b[i]);
+          let y = p.process(tgt[i]);
           if (!(y === y) || y === Infinity || y === -Infinity) y = 0;
-          b[i] = y > 1 ? 1 : y < -1 ? -1 : y;
+          tgt[i] = y > 1 ? 1 : y < -1 ? -1 : y;
+        }
+        if (r === 0) {
+          const q = s.p2;
+          if (q) {
+            if (q.block) q.block(s.k, s.t, s.fs, s.down);
+            for (let i = 0; i < len; i++) {
+              let y = q.process(bR[i]);
+              if (!(y === y) || y === Infinity || y === -Infinity) y = 0;
+              bR[i] = y > 1 ? 1 : y < -1 ? -1 : y;
+            }
+          } else bR.set(b.subarray(0, len));
         }
         s.cpu = (s.cpu || 0) + now() - t0;
       }
     } catch (err) {
-      if (S[cur]) { S[cur].p = null; this.port.postMessage({ type: 'err', slot: cur, msg: 'Runtime: ' + String(err) }); }
+      if (S[cur]) { S[cur].p = null; S[cur].p2 = null; this.port.postMessage({ type: 'err', slot: cur, msg: 'Runtime: ' + String(err) }); }
     }
     const mute = this.tun && this.mute;
     for (let i = 0; i < len; i++) {
-      const y = mute ? 0 : b[i];
-      for (let c = 0; c < out.length; c++) out[c][i] = y;
-      const ay = y < 0 ? -y : y; if (ay > this.po) this.po = ay;
+      const yl = mute ? 0 : b[i], yr = mute ? 0 : st ? bR[i] : b[i];
+      out[0][i] = yl; if (out.length > 1) out[1][i] = yr;
+      const al = yl < 0 ? -yl : yl, ar = yr < 0 ? -yr : yr, ay = al > ar ? al : ar;
+      if (ay > this.po) this.po = ay;
     }
     if (++this.n >= 8) {
       this.port.postMessage({ type: 'm', i: this.pi, o: this.po, leds: S.map((s) => s.leds), g: this.gOn ? this.gG : -1 });
@@ -427,6 +477,7 @@ class HothouseHost extends AudioWorkletProcessor {
       if (d[tau] < 0.15) { while (tau + 1 < TM && d[tau + 1] < d[tau]) tau++; best = tau; break; }
     }
     if (best < 0) { if (++this.quiet > 30) this.note = -1; return; }
+    if (2 * best + 1 < TM && d[2 * best] < 0.5 * d[best]) best = 2 * best;   // strong 2nd harmonic: not an octave up
     const a = d[best - 1], b = d[best], c = d[best + 1], den = a - 2 * b + c;
     const f = sr2 / (best + (den ? 0.5 * (a - c) / den : 0));
     const m = 69 + 12 * Math.log2(f / this.ref), n = Math.round(m);
@@ -533,18 +584,18 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
 };
-const newSlot = (code) => ({ code, draft: null, k: [0.3, 0.6, 0.6, 0.45, 0.35, 0.3], t: [0, 0, 1], fs: [true, true], down: [false, false], labels: null });
+const newSlot = (code) => ({ code, route: 0, draft: null, k: [0.3, 0.6, 0.6, 0.45, 0.35, 0.3], t: [0, 0, 1], fs: [true, true], down: [false, false], labels: null });
 let chain = [];
 try {
   const s = JSON.parse(store.get('hh.chain') || 'null');
-  if (Array.isArray(s) && s.length) chain = s.slice(0, MAX).map((c) => Object.assign(newSlot(c.code || DEF), { k: c.k, t: c.t, fs: c.fs, draft: c.draft || null }));
+  if (Array.isArray(s)) chain = s.slice(0, MAX).map((c) => Object.assign(newSlot(c.code || DEF), { k: c.k, t: c.t, fs: c.fs, route: c.route || 0, draft: c.draft || null }));
 } catch (e) {}
-if (!chain.length) {                                        // migrate single-pedal state
+if (!chain.length && store.get('hh.chain') == null) {      // first visit: migrate single-pedal state
   const c = newSlot(store.get('hh.code') || DEF);
   try { const u = JSON.parse(store.get('hh.ui') || 'null'); if (u && u.k && u.t && u.fs) Object.assign(c, { k: u.k, t: u.t, fs: u.fs }); } catch (e) {}
   chain = [c];
 }
-let sel = Math.min(+store.get('hh.sel') || 0, chain.length - 1);
+let sel = Math.max(0, Math.min(+store.get('hh.sel') || 0, chain.length - 1));
 let board = store.get('hh.view') === 'pcb';
 const G = { on: false, thr: 0.45, rel: 0.4 };               // gate knobs 0..1
 try { const g = JSON.parse(store.get('hh.gate') || 'null'); if (g) Object.assign(G, { on: !!g.on, thr: +g.thr, rel: +g.rel }); } catch (e) {}
@@ -552,7 +603,7 @@ let saveT = 0;
 function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
-    store.set('hh.chain', JSON.stringify(chain.map((c) => ({ code: c.code, draft: c.draft, k: c.k, t: c.t, fs: c.fs }))));
+    store.set('hh.chain', JSON.stringify(chain.map((c) => ({ code: c.code, draft: c.draft, k: c.k, t: c.t, fs: c.fs, route: c.route }))));
     store.set('hh.sel', String(sel));
   }, 150);
 }
@@ -611,6 +662,7 @@ function pedalHTML(c, s) {
   const fsw = c.fs.map((v, i) =>
     `<div><div class="led" data-i="${i}"></div><button class="fs" data-i="${i}" aria-label="Footswitch ${i + 1}: ${esc(lab(c, 'fs', i))}"></button><div class="kl" style="margin-top:8px">${esc(lab(c, 'fs', i))}</div></div>`).join('');
   return `<div class="pslot${s === sel ? ' sel' : ''}" data-s="${s}">
+  ${A.stereo ? `<div class="route" role="group" aria-label="Pedal ${s + 1} stereo side">${[['L', 'Left amp'], ['Both', 'Both amps'], ['R', 'Right amp']].map(([n, t], j) => { const r = [1, 0, 2][j]; return `<button class="rt" data-route="${r}" aria-pressed="${c.route === r}" title="${t}">${n}</button>`; }).join('')}</div>` : ''}
   <div class="pedal${board ? ' pcb' : ''}" style="--en1:${col[0]};--en2:${col[1]}">
     <svg class="traces" aria-hidden="true"></svg>
     <div class="jacks pcbonly" aria-hidden="true"><div class="jack j-in">IN</div><div class="jack dc j-dc">9V</div><div class="jack j-out">OUT</div></div>
@@ -624,20 +676,21 @@ function pedalHTML(c, s) {
     <span class="cpu" title="CPU: share of real time this pedal takes in the browser.">${vuSVG(s)}<span class="cv">–</span></span>
     <button class="mini" data-act="left" ${s === 0 ? 'disabled' : ''} aria-label="Move pedal ${s + 1} earlier">◂</button>
     <button class="mini" data-act="right" ${s === chain.length - 1 ? 'disabled' : ''} aria-label="Move pedal ${s + 1} later">▸</button>
-    <button class="mini" data-act="del" ${chain.length === 1 ? 'disabled' : ''} aria-label="Remove pedal ${s + 1}">✕</button>
+    <button class="mini" data-act="del" aria-label="Remove pedal ${s + 1}">✕</button>
   </div>
 </div>`;
 }
 function renderChain() {
   chainEl.innerHTML = chain.map(pedalHTML).join('') +
     (chain.length < MAX ? '<button class="addp" id="addp">+ Add pedal</button>' : '');
-  $('flow').innerHTML = 'Guitar → ' + (G.on ? '<b>Gate</b> → ' : '') + chain.map((c, s) => `<b>${esc(pname(c, s))}</b>`).join(' → ') +
-    (A.on && A.model ? ' → <b>Amp</b>' : '') + (A.on && A.ir ? ' → <b>Cab</b>' : '') + ' → out';
+  $('flow').innerHTML = ['Guitar', G.on ? '<b>Gate</b>' : '', ...chain.map((c, s) => `<b>${esc(pname(c, s))}</b>`), ...ampFlow(), 'out'].filter(Boolean).join(' → ');
   document.querySelectorAll('.vbtn').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === 'pcb') === board)));
   if (board) requestAnimationFrame(drawAllTraces);
 }
 function renderEditor() {
-  const c = chain[sel];
+  const c = chain[sel], empty = !c;
+  $('code').disabled = $('load').disabled = empty;
+  if (empty) { $('code').value = ''; $('code').placeholder = 'No pedals. Add one, or pick a bundled patch.'; $('ptitle').textContent = 'no pedal'; return; }
   $('code').value = c.draft != null ? c.draft : c.code;
   $('ptitle').textContent = (sel + 1) + ' · ' + pname(c, sel);
 }
@@ -704,11 +757,11 @@ document.querySelector('.viewsw').addEventListener('click', (e) => { const b = e
 // ---------- controls ----------
 function sendCtl(s) {
   const c = chain[s]; save();
-  if (node) node.port.postMessage({ type: 'ctl', slot: s, k: c.k.slice(), t: c.t.slice(), fs: c.fs.slice(), down: c.down.slice() });
+  if (node) node.port.postMessage({ type: 'ctl', slot: s, k: c.k.slice(), t: c.t.slice(), fs: c.fs.slice(), down: c.down.slice(), route: c.route });
 }
 function sendChain() {
   cpuS.length = 0;
-  if (node) node.port.postMessage({ type: 'chain', slots: chain.map((c) => ({ code: c.code, k: c.k.slice(), t: c.t.slice(), fs: c.fs.slice(), down: c.down.slice() })) });
+  if (node) node.port.postMessage({ type: 'chain', slots: chain.map((c) => ({ code: c.code, k: c.k.slice(), t: c.t.slice(), fs: c.fs.slice(), down: c.down.slice(), route: c.route })) });
 }
 function setKnob(s, i, v) {
   v = Math.min(1, Math.max(0, v)); chain[s].k[i] = v;
@@ -720,12 +773,12 @@ function setKnob(s, i, v) {
 }
 function select(s) {
   if (s === sel) return;
-  const c = chain[sel], cur = $('code').value;
-  c.draft = cur !== c.code ? cur : null;
+  keepDraft();
   sel = s; save(); renderChain(); renderEditor(); showErr('');
 }
-function stomp(s, i) { chain[s].fs[i] = !chain[s].fs[i]; sendCtl(s); }
-function press(s, i, v) { if (chain[s].down[i] !== v) { chain[s].down[i] = v; sendCtl(s); } }
+function keepDraft() { const c = chain[sel]; if (!c) return; const cur = $('code').value; c.draft = cur !== c.code ? cur : null; }
+function stomp(s, i) { if (!chain[s]) return; chain[s].fs[i] = !chain[s].fs[i]; sendCtl(s); }
+function press(s, i, v) { if (chain[s] && chain[s].down[i] !== v) { chain[s].down[i] = v; sendCtl(s); } }
 
 let drag = null;
 const sOf = (el) => +el.closest('.pslot').dataset.s;
@@ -759,6 +812,8 @@ chainEl.addEventListener('click', (e) => {
   if (e.target.closest('#addp')) { addPedal(); return; }
   const ps = e.target.closest('.pslot'); if (!ps) return;
   const s = +ps.dataset.s;
+  const rt = e.target.closest('.rt');
+  if (rt) { chain[s].route = +rt.dataset.route; renderChain(); sendCtl(s); return; }
   const act = e.target.closest('[data-act]');
   if (act) { act.dataset.act === 'del' ? removePedal(s) : movePedal(s, act.dataset.act === 'left' ? -1 : 1); return; }
   const tg = e.target.closest('.tog');
@@ -787,12 +842,11 @@ document.addEventListener('keyup', (e) => {
 function addPedal() {
   if (chain.length >= MAX) return;
   const c = newSlot(DEF); c.labels = readLabels(DEF);
+  keepDraft();
   chain.push(c);
-  const prev = chain[sel], cur = $('code').value; prev.draft = cur !== prev.code ? cur : null;
   sel = chain.length - 1; save(); renderChain(); renderEditor(); sendChain();
 }
 function removePedal(s) {
-  if (chain.length <= 1) return;
   chain.splice(s, 1);
   if (sel >= chain.length || sel > s) sel = Math.max(0, sel - 1);
   save(); renderChain(); renderEditor(); sendChain();
@@ -808,6 +862,7 @@ function movePedal(s, d) {
 const err = $('err'), code = $('code');
 function showErr(msg, good) { err.textContent = msg; err.className = good ? 'good' : 'bad'; }
 function loadPatch() {
+  if (!chain[sel]) addPedal();
   const c = chain[sel], src = code.value;
   const L = readLabels(src);
   if (L.error) { showErr(String(L.error)); return; }
@@ -819,6 +874,7 @@ function loadPatch() {
 $('load').addEventListener('click', loadPatch);
 $('pset').addEventListener('change', async () => {
   const f = $('pset').value; $('pset').selectedIndex = 0;
+  if (!chain.length) addPedal();
   if (f === 'default') { code.value = DEF; loadPatch(); return; }
   try {
     const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -835,7 +891,7 @@ code.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') { e.preventDefault(); const s = code.selectionStart; code.setRangeText('  ', s, code.selectionEnd, 'end'); }
   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); loadPatch(); }
 });
-code.addEventListener('input', () => { const c = chain[sel]; c.draft = code.value !== c.code ? code.value : null; save(); });
+code.addEventListener('input', () => { const c = chain[sel]; if (!c) return; c.draft = code.value !== c.code ? code.value : null; save(); });
 
 // ---------- amp + cab (NAM via vendored neural-amp-modeler-wasm) ----------
 const idb = (() => {
@@ -854,14 +910,25 @@ const idb = (() => {
   };
   return { get: (k) => tx('readonly', (st) => st.get(k)), set: (k, v) => tx('readwrite', (st) => st.put(v, k)), del: (k) => tx('readwrite', (st) => st.delete(k)) };
 })();
-const A = { on: true, kn: { gain: 0.5, bass: 0.5, mid: 0.5, treble: 0.5, presence: 0.5, master: 0.5 }, eq: null, model: null, ir: null, nam: null, irNode: null, pre: null, post: null, dry: null, NAM: null };
+// Two amps: 0 plays mono (or left in stereo), 1 plays right and only runs in stereo.
+const newAmp = () => ({ kn: { gain: 0.5, bass: 0.5, mid: 0.5, treble: 0.5, presence: 0.5, master: 0.5 }, model: null, ir: null, nam: null, irNode: null, pre: null, eq: null, post: null, pan: null, cpu: 0 });
+const AMPS = [newAmp(), newAmp()];
+const A = { on: true, stereo: false, cur: 0, width: 0.8, dry: null, out: null, NAM: null, eng: null };
 try {
   const s = JSON.parse(store.get('hh.amp') || 'null');
-  if (s) { A.on = !!s.on; if (s.kn) Object.assign(A.kn, s.kn); else { A.kn.gain = 0.5 + (+s.gainDb || 0) / 36; A.kn.master = 0.5 + (+s.levelDb || 0) / 36; } }
+  if (s) {
+    A.on = !!s.on; A.stereo = !!s.stereo; if (s.width != null) A.width = +s.width;
+    if (Array.isArray(s.kn)) s.kn.forEach((k, i) => AMPS[i] && Object.assign(AMPS[i].kn, k));
+    else if (s.kn) Object.assign(AMPS[0].kn, s.kn);
+    else { AMPS[0].kn.gain = 0.5 + (+s.gainDb || 0) / 36; AMPS[0].kn.master = 0.5 + (+s.levelDb || 0) / 36; }
+  }
 } catch (e) {}
+const cur = () => AMPS[A.cur];
+const live = (i) => i === 0 || A.stereo;
+const IDB_KEYS = [['model', 'ir'], ['model1', 'ir1']];
 // amp knobs: [key, label, dB at 0, dB at 1]; noon is flat / unity
 const AK = [['gain', 'Gain', -18, 18], ['bass', 'Bass', -12, 12], ['mid', 'Middle', -12, 12], ['treble', 'Treble', -12, 12], ['presence', 'Presence', -9, 9], ['master', 'Master', -18, 18]];
-const akDb = (key) => { const d = AK.find((a) => a[0] === key); return d[2] + (d[3] - d[2]) * A.kn[key]; };
+const akDb = (a, key) => { const d = AK.find((x) => x[0] === key); return d[2] + (d[3] - d[2]) * a.kn[key]; };
 const fmtDb = (v) => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + Math.abs(v).toFixed(1);
 // generic small knob: drag vertically, wheel, arrows, double-click for noon
 function knobHTML(id, label, v, val) {
@@ -882,8 +949,12 @@ function bindKnobs(box, get, set) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) - st); }
   });
 }
-$('aknobs').innerHTML = AK.map(([k, l]) => knobHTML(k, l, A.kn[k], fmtDb(akDb(k)))).join('');
-bindKnobs($('aknobs'), (k) => A.kn[k], (k, v) => { A.kn[k] = v; $('aknobs').querySelector(`[data-v="${k}"]`).textContent = fmtDb(akDb(k)); saveAmp(); applyAmp(); });
+function renderAmpKnobs() { $('aknobs').innerHTML = AK.map(([k, l]) => knobHTML(k, l, cur().kn[k], fmtDb(akDb(cur(), k)))).join(''); }
+renderAmpKnobs();
+const wTxt = () => Math.round(A.width * 100) + '%';
+$('awidth').innerHTML = knobHTML('width', 'Width', A.width, wTxt());
+bindKnobs($('awidth'), () => A.width, (k, v) => { A.width = v; $('awidth').querySelector('[data-v="width"]').textContent = wTxt(); saveAmp(); applyAmp(); });
+bindKnobs($('aknobs'), (k) => cur().kn[k], (k, v) => { cur().kn[k] = v; $('aknobs').querySelector(`[data-v="${k}"]`).textContent = fmtDb(akDb(cur(), k)); saveAmp(); applyAmp(); });
 
 // ---------- noise gate ----------
 const gThrDb = () => -90 + 70 * G.thr;                       // −90 .. −20 dB
@@ -903,6 +974,7 @@ $('gon').addEventListener('click', () => { G.on = !G.on; renderGate(); sendGate(
 renderGate();
 const dbl = (d) => Math.pow(10, d / 20);
 const ampSt = (t) => { $('ampst').textContent = t; };
+const tag = (i) => A.stereo ? `Amp ${i + 1}: ` : '';
 function modelLabel(m) {
   try {
     const j = JSON.parse(m.text), md = j.metadata || {};
@@ -912,77 +984,151 @@ function modelLabel(m) {
     return [gear, arch, j.config && j.config.layers ? j.config.layers.map((l) => l.channels).join('/') + ' ch' : ''].filter(Boolean).join(' · ');
   } catch (e) { return ''; }
 }
+function ampFlow() {
+  if (!A.on) return [];
+  const m = AMPS.filter((a, i) => live(i) && a.model).length, c = AMPS.filter((a, i) => live(i) && a.ir).length;
+  return [m ? '<b>Amp' + (m > 1 ? ' ×2' : '') + '</b>' : '', c ? '<b>Cab' + (c > 1 ? ' ×2' : '') + '</b>' : ''];
+}
 function renderAmp() {
   $('ampon').setAttribute('aria-pressed', String(A.on)); $('ampon').textContent = A.on ? 'On' : 'Bypassed';
+  $('astereo').setAttribute('aria-pressed', String(A.stereo)); $('astereo').textContent = A.stereo ? 'Stereo' : 'Mono';
+  if (!A.stereo) A.cur = 0;
+  $('atabs').hidden = !A.stereo;
+  document.querySelectorAll('.atab').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.a === A.cur)));
   // pickers: none, bundled presets, and the user's own file if one is loaded
-  const opts = (list, cur) => '<option value="">None</option>' +
+  const opts = (list, c) => '<option value="">None</option>' +
     (list.length ? '<optgroup label="Presets">' + list.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('') + '</optgroup>' : '') +
-    (cur && cur.preset == null ? `<option value="own" selected>Your file: ${esc(cur.name)}</option>` : '');
-  const ms = $('msel'), is = $('isel');
-  ms.innerHTML = opts(PRESETS.models, A.model); is.innerHTML = opts(PRESETS.irs, A.ir);
-  ms.value = A.model ? (A.model.preset != null ? String(A.model.preset) : 'own') : '';
-  is.value = A.ir ? (A.ir.preset != null ? String(A.ir.preset) : 'own') : '';
-  ms.title = A.model ? modelLabel(A.model) : '';
+    (c && c.preset == null ? `<option value="own" selected>Your file: ${esc(c.name)}</option>` : '');
+  const a = cur(), ms = $('msel'), is = $('isel');
+  ms.innerHTML = opts(PRESETS.models, a.model); is.innerHTML = opts(PRESETS.irs, a.ir);
+  ms.value = a.model ? (a.model.preset != null ? String(a.model.preset) : 'own') : '';
+  is.value = a.ir ? (a.ir.preset != null ? String(a.ir.preset) : 'own') : '';
+  ms.title = a.model ? modelLabel(a.model) : '';
+  renderAmpKnobs(); showAmpCpu();
   $('flow') && renderChain();
 }
-function saveAmp() { store.set('hh.amp', JSON.stringify({ on: A.on, kn: A.kn })); }
+function saveAmp() { store.set('hh.amp', JSON.stringify({ on: A.on, stereo: A.stereo, width: A.width, kn: AMPS.map((a) => a.kn) })); }
 function applyAmp() {
-  if (!A.post) return;
+  if (!A.dry) return;
   const t = ctx.currentTime;
-  A.pre.gain.setTargetAtTime(dbl(akDb('gain')), t, 0.01);
-  A.post.gain.setTargetAtTime(A.on ? dbl(akDb('master')) : 0, t, 0.01);
-  if (A.eq) ['bass', 'mid', 'treble', 'presence'].forEach((k, i) => A.eq[i].gain.setTargetAtTime(akDb(k), t, 0.02));
+  AMPS.forEach((a, i) => {
+    if (!a.post) return;
+    a.pre.gain.setTargetAtTime(dbl(akDb(a, 'gain')), t, 0.01);
+    a.post.gain.setTargetAtTime(A.on && live(i) ? dbl(akDb(a, 'master')) : 0, t, 0.01);
+    ['bass', 'mid', 'treble', 'presence'].forEach((k, j) => a.eq[j].gain.setTargetAtTime(akDb(a, k), t, 0.02));
+    a.pan.pan.setTargetAtTime(A.stereo ? (i ? 1 : -1) * A.width : 0, t, 0.02);
+  });
   A.dry.gain.setTargetAtTime(A.on ? 0 : 1, t, 0.01);
 }
-async function engineModel() {
-  if (!A.nam) return;
-  try {
-    if (A.model) {
-      ampSt('Loading model…'); await A.nam.loadModel(A.model.text);
-      const rate = ctx.sampleRate === 48000 ? '' : ` Running at ${ctx.sampleRate / 1000} kHz; NAM models are 48 kHz, so set the interface to 48 kHz in Audio MIDI Setup for exact tone.`;
-      ampSt('Model running. ' + [modelLabel(A.model), A.model.credit].filter(Boolean).join(' · ') + '.' + rate);
-    }
-    else { await A.nam.unloadModel(); ampSt(''); }
-  } catch (e) { ampSt('Model failed: ' + e.message); }
+// The models run in the NAM engine's own worklet, so each model is rendered offline (1 s) when it
+// loads: the render time is its CPU share, and its loudness on a plucked chord sets Master so
+// every model loads at the same level (only right after a load; your Master moves stay).
+const cpuCache = {};
+let pluck = null;
+function pluckBuf(sr) {                                      // Karplus-Strong E major strum at DI level
+  if (pluck && pluck.length === sr) return pluck;
+  pluck = new Float32Array(sr);
+  [82.41, 123.47, 164.81, 207.65, 246.94, 329.63].forEach((f, n) => {
+    const L = Math.round(sr / f), ring = new Float32Array(L), at = Math.round(n * 0.018 * sr);
+    for (let k = 0; k < L; k++) ring[k] = Math.random() * 2 - 1;
+    for (let k = at, j = 0; k < sr; k++, j = (j + 1) % L) { const nx = 0.4985 * (ring[j] + ring[(j + 1) % L]); pluck[k] += ring[j] * 0.08; ring[j] = nx; }
+  });
+  let ss = 0; for (let k = 0; k < sr; k++) ss += pluck[k] * pluck[k];
+  const g = Math.pow(10, -18 / 20) / Math.sqrt(ss / sr);     // typical strummed DI: -18 dBFS RMS
+  for (let k = 0; k < sr; k++) pluck[k] *= g;
+  return pluck;
 }
-async function engineIr() {
-  if (!A.irNode) return;
+const TARGET_DB = -20;                                       // output RMS each model is levelled to
+async function benchAmp(i) {
+  const a = AMPS[i], m = a.model;
+  if (!m || !A.NAM) return;
+  const key = m.name + ':' + m.text.length;
+  if (cpuCache[key] == null || a.autoLevel) {
+    try {
+      const sr = ctx.sampleRate, oc = new OfflineAudioContext(1, sr, sr);
+      const eng = await A.NAM.NamEngine.attach(oc, { assetBaseUrl: 'vendor/nam/' });
+      const n = await eng.createNode(); await n.loadModel(m.text);
+      const b = oc.createBuffer(1, sr, sr), d = b.getChannelData(0), p = pluckBuf(sr), g = dbl(akDb(a, 'gain'));
+      for (let k = 0; k < sr; k++) d[k] = p[k] * g;
+      const src = new AudioBufferSourceNode(oc, { buffer: b }); src.connect(n); n.connect(oc.destination); src.start();
+      const t0 = performance.now(), out = await oc.startRendering();
+      cpuCache[key] = (performance.now() - t0) / 1000;
+      if (a.autoLevel) {
+        const o = out.getChannelData(0); let ss = 0; for (let k = 0; k < o.length; k++) ss += o[k] * o[k];
+        const rmsDb = 10 * Math.log10(ss / o.length + 1e-12), mdb = Math.max(-18, Math.min(18, TARGET_DB - rmsDb));
+        a.kn.master = 0.5 + mdb / 36; a.autoLevel = false;
+        saveAmp(); applyAmp(); if (a === cur()) renderAmpKnobs();
+      }
+    } catch (e) { if (cpuCache[key] == null) cpuCache[key] = -1; }
+  }
+  a.cpu = cpuCache[key]; showAmpCpu();
+}
+function showAmpCpu() {
+  const el = $('acpu'); if (!el.firstChild) el.innerHTML = vuSVG('amp') + '<span class="cv">–</span>';
+  const v = AMPS.reduce((sum, a, i) => sum + (live(i) && a.model && a.cpu > 0 ? a.cpu : 0), 0);
+  el.querySelector('.cv').textContent = AMPS.some((a, i) => live(i) && a.model) ? (v * 100).toFixed(1) + '%' : 'off';
+  el.querySelector('.ndl').style.transform = `rotate(${vuAng(v)}deg)`;
+  el.classList.toggle('hot', v > 0.15); el.classList.toggle('off', v <= 0);
+}
+async function engineModel(i) {
+  const a = AMPS[i]; if (!a.nam) return;
+  const want = live(i) ? a.model : null;                     // amp 2 only runs in stereo
   try {
-    if (A.ir) A.irNode.load(await ctx.decodeAudioData(A.ir.bytes.slice(0)));
-    else A.irNode.load(null);
-  } catch (e) { ampSt('IR failed: ' + e.message); }
+    if (want) {
+      ampSt(tag(i) + 'loading model…'); await a.nam.loadModel(want.text);
+      const rate = ctx.sampleRate === 48000 ? '' : ` Running at ${ctx.sampleRate / 1000} kHz; NAM models are 48 kHz, so set the interface to 48 kHz in Audio MIDI Setup for exact tone.`;
+      ampSt(tag(i) + 'model running. ' + [modelLabel(want), want.credit].filter(Boolean).join(' · ') + '.' + rate);
+      benchAmp(i);
+    } else { await a.nam.unloadModel(); a.cpu = 0; showAmpCpu(); }
+  } catch (e) { ampSt(tag(i) + 'model failed: ' + e.message); }
+}
+async function engineIr(i) {
+  const a = AMPS[i]; if (!a.irNode) return;
+  try { a.irNode.load(a.ir && live(i) ? await ctx.decodeAudioData(a.ir.bytes.slice(0)) : null); }
+  catch (e) { ampSt(tag(i) + 'IR failed: ' + e.message); }
 }
 async function setupAmp() {
-  // pedals -> [pre -> NAM -> IR -> post] -> out, with a dry path for bypass
-  A.pre = ctx.createGain(); A.post = ctx.createGain(); A.dry = ctx.createGain();
-  node.connect(A.dry); A.dry.connect(ctx.destination);
-  A.dry.gain.value = 1; A.post.gain.value = 0;
+  // pedals -> [pre -> NAM -> tone stack -> IR -> post -> pan] x2 -> out, with a dry path for bypass
+  A.out = ctx.createGain(); A.out.connect(ctx.destination);
+  const sp = ctx.createChannelSplitter(2); A.out.connect(sp);
+  A.an = [0, 1].map((c) => { const an = ctx.createAnalyser(); an.fftSize = 1024; sp.connect(an, c); return an; });
+  const buf = new Float32Array(1024);
+  setInterval(() => A.an.forEach((an, c) => {                // output peak per channel
+    an.getFloatTimeDomainData(buf); let pk = 0; for (const v of buf) { const a = v < 0 ? -v : v; if (a > pk) pk = a; }
+    meter(c ? 'mR' : 'mL', c ? 'mRt' : 'mLt', pk);
+  }), 90);
+  A.dry = ctx.createGain(); node.connect(A.dry); A.dry.connect(A.out); A.dry.gain.value = 1;
   try {
     A.NAM = await import('./vendor/nam/index.js');
-    const eng = await A.NAM.NamEngine.attach(ctx, { assetBaseUrl: 'vendor/nam/' });
-    A.nam = await eng.createNode();
-    A.irNode = new A.NAM.IrNode(ctx);
-    // tone stack after the amp model, before the cab
-    A.eq = [['lowshelf', 120, 0.7], ['peaking', 650, 0.8], ['highshelf', 2800, 0.7], ['peaking', 4800, 0.9]].map(([type, frequency, Q]) => new BiquadFilterNode(ctx, { type, frequency, Q }));
-    node.connect(A.pre); A.pre.connect(A.nam); A.nam.connect(A.eq[0]);
-    A.eq.forEach((f, i) => f.connect(i < 3 ? A.eq[i + 1] : A.irNode.input));
-    A.irNode.output.connect(A.post); A.post.connect(ctx.destination);
-    applyAmp(); await engineIr(); await engineModel();
+    A.eng = await A.NAM.NamEngine.attach(ctx, { assetBaseUrl: 'vendor/nam/' });
+    const split = ctx.createChannelSplitter(2); node.connect(split);   // chain left -> amp 1, right -> amp 2
+    for (const [i, a] of AMPS.entries()) {
+      a.pre = ctx.createGain(); a.post = ctx.createGain(); a.post.gain.value = 0; a.pan = new StereoPannerNode(ctx);
+      a.nam = await A.eng.createNode(); a.irNode = new A.NAM.IrNode(ctx);
+      a.eq = [['lowshelf', 120, 0.7], ['peaking', 650, 0.8], ['highshelf', 2800, 0.7], ['peaking', 4800, 0.9]].map(([type, frequency, Q]) => new BiquadFilterNode(ctx, { type, frequency, Q }));
+      split.connect(a.pre, i); a.pre.connect(a.nam); a.nam.connect(a.eq[0]);
+      a.eq.forEach((f, j) => f.connect(j < 3 ? a.eq[j + 1] : a.irNode.input));
+      a.irNode.output.connect(a.post); a.post.connect(a.pan); a.pan.connect(A.out);
+    }
+    applyAmp();
+    for (let i = 0; i < 2; i++) { await engineIr(i); await engineModel(i); }
   } catch (e) { ampSt('Amp engine unavailable: ' + e.message); }
 }
 async function loadAmpFile(f) {
   if (!f) return;
+  const i = A.cur, a = AMPS[i];
   if (/\.(nam|json)$/i.test(f.name)) {
     const text = await f.text();
     try { const j = JSON.parse(text); if (!j.architecture || !j.weights) throw new Error('not a NAM model'); }
     catch (e) { ampSt(f.name + ': ' + e.message); return; }
-    A.model = { name: f.name.replace(/\.(nam|json)$/i, ''), text };
-    idb.set('model', A.model).catch(() => {});
-    renderAmp(); ampSt(A.nam ? '' : 'Model saved. Start audio to run it.'); engineModel();
+    a.model = { name: f.name.replace(/\.(nam|json)$/i, ''), text };
+    a.autoLevel = true;
+    idb.set(IDB_KEYS[i][0], a.model).catch(() => {});
+    renderAmp(); ampSt(a.nam ? '' : 'Model saved. Start audio to run it.'); engineModel(i);
   } else {
-    A.ir = { name: f.name.replace(/\.[a-z0-9]+$/i, ''), bytes: await f.arrayBuffer() };
-    idb.set('ir', A.ir).catch(() => {});
-    renderAmp(); if (!A.nam) ampSt('IR saved. Start audio to run it.'); engineIr();
+    a.ir = { name: f.name.replace(/\.[a-z0-9]+$/i, ''), bytes: await f.arrayBuffer() };
+    idb.set(IDB_KEYS[i][1], a.ir).catch(() => {});
+    renderAmp(); if (!a.nam) ampSt('IR saved. Start audio to run it.'); engineIr(i);
   }
 }
 $('mfile').addEventListener('change', () => { loadAmpFile($('mfile').files[0]); $('mfile').value = ''; });
@@ -992,38 +1138,51 @@ const PRESETS = { models: [], irs: [] };
 fetch('presets/index.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((j) => {
   if (j) { PRESETS.models = j.models || []; PRESETS.irs = j.irs || []; renderAmp(); }
 }).catch(() => {});
-async function pickPreset(kind, v) {
+async function pickPreset(kind, v, i = A.cur) {
   if (v === 'own') return;
+  const a = AMPS[i];
+  if (v === '') { clearAmp(kind, i); return; }
   const list = kind === 'model' ? PRESETS.models : PRESETS.irs, p = list[+v];
-  if (v === '') { kind === 'model' ? $('mclr').click() : $('iclr').click(); return; }
   try {
-    ampSt('Fetching ' + p.name + '…');
+    ampSt(tag(i) + 'fetching ' + p.name + '…');
     const r = await fetch(p.file); if (!r.ok) throw new Error('HTTP ' + r.status);
     if (kind === 'model') {
-      A.model = { name: p.name, text: await r.text(), preset: +v, credit: p.credit || '' };
-      idb.set('model', A.model).catch(() => {}); renderAmp();
+      a.model = { name: p.name, text: await r.text(), preset: +v, credit: p.credit || '' };
+      if (p.knobs) Object.assign(a.kn, p.knobs);                          // the preset's starting settings
+      a.autoLevel = true; saveAmp(); applyAmp();
+      idb.set(IDB_KEYS[i][0], a.model).catch(() => {}); renderAmp();
       const ci = PRESETS.irs.findIndex((x) => x.name === p.cab);        // each amp preset brings its default cab
-      if (ci >= 0 && !(A.ir && A.ir.preset === ci)) await pickPreset('ir', String(ci));
-      if (A.nam) engineModel(); else ampSt('Model ready. Start audio to run it.');
+      if (ci >= 0 && !(a.ir && a.ir.preset === ci)) await pickPreset('ir', String(ci), i);
+      if (a.nam) engineModel(i); else ampSt('Model ready. Start audio to run it.');
     } else {
-      A.ir = { name: p.name, bytes: await r.arrayBuffer(), preset: +v, credit: p.credit || '' };
-      idb.set('ir', A.ir).catch(() => {}); renderAmp();
-      if (A.irNode) { await engineIr(); ampSt('Cab: ' + [p.name, p.credit].filter(Boolean).join(' · ') + '.'); } else ampSt('IR ready. Start audio to run it.');
+      a.ir = { name: p.name, bytes: await r.arrayBuffer(), preset: +v, credit: p.credit || '' };
+      idb.set(IDB_KEYS[i][1], a.ir).catch(() => {}); renderAmp();
+      if (a.irNode) { await engineIr(i); ampSt(tag(i) + 'cab: ' + [p.name, p.credit].filter(Boolean).join(' · ') + '.'); } else ampSt('IR ready. Start audio to run it.');
     }
   } catch (e) { ampSt('Could not load ' + p.name + ': ' + e.message); renderAmp(); }
 }
+function clearAmp(kind, i = A.cur) {
+  const a = AMPS[i];
+  if (kind === 'model') { a.model = null; idb.del(IDB_KEYS[i][0]).catch(() => {}); renderAmp(); engineModel(i); }
+  else { a.ir = null; idb.del(IDB_KEYS[i][1]).catch(() => {}); renderAmp(); engineIr(i); }
+}
 $('msel').addEventListener('change', () => pickPreset('model', $('msel').value));
 $('isel').addEventListener('change', () => pickPreset('ir', $('isel').value));
-$('mclr').addEventListener('click', () => { A.model = null; idb.del('model').catch(() => {}); renderAmp(); engineModel(); });
-$('iclr').addEventListener('click', () => { A.ir = null; idb.del('ir').catch(() => {}); renderAmp(); engineIr(); });
+$('mclr').addEventListener('click', () => clearAmp('model'));
+$('iclr').addEventListener('click', () => clearAmp('ir'));
 $('ampon').addEventListener('click', () => { A.on = !A.on; saveAmp(); renderAmp(); applyAmp(); });
+function sendStereo() { if (node) node.port.postMessage({ type: 'stereo', on: A.stereo }); }
+$('astereo').addEventListener('click', () => { A.stereo = !A.stereo; saveAmp(); sendStereo(); renderAmp(); applyAmp(); engineIr(1); engineModel(1); });
+$('atabs').addEventListener('click', (e) => { const b = e.target.closest('.atab'); if (b) { A.cur = +b.dataset.a; renderAmp(); } });
 const ampCard = $('ampcard');
 ampCard.addEventListener('dragover', (e) => { e.preventDefault(); ampCard.classList.add('drop'); });
 ampCard.addEventListener('dragleave', () => ampCard.classList.remove('drop'));
 ampCard.addEventListener('drop', (e) => { e.preventDefault(); ampCard.classList.remove('drop'); [...e.dataTransfer.files].forEach(loadAmpFile); });
-Promise.all([idb.get('model'), idb.get('ir')]).then(([m, ir]) => {
-  A.model = m || null; A.ir = ir || null; renderAmp();
-  if (A.model || A.ir) { engineIr(); engineModel(); }
+window.__hh = { get ctx() { return ctx; }, AMPS, A };       // debug handle for headless tests
+Promise.all(IDB_KEYS.flat().map((k) => idb.get(k))).then(([m0, i0, m1, i1]) => {
+  AMPS[0].model = m0 || null; AMPS[0].ir = i0 || null; AMPS[1].model = m1 || null; AMPS[1].ir = i1 || null;
+  renderAmp();
+  for (let i = 0; i < 2; i++) { engineIr(i); engineModel(i); }
 }).catch(() => {});
 
 // ---------- strobe tuner (display) ----------
@@ -1135,7 +1294,7 @@ async function ensureCtx() {
     else if (m.type === 'ok') { if (m.slot === sel) showErr('Patch running at ' + ctx.sampleRate + ' Hz.', true); }
     else if (m.type === 'err') showErr((m.slot >= 0 ? 'Pedal ' + (m.slot + 1) + ': ' : '') + m.msg);
   };
-  sendChain(); sendTun(); sendGate();
+  sendChain(); sendTun(); sendGate(); sendStereo();
   await setupAmp();
 }
 const cpuS = [];                                             // smoothed; the worklet clock may be 1 ms
@@ -1156,7 +1315,8 @@ async function startLive() {
     await listDevices();
     const lat = ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000;
     const tr = stream.getAudioTracks()[0];
-    $('status').textContent = `Live: ${tr ? tr.label : 'input'} · ${ctx.sampleRate} Hz · output latency ≈ ${lat.toFixed(1)} ms (plus input).`;
+    $('status').textContent = `Live · ${ctx.sampleRate / 1000} kHz · output latency ≈ ${lat.toFixed(1)} ms (plus input)`;
+    $('status').title = (tr ? tr.label : 'input') + ' · ' + $('status').textContent;
     $('start').textContent = 'Restart audio';
     $('live').hidden = true;
   } catch (e) {

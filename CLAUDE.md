@@ -21,6 +21,10 @@ Custom guitar/bass effects. Prototype in the browser, then port the good ones to
   - **Layout:** Input, Amp · Cab and Tuner are compact cards across the top. The second row holds three pedal slots and the patch editor; below 1380 px the editor drops under the pedals.
   - **Amp knobs:** Gain (pre-model drive), then Bass / Middle / Treble / Presence as a tone stack after the model and before the cab, then Master. Noon is flat/unity.
   - **Noise gate:** in the worklet on the chain input, after the tuner tap and before pedal 1. Threshold −90..−20 dB, Release 10 ms..1 s, 6 dB hysteresis, 40 ms hold. Its card sits between Amp and Tuner.
+  - **Stereo amps:** the Mono/Stereo button adds Amp 1 (left) and Amp 2 (right), each with its own model, cab and knobs, plus a Width knob. In stereo every pedal gets an L / Both / R selector. The worklet runs two paths: a pedal on Both gets a second instance for the right side; on L or R it processes that side only. The chain's left output feeds Amp 1 and its right output feeds Amp 2.
+  - **Amp CPU and auto Master:** NAM runs in TONE3000's own worklet, so each model is rendered offline for 1 s when it loads. The render time gives its CPU share, and its loudness on a Karplus-Strong strum at −18 dBFS RMS sets Master so the model lands at −20 dB RMS. This applies only right after a load. Preset `knobs` in `presets/index.json` set Gain and EQ.
+  - **Out L / Out R meters** come from a master bus (`A.out`) before the destination.
+  - **Debug handle:** `window.__hh` exposes `{ ctx, AMPS, A }` for headless tests.
   - **Amp presets:** `presets/index.json` lists the bundled models and IRs. Each model names its default `cab`, which loads with it. All are MIT; see `presets/CREDITS.md`. Ask TONE3000 to confirm that MIT covers their `library/` before a public launch.
   - **Headless tests:** always launch Chrome with `--mute-audio`, or the test audio plays through the speakers.
   - **Amp · Cab:** after the chain. `.nam` models run through vendored `neural-amp-modeler-wasm` 4.1.0 (TONE3000, MIT) in `vendor/nam/`, and cab IRs through its `IrNode`. The model and IR persist in IndexedDB. The AudioContext runs at the device's native rate, because forcing a rate makes Chrome resample and adds latency. NAM models are trained at 48 kHz and the library doesn't resample, so set the interface to 48 kHz.
@@ -45,7 +49,7 @@ The patch is a JS function body called once with `sr`. It returns `{ labels, blo
 Don't copy Strymon's algorithm, name or branding. The control map below is the Cloudburst's, opened up:
 
 - **Knobs:** Decay, Mix, Pre-delay, Tone, Mod, Ensemble amount (continuous; on the Cloudburst it's a 3-position switch).
-- **T1:** Diffusion low / mid / high. On the Cloudburst, diffusion is fixed by Decay.
+- **T1:** Ensemble interval: −1 oct / unison / +5th. It replaced diffusion, which is now fixed at medium. +1 oct was left out because it sounds like shimmer.
 - **T2:** Low end cut / flat / boost. Also fixed on the Cloudburst.
 - **T3:** Ensemble voice: Strings / Vox / Glass, ported from petal's `strings`, `choir` and `glass` presets (`~/claude-projects/petal/site/app/index.html`, `PRESETS`) as per-sample DSP: PolyBLEP saws, TPT SVF filters, one-pole envelopes. These map to DaisySP `Oscillator`/`Svf`. This replaced the earlier voicing idea (unison / +oct / oct+5th).
 - **FS1:** bypass with trails.

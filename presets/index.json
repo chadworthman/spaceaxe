@@ -4,55 +4,118 @@
       "name": "Clean \u00b7 Roland JC-120",
       "file": "presets/models/jc.nam",
       "credit": "TONE3000 (MIT)",
-      "cab": "Celestion"
+      "cab": "Celestion",
+      "knobs": {
+        "gain": 0.45,
+        "bass": 0.5,
+        "mid": 0.5,
+        "treble": 0.55,
+        "presence": 0.5
+      }
     },
     {
       "name": "Clean \u00b7 Fender Deluxe Reverb",
       "file": "presets/models/deluxe-a2.nam",
       "credit": "TONE3000 (MIT)",
-      "cab": "Eminence"
+      "cab": "Eminence",
+      "knobs": {
+        "gain": 0.5,
+        "bass": 0.45,
+        "mid": 0.55,
+        "treble": 0.55,
+        "presence": 0.5
+      }
     },
     {
       "name": "Chime \u00b7 Vox AC10",
       "file": "presets/models/ac10.nam",
       "credit": "TONE3000 (MIT)",
-      "cab": "Celestion"
+      "cab": "Celestion",
+      "knobs": {
+        "gain": 0.5,
+        "bass": 0.45,
+        "mid": 0.45,
+        "treble": 0.45,
+        "presence": 0.45
+      }
     },
     {
       "name": "Crunch \u00b7 Marshall JCM800",
       "file": "presets/models/jcm.nam",
       "credit": "TONE3000 (MIT)",
-      "cab": "Celestion"
+      "cab": "Celestion",
+      "knobs": {
+        "gain": 0.55,
+        "bass": 0.5,
+        "mid": 0.6,
+        "treble": 0.55,
+        "presence": 0.55
+      }
     },
     {
       "name": "Overdrive \u00b7 Dumble ODS",
       "file": "presets/models/dumble.nam",
       "credit": "TONE3000 (MIT)",
-      "cab": "Eminence"
+      "cab": "Eminence",
+      "knobs": {
+        "gain": 0.5,
+        "bass": 0.5,
+        "mid": 0.6,
+        "treble": 0.5,
+        "presence": 0.5
+      }
     },
     {
       "name": "High gain \u00b7 Boosted EVH 5153",
       "file": "presets/models/5153.nam",
       "credit": "pippress / TONE3000 (MIT)",
-      "cab": "Celestion"
+      "cab": "Celestion",
+      "knobs": {
+        "gain": 0.45,
+        "bass": 0.42,
+        "mid": 0.45,
+        "treble": 0.5,
+        "presence": 0.45
+      }
     },
     {
       "name": "High gain \u00b7 Omega Obsidian",
       "file": "presets/models/obsidian.nam",
       "credit": "Steven Atkinson (MIT)",
-      "cab": "Mesa"
+      "cab": "Mesa",
+      "knobs": {
+        "gain": 0.45,
+        "bass": 0.45,
+        "mid": 0.5,
+        "treble": 0.45,
+        "presence": 0.45
+      }
     },
     {
       "name": "Ampeg V-2",
       "file": "presets/models/ampeg.nam",
       "credit": "TONE3000 (MIT)",
-      "cab": "Ampeg"
+      "cab": "Ampeg",
+      "knobs": {
+        "gain": 0.5,
+        "bass": 0.55,
+        "mid": 0.5,
+        "treble": 0.5,
+        "presence": 0.5
+      }
     },
     {
       "name": "Bass \u00b7 Joel Jaffe's bass rig",
       "file": "presets/models/bass-rig.nam",
       "credit": "Joel A. Jaffe (MIT)",
-      "cab": "Ampeg"
+      "cab": "Ampeg",
+      "knobs": {
+        "gain": 0.5,
+        "bass": 0.55,
+        "mid": 0.5,
+        "treble": 0.45,
+        "presence": 0.45
+      }
     }
   ],
   "irs": [
