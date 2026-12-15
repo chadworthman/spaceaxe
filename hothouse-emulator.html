@@ -7,32 +7,47 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#15171a;--panel:#1e2125;--line:#33373d;--ink:#eceae4;--dim:#9a9ea5;--enamel:#d4471f;--enamel2:#a8350f;--led:#ff3b2f;--ok:#4cc38a;--warn:#f2b33d}
+:root{color-scheme:dark;--bg:#15171a;--panel:#1e2125;--line:#33373d;--ink:#eceae4;--dim:#9a9ea5;--enamel:#d4471f;--enamel2:#a8350f;--led:#ff3b2f;--ok:#4cc38a;--warn:#f2b33d;--amber:#ffb347}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 h1{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--warn);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
 header{max-width:1240px;margin:0 auto;padding:24px 20px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
 header p{margin:0;color:var(--dim);max-width:62ch}
-main{max-width:1240px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-</style>
-<header>
-  <h1>Hothouse emulator</h1>
-  <p>Six knobs, three 3-way toggles, two footswitches. The patch runs per-sample in an AudioWorklet, structured to port straight to DaisySP C++.</p>
-</header>
+main{max-width:1240px;margin:0 auto;padding:12px 20px 40px}
+.bottom{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.bottom{grid-template-columns:minmax(0,1fr)}}
 
-<main>
-<style>
-.pedal{background:linear-gradient(160deg,var(--enamel),var(--enamel2));border-radius:14px;padding:26px 22px 30px;box-shadow:0 2px 0 #ffffff22 inset,0 20px 40px #0008;position:relative;user-select:none;max-width:380px;margin:0 auto;width:100%}
-.pedal .name{font-weight:800;font-stretch:125%;letter-spacing:.02em;font-size:22px;color:#fff3ec;text-align:center;margin:4px 0 18px}
+/* ---------- chain ---------- */
+.chainbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.flow{color:var(--dim);font-size:14px}
+.flow b{color:var(--ink);font-weight:600}
+.viewsw{display:flex}
+.vbtn{background:#2c3036;border:1px solid var(--line);padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px;color:var(--dim)}
+.vbtn:first-child{border-radius:8px 0 0 8px}.vbtn:last-child{border-radius:0 8px 8px 0;border-left:0}
+.vbtn[aria-pressed="true"]{background:#3a3f46;color:var(--ink);font-weight:700}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),380px));justify-content:center;gap:24px;margin-bottom:28px}
+.pslot{display:flex;flex-direction:column;gap:10px}
+.pbar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
+.pbar .pn{font:600 12px "JetBrains Mono",monospace;color:var(--dim);margin-right:auto}
+.cpu{display:flex;align-items:center;gap:6px;font:12px "JetBrains Mono",monospace;color:var(--dim);margin-right:6px}
+.cpu .bar{width:44px;height:6px}
+.cpu.hot{color:var(--warn)}
+.pslot.sel .pbar .pn{color:var(--warn)}
+.mini{background:#2c3036;border:1px solid var(--line);border-radius:7px;min-width:40px;min-height:36px;padding:4px 10px;cursor:pointer;font-size:13px;color:var(--ink)}
+.mini[data-act=left],.mini[data-act=right]{font-size:18px;line-height:1}
+.mini:disabled{opacity:.35;cursor:default}
+.addp{border:2px dashed var(--line);border-radius:14px;background:none;color:var(--dim);font-size:16px;font-weight:600;min-height:200px;cursor:pointer;max-width:380px;width:100%}
+.addp:hover{color:var(--ink);border-color:#555b63}
+
+/* ---------- pedal: enclosure ---------- */
+.pedal{background:linear-gradient(160deg,var(--en1,var(--enamel)),var(--en2,var(--enamel2)));border-radius:14px;padding:26px 22px 30px;box-shadow:0 2px 0 #ffffff22 inset,0 20px 40px #0008;position:relative;user-select:none;max-width:380px;margin:0 auto;width:100%;cursor:pointer}
+.pslot.sel .pedal{outline:2px solid var(--warn);outline-offset:5px}
+.pedal>*{position:relative;z-index:1}
+.pedal .name{font-weight:800;font-stretch:125%;letter-spacing:.02em;font-size:22px;color:#fff3ec;text-align:center;margin:4px 0 18px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .krow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin-bottom:18px}
 .kw{display:flex;flex-direction:column;align-items:center;gap:6px}
 .knob{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a4d52,#111 70%);box-shadow:0 4px 8px #0009,0 0 0 3px #00000040;position:relative;cursor:ns-resize;touch-action:none}
@@ -47,21 +62,47 @@ main{max-width:1240px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-tem
 .frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
 .led{width:14px;height:14px;border-radius:50%;margin:0 auto 10px;background:#4a1410;box-shadow:0 0 0 2px #0004}
 .led.on{background:var(--led);box-shadow:0 0 12px 3px #ff3b2faa,0 0 0 2px #0004}
-.fs{width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#f2f2f2,#8b8b8b 60%,#555);box-shadow:0 5px 0 #333,0 8px 14px #0008}
+.fs{width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#f2f2f2,#8b8b8b 60%,#555);box-shadow:0 5px 0 #333,0 8px 14px #0008;touch-action:none}
 .fs:active{transform:translateY(3px);box-shadow:0 2px 0 #333,0 4px 8px #0008}
-.hint{color:var(--dim);font-size:13px;text-align:center;margin-top:12px}
-</style>
-<section aria-label="Pedal">
-  <div class="pedal">
-    <div class="name">HOTHOUSE</div>
-    <div class="krow" id="knobs"></div>
-    <div class="trow" id="toggles"></div>
-    <div class="frow" id="fsw"></div>
-  </div>
-  <p class="hint">Drag knobs vertically, scroll, or use arrow keys. Double-click resets. Keys 1 and 2 stomp the footswitches.</p>
-</section>
+.hint{color:var(--dim);font-size:13px;text-align:center;margin:-12px 0 24px}
 
-<style>
+/* ---------- pedal: board view ---------- */
+.traces{position:absolute!important;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:0!important}
+.pcbonly{display:none!important}
+.pedal.pcb .pcbonly{display:flex!important}
+.pedal.pcb .traces{display:block}
+.pedal.pcb{--hole:radial-gradient(circle,#15171a 0 5px,#d2ad48 5.5px 8.5px,transparent 9px);
+  background:var(--hole) left 6px top 6px/22px 22px no-repeat,var(--hole) right 6px top 6px/22px 22px no-repeat,
+  var(--hole) left 6px bottom 6px/22px 22px no-repeat,var(--hole) right 6px bottom 6px/22px 22px no-repeat,
+  linear-gradient(160deg,#2f8150,#22683d);
+  border-radius:6px;box-shadow:0 0 0 1px #164a2a inset,0 20px 40px #0008;padding-top:14px}
+.pcb .name{font:600 12px "JetBrains Mono",monospace;letter-spacing:.22em;color:#f3f4ec;margin:2px 0 14px}
+.pcb .name::after{content:"  ·  REV A";color:#bfe0c9}
+.pcb .kl{font:600 11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:#f3f4ec}
+.pcb .kv{color:#cfe8d6}
+.pcb .krow{counter-reset:pot}.pcb .kw{counter-increment:pot}
+.pcb .kw .kl::before{content:"POT" counter(pot) " ";color:#a9d4b6;font-weight:400}
+.pcb .trow{counter-reset:sw}.pcb .tog{counter-increment:sw}
+.pcb .tog .kl::before{content:"SW" counter(sw) " ";color:#a9d4b6;font-weight:400}
+.pcb .frow{counter-reset:fs}.pcb .frow>div{counter-increment:fs}
+.pcb .frow .kl::before{content:"FS" counter(fs) " ";color:#a9d4b6;font-weight:400}
+.pcb .knob{width:42px;height:42px;margin:13px 0;background:repeating-conic-gradient(#d3d6da 0 7deg,#8e949a 7deg 14deg);box-shadow:0 0 0 3px #b8bcc1,0 0 0 13px #24457a,0 0 0 14px #13294a,0 6px 12px 12px #0006}
+.pcb .knob::before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#eef0f2,#a3a9af)}
+.pcb .knob::after{top:3px;height:18px;background:#3b3f44;transform-origin:2px 18px;z-index:1}
+.pcb .slot{border-radius:3px;background:#2a2c30;box-shadow:0 0 0 3px #b9bec4 inset,0 0 0 7px #1d1e21}
+.pcb .fs{background:radial-gradient(circle at 40% 35%,#eef0f2,#9aa1a8 55%,#5b6168);box-shadow:0 0 0 9px #1f2123,0 0 0 11px #d2ad48,0 6px 14px 8px #0006}
+.pcb .fs:active{box-shadow:0 0 0 9px #1f2123,0 0 0 11px #d2ad48,0 2px 8px 6px #0006}
+.jacks{justify-content:space-between;align-items:flex-start;margin:-4px 18px 10px}
+.jack{width:46px;height:28px;background:#1b1b1d;border-radius:4px;box-shadow:inset 0 0 0 2px #4a4d52,0 4px 8px #0006;display:grid;place-items:center;font:600 10px "JetBrains Mono",monospace;color:#e6e6e6}
+.jack.dc{width:34px}
+.seed{margin:2px auto 24px;width:100%;max-width:300px;aspect-ratio:51/18;background:linear-gradient(160deg,#232c3b,#171d28);border-radius:3px;box-shadow:0 0 0 1px #0c1018,0 6px 12px #0007;align-items:center;justify-content:center;gap:6%}
+.hdr{position:absolute;left:4%;right:4%;height:9px;background:radial-gradient(circle,#e7c55c 0 2.6px,#0c1018 3px 3.6px,transparent 4px) 0 0/5% 100%}
+.hdr.top{top:3px}.hdr.bot{bottom:3px}
+.usb{position:absolute;left:-7px;top:50%;width:15px;height:24px;transform:translateY(-50%);background:linear-gradient(90deg,#9aa0a6,#dfe2e5 40%,#9aa0a6);border-radius:3px}
+.mcu{height:52%;aspect-ratio:1;background:linear-gradient(145deg,#cdd1d5,#8f969d);border-radius:2px;display:grid;place-items:center;font:700 10px "JetBrains Mono",monospace;color:#2a2e33;letter-spacing:.08em}
+.ram{height:40%;aspect-ratio:1.6;background:#101318;border-radius:2px;box-shadow:inset 0 0 0 1px #2c3440}
+
+/* ---------- cards ---------- */
 .side{display:grid;gap:20px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
 .card h2{font-size:17px;margin:0 0 10px;font-weight:700}
@@ -78,7 +119,51 @@ textarea{width:100%;min-height:420px;background:#0d0f11;color:#dfe3e8;border:1px
 #err{font:13px "JetBrains Mono",monospace;margin-top:8px;white-space:pre-wrap}
 #err.bad{color:#ff8a7a}#err.good{color:var(--ok)}
 label.small{font-size:14px;color:var(--dim)}
+.num{width:5.2em;background:#111316;border:1px solid var(--line);border-radius:8px;padding:8px;min-height:44px;font-size:16px}
+#ptitle{color:var(--warn)}
+
+/* ---------- amp ---------- */
+#ampon[aria-pressed="true"]{background:var(--enamel);border-color:var(--enamel);color:#fff;font-weight:700}
+.amprow{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto auto;gap:8px 10px;align-items:center;margin-top:12px}
+.amprow>span:first-child,.amprow label.small{font-size:14px;color:var(--dim)}
+.fname{font:13px "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fname.none{color:#6d727a}
+.amprow input[type=range]{grid-column:2/4;width:100%}
+#ampst{font:12px "JetBrains Mono",monospace;color:var(--dim);margin-top:10px;min-height:1.5em}
+.card.drop{outline:2px dashed var(--warn);outline-offset:-6px}
+
+/* ---------- tuner ---------- */
+#tun[aria-pressed="true"]{background:var(--enamel);border-color:var(--enamel);color:#fff;font-weight:700}
+.strobe{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:14px;align-items:center}
+.scw{position:relative}
+#scv{width:100%;height:126px;display:block;border-radius:8px;background:#121417;box-shadow:inset 0 0 0 1px #2a2e34}
+.scw span{position:absolute;bottom:3px;font-size:13px;color:#6d727a}.scw .fl{left:8px}.scw .sh{right:8px}
+.tread{text-align:center}
+.note{font-weight:800;font-size:52px;line-height:1;font-stretch:110%;color:var(--ink);transition:color .2s}
+.note sub{font-size:20px;font-weight:600;color:var(--dim);vertical-align:baseline;margin-left:2px}
+.note.ok{color:var(--ok)}
+#tcent{color:var(--dim);margin-top:6px;font-size:14px}
 </style>
+</head>
+<body>
+<header>
+  <h1>Hothouse emulator</h1>
+  <p>Chain up to three pedals. Patches run per sample in an AudioWorklet, written to port line for line to DaisySP C++.</p>
+</header>
+
+<main>
+<section aria-label="Pedal chain">
+  <div class="chainbar">
+    <div class="flow" id="flow"></div>
+    <div class="viewsw" role="group" aria-label="View">
+      <button class="vbtn" data-v="enc" aria-pressed="true">Enclosure</button><button class="vbtn" data-v="pcb" aria-pressed="false">Board</button>
+    </div>
+  </div>
+  <div class="chain" id="chain"></div>
+  <p class="hint">Click a pedal to edit its patch. Drag knobs vertically, scroll or use arrow keys; double-click resets. Keys: 1 and 2 stomp, B board, T tuner.</p>
+</section>
+
+<div class="bottom">
 <div class="side">
   <section class="card" aria-label="Audio setup">
     <h2>Input</h2>
@@ -96,20 +181,54 @@ label.small{font-size:14px;color:var(--dim)}
     </div>
     <div class="meters">
       <span>In</span><div class="bar"><i id="mi"></i></div><span class="mono" id="mit">–∞</span>
-      <span>Out</span><div class="bar"><i id="mo"></i></div><span class="mono" id="mot">–∞</span>
+      <span>Pedals</span><div class="bar"><i id="mo"></i></div><span class="mono" id="mot">–∞</span>
     </div>
     <div id="status">Use headphones. Guitar into input 1 of your interface; only channel 1 is processed.</div>
   </section>
 
+  <section class="card" aria-label="Amp and cab" id="ampcard">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Amp · Cab</h2>
+      <button class="btn" id="ampon" aria-pressed="true">On</button>
+    </div>
+    <div class="amprow">
+      <span>Model</span><span class="fname none" id="mname">none</span>
+      <label class="btn" for="mfile">Load .nam…</label><button class="mini" id="mclr" aria-label="Clear model">×</button>
+      <input type="file" id="mfile" accept=".nam,.json" hidden>
+      <span>Cab IR</span><span class="fname none" id="iname">none</span>
+      <label class="btn" for="ifile">Load IR…</label><button class="mini" id="iclr" aria-label="Clear IR">×</button>
+      <input type="file" id="ifile" accept="audio/*,.wav" hidden>
+      <label class="small" for="again">Gain</label><input type="range" id="again" min="-24" max="24" step="0.5" value="0"><span class="mono" id="againv">0.0 dB</span>
+      <label class="small" for="alev">Level</label><input type="range" id="alev" min="-30" max="12" step="0.5" value="0"><span class="mono" id="alevv">0.0 dB</span>
+    </div>
+    <div id="ampst">Drop a .nam model or a cab IR (.wav) here.</div>
+  </section>
+
+  <section class="card" aria-label="Tuner">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Tuner</h2>
+      <div class="row">
+        <label class="small"><input type="checkbox" id="tmute" checked> Mute</label>
+        <label class="small">A4 <input type="number" id="tref" value="440" min="400" max="480" step="0.5" class="num"> Hz</label>
+        <button class="btn" id="tun" aria-pressed="false">Off</button>
+      </div>
+    </div>
+    <div class="strobe" id="strobe" hidden>
+      <div class="scw"><canvas id="scv"></canvas><span class="fl">♭</span><span class="sh">♯</span></div>
+      <div class="tread"><div class="note" id="tnote">–</div><div class="mono" id="tcent">&nbsp;</div></div>
+    </div>
+  </section>
+</div>
+
   <section class="card" aria-label="Patch code">
-    <h2>Patch</h2>
+    <h2>Patch · <span id="ptitle"></span></h2>
     <div class="row" style="margin-bottom:10px">
       <button class="btn pri" id="load">Load patch (⌘↵)</button>
       <select id="pset" aria-label="Bundled patch">
-        <option value="">Drive → delay (default)</option>
+        <option value="" disabled selected>Bundled patches…</option>
+        <option value="default">Drive → delay</option>
         <option value="patches/ambient-reverb.js">Ambient reverb</option>
       </select>
-      <button class="btn" id="reset">Reset to default</button>
       <button class="btn" id="copy">Copy</button>
     </div>
     <textarea id="code" spellcheck="false" aria-label="Patch source"></textarea>
@@ -119,52 +238,157 @@ label.small{font-size:14px;color:var(--dim)}
 </main>
 
 <script type="text/plain" id="wk">
+// One host runs the whole chain: slot 0 -> slot 1 -> slot 2, each clamped to ±1 like the hardware.
+// It also runs the strobe tuner on the chain input.
+const now = (typeof performance !== 'undefined' && performance.now) ? () => performance.now() : () => Date.now();
 class HothouseHost extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.k = [0.5,0.5,0.5,0.5,0.5,0.5]; this.t = [0,0,0]; this.fs = [true,true]; this.down = [false,false];
-    this.patch = null; this.pi = 0; this.po = 0; this.n = 0; this.leds = [1,1];
-    this.port.onmessage = (e) => {
-      const m = e.data;
-      if (m.type === 'code') {
-        try {
-          const p = new Function('sr', m.code)(sampleRate);
-          if (!p || typeof p.process !== 'function') throw new Error('patch must return { process(x) }');
-          this.patch = p; this.port.postMessage({ type: 'ok' });
-        } catch (err) { this.port.postMessage({ type: 'err', msg: String(err && err.stack || err) }); }
-      } else if (m.type === 'ctl') { this.k = m.k; this.t = m.t; this.fs = m.fs; this.down = m.down || this.down; }
-    };
+    this.slots = [];
+    this.pi = 0; this.po = 0; this.n = 0; this.tn = 0;
+    // tuner
+    this.tun = false; this.mute = false; this.ref = 440;
+    this.tb = new Float32Array(2048); this.tw = 0; this.dec = 0; this.hop = 0;
+    this.lin = new Float32Array(2048); this.yd = new Float32Array(1024);
+    this.a1 = 0; this.a2 = 0; this.aC = 1 - Math.exp(-2 * Math.PI * 1000 / sampleRate);
+    this.lev = 0; this.levR = Math.exp(-1 / (0.3 * sampleRate));
+    this.note = -1; this.cand = -1; this.candN = 0; this.quiet = 0; this.yc = 0; this.fr = 0;
+    this.ph = new Float64Array(3); this.iq = new Float64Array(12);
+    this.sC = 1 - Math.exp(-2 * Math.PI * 8 / sampleRate);
+    this.port.onmessage = (e) => this.msg(e.data);
   }
+  slot(i) {
+    return this.slots[i] || (this.slots[i] = { p: null, k: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5], t: [0, 0, 0], fs: [true, true], down: [false, false], leds: [0, 0] });
+  }
+  load(i, code) {
+    const s = this.slot(i);
+    try {
+      const p = new Function('sr', code)(sampleRate);
+      if (!p || typeof p.process !== 'function') throw new Error('patch must return { process(x) }');
+      s.p = p; this.port.postMessage({ type: 'ok', slot: i });
+    } catch (err) { s.p = null; this.port.postMessage({ type: 'err', slot: i, msg: String(err && err.stack || err) }); }
+  }
+  msg(m) {
+    if (m.type === 'chain') {
+      this.slots = [];
+      m.slots.forEach((d, i) => { Object.assign(this.slot(i), { k: d.k, t: d.t, fs: d.fs, down: d.down }); this.load(i, d.code); });
+    } else if (m.type === 'code') this.load(m.slot, m.code);
+    else if (m.type === 'ctl') { const s = this.slots[m.slot]; if (s) { s.k = m.k; s.t = m.t; s.fs = m.fs; s.down = m.down; } }
+    else if (m.type === 'tun') { this.tun = m.on; this.mute = m.mute; this.ref = m.ref || 440; if (!m.on) this.note = -1; }
+  }
+  // Pedal-at-a-time over the block (same result as sample-at-a-time for a series
+  // chain), so each pedal's block() + process() can be timed on its own.
   process(inputs, outputs) {
     const inp = inputs[0] && inputs[0][0], out = outputs[0];
     if (!out || !out[0]) return true;
-    const len = out[0].length, p = this.patch;
+    const len = out[0].length, S = this.slots, ns = S.length;
+    if (!this.buf || this.buf.length < len) this.buf = new Float32Array(len);
+    const b = this.buf;
+    for (let i = 0; i < len; i++) {
+      const x = inp ? inp[i] : 0; b[i] = x;
+      const ax = x < 0 ? -x : x; if (ax > this.pi) this.pi = ax;
+      if (this.tun) this.tune(x);
+    }
+    let cur = -1;
     try {
-      if (p && p.block) { const l = p.block(this.k, this.t, this.fs, this.down); if (l) this.leds = l; }
-      for (let s = 0; s < len; s++) {
-        const x = inp ? inp[s] : 0;
-        let y = p ? p.process(x) : x;
-        if (!(y === y) || y === Infinity || y === -Infinity) y = 0;
-        y = y > 1 ? 1 : y < -1 ? -1 : y;
-        for (let c = 0; c < out.length; c++) out[c][s] = y;
-        const ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
-        if (ax > this.pi) this.pi = ax; if (ay > this.po) this.po = ay;
+      for (cur = 0; cur < ns; cur++) {
+        const s = S[cur], p = s.p;
+        if (!p) continue;
+        const t0 = now();
+        if (p.block) { const l = p.block(s.k, s.t, s.fs, s.down); if (l) s.leds = l; }
+        for (let i = 0; i < len; i++) {
+          let y = p.process(b[i]);
+          if (!(y === y) || y === Infinity || y === -Infinity) y = 0;
+          b[i] = y > 1 ? 1 : y < -1 ? -1 : y;
+        }
+        s.cpu = (s.cpu || 0) + now() - t0;
       }
     } catch (err) {
-      this.patch = null; this.port.postMessage({ type: 'err', msg: 'Runtime: ' + String(err) });
+      if (S[cur]) { S[cur].p = null; this.port.postMessage({ type: 'err', slot: cur, msg: 'Runtime: ' + String(err) }); }
+    }
+    const mute = this.tun && this.mute;
+    for (let i = 0; i < len; i++) {
+      const y = mute ? 0 : b[i];
+      for (let c = 0; c < out.length; c++) out[c][i] = y;
+      const ay = y < 0 ? -y : y; if (ay > this.po) this.po = ay;
     }
     if (++this.n >= 8) {
-      this.port.postMessage({ type: 'm', i: this.pi, o: this.po, leds: this.leds });
+      this.port.postMessage({ type: 'm', i: this.pi, o: this.po, leds: S.map((s) => s.leds) });
       this.pi = this.po = 0; this.n = 0;
     }
+    this.cs = (this.cs || 0) + len;
+    if (this.cs >= sampleRate / 2) {                           // CPU: share of real time, every 0.5 s
+      const ms = this.cs / sampleRate * 1000;
+      this.port.postMessage({ type: 'cpu', cpu: S.map((s) => { const v = (s.cpu || 0) / ms; s.cpu = 0; return s.p ? v : -1; }) });
+      this.cs = 0;
+    }
+    if (this.tun && ++this.tn >= 6) {
+      this.tn = 0;
+      const iq = this.iq, ph = [0, 0, 0], amp = [0, 0, 0];
+      for (let k = 0; k < 3; k++) {
+        const I = iq[k * 4 + 1], Q = iq[k * 4 + 3];
+        ph[k] = Math.atan2(-Q, I) / (2 * Math.PI); amp[k] = 2 * Math.sqrt(I * I + Q * Q);
+      }
+      this.port.postMessage({ type: 't', note: this.note, yc: this.yc, fr: this.fr, ph, amp, lev: this.lev, frame: currentFrame });
+    }
     return true;
+  }
+  // per sample: level follower, 2x decimation for pitch detection, and three
+  // quadrature mixers at 1x, 2x, 4x the locked note. Each mixer's phase drifts at
+  // h * (f - fRef): that drift is the strobe.
+  tune(x) {
+    const ax = x < 0 ? -x : x, l = this.lev * this.levR;
+    this.lev = ax > l ? ax : l;
+    this.a1 += this.aC * (x - this.a1); this.a2 += this.aC * (this.a1 - this.a2);
+    if ((this.dec ^= 1)) {
+      this.tb[this.tw] = this.a2; this.tw = (this.tw + 1) & 2047;
+      if (++this.hop >= 1024) { this.hop = 0; this.detect(); }
+    }
+    if (this.note < 0) return;
+    const iq = this.iq, c = this.sC, inc = this.fr / sampleRate;
+    for (let b = 0; b < 3; b++) {
+      let ph = this.ph[b] + (1 << b) * inc; ph -= Math.floor(ph); this.ph[b] = ph;
+      const th = 6.283185307179586 * ph, j = b * 4;
+      iq[j] += c * (x * Math.cos(th) - iq[j]); iq[j + 1] += c * (iq[j] - iq[j + 1]);
+      iq[j + 2] += c * (x * Math.sin(th) - iq[j + 2]); iq[j + 3] += c * (iq[j + 2] - iq[j + 3]);
+    }
+  }
+  // YIN on the decimated buffer: picks the note; the strobe does the fine tuning.
+  detect() {
+    const sr2 = sampleRate / 2, W = 512, TM = Math.min(1000, Math.floor(sr2 / 28)), N = W + TM;
+    if (this.lev < 0.004) { if (++this.quiet > 30) this.note = -1; return; }
+    const lin = this.lin, d = this.yd, tb = this.tb;
+    for (let i = 0, r = (this.tw - N) & 2047; i < N; i++, r = (r + 1) & 2047) lin[i] = tb[r];
+    let run = 0, best = -1;
+    d[0] = 1;
+    for (let tau = 1; tau <= TM; tau++) {
+      let s = 0;
+      for (let j = 0; j < W; j++) { const v = lin[j] - lin[j + tau]; s += v * v; }
+      run += s; d[tau] = run > 0 ? s * tau / run : 1;
+    }
+    const TMIN = Math.max(2, Math.floor(sr2 / 1500));
+    for (let tau = TMIN; tau < TM; tau++) {
+      if (d[tau] < 0.15) { while (tau + 1 < TM && d[tau + 1] < d[tau]) tau++; best = tau; break; }
+    }
+    if (best < 0) { if (++this.quiet > 30) this.note = -1; return; }
+    const a = d[best - 1], b = d[best], c = d[best + 1], den = a - 2 * b + c;
+    const f = sr2 / (best + (den ? 0.5 * (a - c) / den : 0));
+    const m = 69 + 12 * Math.log2(f / this.ref), n = Math.round(m);
+    this.quiet = 0;
+    if (this.note < 0) { this.note = n; this.candN = 0; }
+    else if (n !== this.note) {
+      if (n === this.cand) { if (++this.candN >= 2) { this.note = n; this.candN = 0; } }
+      else { this.cand = n; this.candN = 1; }
+    } else this.candN = 0;
+    this.yc = (m - this.note) * 100;
+    this.fr = this.ref * Math.pow(2, (this.note - 69) / 12);
   }
 }
 registerProcessor('hothouse-host', HothouseHost);
 </script>
 
 <script type="text/plain" id="defpatch">// Hothouse patch: function body, called once with `sr` (sample rate).
-// Return { labels, block(k, t, fs), process(x) }.
+// Return { labels, block(k, t, fs, down), process(x) }. labels.name titles the pedal.
 //   k[0..5]  knobs 0..1      (Hothouse KNOB_1..KNOB_6)
 //   t[0..2]  toggles 0/1/2   (UP / MIDDLE / DOWN)
 //   fs[0..1] footswitch state, true = engaged
@@ -184,6 +408,7 @@ const coef = (fc) => 1 - Math.exp(-2 * Math.PI * fc / sr); // one-pole LPF coef
 
 return {
   labels: {
+    name: 'Drive Delay',
     knobs: ['Drive', 'Tone', 'Level', 'Time', 'Repeats', 'Mix'],
     toggles: [['Soft', 'Hard', 'Asym'], ['Clean', 'Tape', 'Lo-fi'], ['1/4', 'Dot 8th', '1/8']],
     fs: ['Drive', 'Delay'],
@@ -192,7 +417,7 @@ return {
   block(k, t, fs) {
     drive = 1 + k[0] * k[0] * 60;
     toneC = coef(400 * Math.pow(20, k[1]));          // 400 Hz .. 8 kHz
-    level = k[2];
+    level = k[2] * 2 / Math.sqrt(drive);               // unity at noon, drive-compensated
     dTime = Math.max(16, (0.05 + k[3] * 0.95) * sr * [1, 0.75, 0.5][t[2]]);
     fb = k[4] * 0.95;
     mix = k[5];
@@ -241,138 +466,463 @@ return {
 {
 const $ = (id) => document.getElementById(id);
 const DEF = $('defpatch').textContent;
-const ui = { k: [0.3, 0.6, 0.6, 0.45, 0.35, 0.3], t: [0, 0, 1], fs: [true, true] };
-const down = [false, false]; // physical footswitch press state (momentary)
-let labels = null, ctx = null, node = null, inGain = null, src = null, stream = null, fileBuf = null;
+const MAX = 3;
+const PAL = [['#d4471f', '#a8350f'], ['#2a8a8a', '#1c6262'], ['#7a52c4', '#56398f']];
+const BUNDLED = { 'patches/ambient-reverb.js': 'Ambient reverb' };
+let ctx = null, node = null, inGain = null, src = null, stream = null, fileBuf = null;
 
 // ---------- persistence ----------
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
 };
-const code = $('code');
-code.value = store.get('hh.code') || DEF;
-try { const s = JSON.parse(store.get('hh.ui') || 'null'); if (s && s.k && s.t && s.fs) Object.assign(ui, s); } catch (e) {}
+const newSlot = (code) => ({ code, draft: null, k: [0.3, 0.6, 0.6, 0.45, 0.35, 0.3], t: [0, 0, 1], fs: [true, true], down: [false, false], labels: null });
+let chain = [];
+try {
+  const s = JSON.parse(store.get('hh.chain') || 'null');
+  if (Array.isArray(s) && s.length) chain = s.slice(0, MAX).map((c) => Object.assign(newSlot(c.code || DEF), { k: c.k, t: c.t, fs: c.fs, draft: c.draft || null }));
+} catch (e) {}
+if (!chain.length) {                                        // migrate single-pedal state
+  const c = newSlot(store.get('hh.code') || DEF);
+  try { const u = JSON.parse(store.get('hh.ui') || 'null'); if (u && u.k && u.t && u.fs) Object.assign(c, { k: u.k, t: u.t, fs: u.fs }); } catch (e) {}
+  chain = [c];
+}
+let sel = Math.min(+store.get('hh.sel') || 0, chain.length - 1);
+let board = store.get('hh.view') === 'pcb';
+let saveT = 0;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    store.set('hh.chain', JSON.stringify(chain.map((c) => ({ code: c.code, draft: c.draft, k: c.k, t: c.t, fs: c.fs }))));
+    store.set('hh.sel', String(sel));
+  }, 150);
+}
 
-// ---------- pedal UI ----------
-function readLabels(src) {
-  try { const p = new Function('sr', src)(48000); return (p && p.labels) || null; }
+// ---------- labels ----------
+function readLabels(code) {
+  try { const p = new Function('sr', code)(48000); return (p && p.labels) || {}; }
   catch (e) { return { error: e }; }
 }
-function lab(kind, i, j) {
-  const L = labels && !labels.error ? labels : null;
+chain.forEach((c) => { c.labels = readLabels(c.code); });
+function lab(c, kind, i, j) {
+  const L = c.labels && !c.labels.error ? c.labels : null;
   if (kind === 'k') return (L && L.knobs && L.knobs[i]) || 'Knob ' + (i + 1);
   if (kind === 'fs') return (L && L.fs && L.fs[i]) || 'FS ' + (i + 1);
   const opts = L && L.toggles && L.toggles[i];
   return opts ? opts[j] : ['Up', 'Mid', 'Down'][j];
 }
+const pname = (c, s) => (c.labels && !c.labels.error && c.labels.name) || 'Pedal ' + (s + 1);
+function esc(s) { return String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]); }
 
-function renderPedal() {
-  $('knobs').innerHTML = ui.k.map((v, i) =>
-    `<div class="kw"><div class="knob" role="slider" tabindex="0" data-i="${i}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v * 100)}" aria-label="${esc(lab('k', i))}" style="--r:${-135 + v * 270}deg"></div><div class="kl">${esc(lab('k', i))}</div><div class="kv" id="kv${i}">${(v * 10).toFixed(1)}</div></div>`).join('');
-  $('toggles').innerHTML = ui.t.map((v, i) =>
-    `<button class="tog" data-i="${i}" aria-label="Toggle ${i + 1}: ${esc(lab('t', i, v))}"><div class="slot"><div class="lever" style="top:${[4, 16, 28][v]}px"></div></div><div class="kl">${esc(lab('t', i, v))}</div></button>`).join('');
-  $('fsw').innerHTML = ui.fs.map((v, i) =>
-    `<div><div class="led ${v ? 'on' : ''}" id="led${i}"></div><button class="fs" data-i="${i}" aria-pressed="${v}" aria-label="Footswitch ${i + 1}: ${esc(lab('fs', i))}"></button><div class="kl" style="margin-top:8px">${esc(lab('fs', i))}</div></div>`).join('');
+// ---------- render ----------
+const chainEl = $('chain');
+function pedalHTML(c, s) {
+  const L = c.labels && !c.labels.error ? c.labels : null;
+  const col = L && typeof L.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(L.color) ? [L.color, L.color] : PAL[s % PAL.length];
+  const knobs = c.k.map((v, i) =>
+    `<div class="kw"><div class="knob" role="slider" tabindex="0" data-i="${i}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v * 100)}" aria-label="${esc(pname(c, s) + ' ' + lab(c, 'k', i))}" style="--r:${-135 + v * 270}deg"></div><div class="kl">${esc(lab(c, 'k', i))}</div><div class="kv">${(v * 10).toFixed(1)}</div></div>`).join('');
+  const togs = c.t.map((v, i) =>
+    `<button class="tog" data-i="${i}" aria-label="Toggle ${i + 1}: ${esc(lab(c, 't', i, v))}"><div class="slot"><div class="lever" style="top:${[4, 16, 28][v]}px"></div></div><div class="kl">${esc(lab(c, 't', i, v))}</div></button>`).join('');
+  const fsw = c.fs.map((v, i) =>
+    `<div><div class="led" data-i="${i}"></div><button class="fs" data-i="${i}" aria-label="Footswitch ${i + 1}: ${esc(lab(c, 'fs', i))}"></button><div class="kl" style="margin-top:8px">${esc(lab(c, 'fs', i))}</div></div>`).join('');
+  return `<div class="pslot${s === sel ? ' sel' : ''}" data-s="${s}">
+  <div class="pedal${board ? ' pcb' : ''}" style="--en1:${col[0]};--en2:${col[1]}">
+    <svg class="traces" aria-hidden="true"></svg>
+    <div class="jacks pcbonly" aria-hidden="true"><div class="jack j-in">IN</div><div class="jack dc j-dc">9V</div><div class="jack j-out">OUT</div></div>
+    <div class="name">${esc(pname(c, s))}</div>
+    <div class="krow">${knobs}</div>
+    <div class="trow">${togs}</div>
+    <div class="seed pcbonly" aria-hidden="true"><div class="hdr top"></div><div class="usb"></div><div class="mcu">SEED3</div><div class="ram"></div><div class="hdr bot"></div></div>
+    <div class="frow">${fsw}</div>
+  </div>
+  <div class="pbar"><span class="pn">${s + 1}${s === sel ? ' · editing' : ''}</span>
+    <span class="cpu" title="Share of real time this pedal takes in the browser"><span class="bar"><i></i></span><span class="cv">–</span></span>
+    <button class="mini" data-act="left" ${s === 0 ? 'disabled' : ''} aria-label="Move pedal ${s + 1} earlier">◂</button>
+    <button class="mini" data-act="right" ${s === chain.length - 1 ? 'disabled' : ''} aria-label="Move pedal ${s + 1} later">▸</button>
+    <button class="mini" data-act="del" ${chain.length === 1 ? 'disabled' : ''} aria-label="Remove pedal ${s + 1}">Remove</button>
+  </div>
+</div>`;
 }
-function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+function renderChain() {
+  chainEl.innerHTML = chain.map(pedalHTML).join('') +
+    (chain.length < MAX ? '<button class="addp" id="addp">+ Add pedal</button>' : '');
+  $('flow').innerHTML = 'Guitar → ' + chain.map((c, s) => `<b>${esc(pname(c, s))}</b>`).join(' → ') +
+    (A.on && A.model ? ' → <b>Amp</b>' : '') + (A.on && A.ir ? ' → <b>Cab</b>' : '') + ' → out';
+  document.querySelectorAll('.vbtn').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === 'pcb') === board)));
+  if (board) requestAnimationFrame(drawAllTraces);
+}
+function renderEditor() {
+  const c = chain[sel];
+  $('code').value = c.draft != null ? c.draft : c.code;
+  $('ptitle').textContent = (sel + 1) + ' · ' + pname(c, sel);
+}
+const slotEl = (s) => chainEl.querySelector(`.pslot[data-s="${s}"]`);
 
-function setKnob(i, v) {
-  v = Math.min(1, Math.max(0, v)); ui.k[i] = v;
-  const el = document.querySelector(`.knob[data-i="${i}"]`);
+// ---------- board view: traces routed from each part to the Seed headers ----------
+function drawTraces(pe) {
+  const svg = pe.querySelector('.traces'), P = pe.getBoundingClientRect();
+  const rel = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - P.left + r.width / 2, y: r.top - P.top + r.height / 2, l: r.left - P.left, t: r.top - P.top, w: r.width, h: r.height }; };
+  const sd = rel(pe.querySelector('.seed'));
+  if (!sd.w) return;
+  const pinX = (i) => sd.l + sd.w * (0.04 + 0.92 * (i + 0.5) / 20);
+  const nearest = (x) => Math.max(0, Math.min(19, Math.round(((x - sd.l) / sd.w - 0.04) / 0.92 * 20 - 0.5)));
+  const route = (a, b) => {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    if (Math.abs(dy) >= Math.abs(dx)) return `M${a.x} ${a.y}V${b.y - Math.sign(dy) * Math.abs(dx)}L${b.x} ${b.y}`;
+    return `M${a.x} ${a.y}H${b.x - Math.sign(dx) * Math.abs(dy)}L${b.x} ${b.y}`;
+  };
+  let top = '', bot = '', pads = '';
+  const pad = (x, y, r) => { pads += `<circle cx="${x}" cy="${y}" r="${r || 3}"/>`; };
+  const wire = (srcs, ytop, lo, hi, layerTop) => {
+    srcs.sort((a, b) => a.x - b.x);
+    let prev = lo - 1;
+    srcs.forEach((p, n) => {
+      let i = Math.max(nearest(p.x), prev + 1);
+      i = Math.min(i, hi - (srcs.length - 1 - n));
+      prev = i;
+      const d = route(p, { x: pinX(i), y: ytop });
+      if (layerTop) top += d; else bot += d;
+      pad(p.x, p.y);
+    });
+  };
+  // top header: pots (wiper pads, lanes either side of the column) and toggles
+  const up = [];
+  pe.querySelectorAll('.knob').forEach((k, i) => {
+    const r = rel(k), y = r.y + r.h / 2 + 17;
+    pad(r.x - 10, y); pad(r.x + 10, y);
+    up.push({ x: r.x + (i < 3 ? -10 : 10), y });
+  });
+  pe.querySelectorAll('.slot').forEach((t) => { const r = rel(t); up.push({ x: r.x, y: r.t + r.h + 9 }); });
+  wire(up, sd.t + 7.5, 1, 18, true);
+  // bottom header: LEDs and footswitches
+  const dn = [];
+  pe.querySelectorAll('.led').forEach((l) => { const r = rel(l); dn.push({ x: r.x, y: r.t - 4 }); });
+  pe.querySelectorAll('.fs').forEach((f) => { const r = rel(f); dn.push({ x: r.x + 22, y: r.t - 13 }); });
+  wire(dn, sd.t + sd.h - 7.5, 2, 17, true);
+  // jacks: audio on the bottom layer to the header ends, 9 V as a wide rail
+  const jin = rel(pe.querySelector('.j-in')), jout = rel(pe.querySelector('.j-out')), jdc = rel(pe.querySelector('.j-dc'));
+  [[jin, 0], [jout, 19]].forEach(([j, i]) => { const a = { x: j.x, y: j.t + j.h + 4 }; bot += route(a, { x: pinX(i), y: sd.t + 7.5 }); pad(a.x, a.y); });
+  const W = P.width, ya = jdc.t + jdc.h + 6;
+  const pwr = `M${jdc.x} ${ya}V${ya + 6}H${W - 12}V${sd.y}H${sd.l + sd.w}`;
+  pad(jdc.x, ya, 3.5);
+  svg.setAttribute('viewBox', `0 0 ${P.width} ${P.height}`);
+  svg.innerHTML = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="${bot}" stroke="#256c3f" stroke-width="2.2"/><path d="${top}" stroke="#4fae6c" stroke-width="2.4"/><path d="${pwr}" stroke="#4fae6c" stroke-width="5"/></g>
+<g fill="#d9b650" stroke="#1d5c35" stroke-width="1">${pads}</g>`;
+}
+function drawAllTraces() { if (board) chainEl.querySelectorAll('.pedal').forEach(drawTraces); }
+new ResizeObserver(() => drawAllTraces()).observe(chainEl);
+if (document.fonts) document.fonts.ready.then(drawAllTraces);
+function setBoard(v) { board = v; store.set('hh.view', v ? 'pcb' : 'enc'); renderChain(); }
+document.querySelector('.viewsw').addEventListener('click', (e) => { const b = e.target.closest('.vbtn'); if (b) setBoard(b.dataset.v === 'pcb'); });
+
+// ---------- controls ----------
+function sendCtl(s) {
+  const c = chain[s]; save();
+  if (node) node.port.postMessage({ type: 'ctl', slot: s, k: c.k.slice(), t: c.t.slice(), fs: c.fs.slice(), down: c.down.slice() });
+}
+function sendChain() {
+  cpuS.length = 0;
+  if (node) node.port.postMessage({ type: 'chain', slots: chain.map((c) => ({ code: c.code, k: c.k.slice(), t: c.t.slice(), fs: c.fs.slice(), down: c.down.slice() })) });
+}
+function setKnob(s, i, v) {
+  v = Math.min(1, Math.max(0, v)); chain[s].k[i] = v;
+  const w = slotEl(s).querySelectorAll('.kw')[i], el = w.querySelector('.knob');
   el.style.setProperty('--r', (-135 + v * 270) + 'deg');
   el.setAttribute('aria-valuenow', Math.round(v * 100));
-  $('kv' + i).textContent = (v * 10).toFixed(1);
-  sendCtl();
+  w.querySelector('.kv').textContent = (v * 10).toFixed(1);
+  sendCtl(s);
 }
-function sendCtl() {
-  store.set('hh.ui', JSON.stringify(ui));
-  if (node) node.port.postMessage({ type: 'ctl', k: ui.k.slice(), t: ui.t.slice(), fs: ui.fs.slice(), down: down.slice() });
+function select(s) {
+  if (s === sel) return;
+  const c = chain[sel], cur = $('code').value;
+  c.draft = cur !== c.code ? cur : null;
+  sel = s; save(); renderChain(); renderEditor(); showErr('');
 }
+function stomp(s, i) { chain[s].fs[i] = !chain[s].fs[i]; sendCtl(s); }
+function press(s, i, v) { if (chain[s].down[i] !== v) { chain[s].down[i] = v; sendCtl(s); } }
 
-const pedal = document.querySelector('.pedal');
 let drag = null;
-pedal.addEventListener('pointerdown', (e) => {
+const sOf = (el) => +el.closest('.pslot').dataset.s;
+chainEl.addEventListener('pointerdown', (e) => {
+  const ps = e.target.closest('.pslot'); if (!ps) return;
+  const s = +ps.dataset.s;
   const fb = e.target.closest('.fs');
-  if (fb) { fb.setPointerCapture(e.pointerId); press(+fb.dataset.i, true); return; }
-  const kn = e.target.closest('.knob'); if (!kn) return;
-  kn.setPointerCapture(e.pointerId);
-  drag = { i: +kn.dataset.i, y: e.clientY, v: ui.k[+kn.dataset.i] };
+  if (fb) { fb.setPointerCapture(e.pointerId); press(s, +fb.dataset.i, true); drag = { fs: true, s, i: +fb.dataset.i }; return; }
+  const kn = e.target.closest('.knob');
+  if (kn) { kn.setPointerCapture(e.pointerId); drag = { s, i: +kn.dataset.i, y: e.clientY, v: chain[s].k[+kn.dataset.i] }; }
 });
-pedal.addEventListener('pointermove', (e) => {
-  if (!drag) return;
-  setKnob(drag.i, drag.v + (drag.y - e.clientY) / (e.shiftKey ? 800 : 200));
+chainEl.addEventListener('pointermove', (e) => {
+  if (!drag || drag.fs) return;
+  setKnob(drag.s, drag.i, drag.v + (drag.y - e.clientY) / (e.shiftKey ? 800 : 200));
 });
-function press(i, v) { if (down[i] !== v) { down[i] = v; sendCtl(); } }
-function release(e) { drag = null; const fb = e.target.closest && e.target.closest('.fs'); if (fb) press(+fb.dataset.i, false); }
-pedal.addEventListener('pointerup', release);
-pedal.addEventListener('pointercancel', release);
-pedal.addEventListener('wheel', (e) => {
+const endDrag = () => { if (drag && drag.fs) press(drag.s, drag.i, false); drag = null; };
+chainEl.addEventListener('pointerup', endDrag);
+chainEl.addEventListener('pointercancel', endDrag);
+chainEl.addEventListener('wheel', (e) => {
   const kn = e.target.closest('.knob'); if (!kn) return;
-  e.preventDefault(); setKnob(+kn.dataset.i, ui.k[+kn.dataset.i] - e.deltaY * 0.0015);
+  e.preventDefault(); const s = sOf(kn); setKnob(s, +kn.dataset.i, chain[s].k[+kn.dataset.i] - e.deltaY * 0.0015);
 }, { passive: false });
-pedal.addEventListener('dblclick', (e) => {
-  const kn = e.target.closest('.knob'); if (kn) setKnob(+kn.dataset.i, 0.5);
-});
-pedal.addEventListener('keydown', (e) => {
+chainEl.addEventListener('dblclick', (e) => { const kn = e.target.closest('.knob'); if (kn) setKnob(sOf(kn), +kn.dataset.i, 0.5); });
+chainEl.addEventListener('keydown', (e) => {
   const kn = e.target.closest('.knob'); if (!kn) return;
-  const step = e.shiftKey ? 0.1 : 0.01, i = +kn.dataset.i;
-  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setKnob(i, ui.k[i] + step); }
-  if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setKnob(i, ui.k[i] - step); }
+  const step = e.shiftKey ? 0.1 : 0.01, s = sOf(kn), i = +kn.dataset.i;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setKnob(s, i, chain[s].k[i] + step); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setKnob(s, i, chain[s].k[i] - step); }
 });
-pedal.addEventListener('click', (e) => {
+chainEl.addEventListener('click', (e) => {
+  if (e.target.closest('#addp')) { addPedal(); return; }
+  const ps = e.target.closest('.pslot'); if (!ps) return;
+  const s = +ps.dataset.s;
+  const act = e.target.closest('[data-act]');
+  if (act) { act.dataset.act === 'del' ? removePedal(s) : movePedal(s, act.dataset.act === 'left' ? -1 : 1); return; }
   const tg = e.target.closest('.tog');
-  if (tg) { const i = +tg.dataset.i; ui.t[i] = (ui.t[i] + 1) % 3; renderPedal(); sendCtl(); return; }
-  const fs = e.target.closest('.fs');
-  if (fs) stomp(+fs.dataset.i);
+  if (tg) {
+    const i = +tg.dataset.i, c = chain[s]; c.t[i] = (c.t[i] + 1) % 3;
+    const v = c.t[i];
+    tg.querySelector('.lever').style.top = [4, 16, 28][v] + 'px';
+    tg.querySelector('.kl').textContent = lab(c, 't', i, v);
+    tg.setAttribute('aria-label', `Toggle ${i + 1}: ${lab(c, 't', i, v)}`);
+    sendCtl(s);
+  } else if (e.target.closest('.fs')) stomp(s, +e.target.closest('.fs').dataset.i);
+  if (e.target.closest('.pedal')) select(s);
 });
-function stomp(i) {
-  ui.fs[i] = !ui.fs[i];
-  const b = document.querySelector(`.fs[data-i="${i}"]`); b.setAttribute('aria-pressed', ui.fs[i]);
-  sendCtl();
-}
 document.addEventListener('keydown', (e) => {
-  if (e.target === code || e.target.tagName === 'SELECT') return;
-  if (e.repeat) return;
-  if (e.key === '1') { stomp(0); press(0, true); }
-  if (e.key === '2') { stomp(1); press(1, true); }
+  if (e.target.closest && e.target.closest('textarea,input,select')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.key === '1' || e.key === '2') { const i = +e.key - 1; stomp(sel, i); press(sel, i, true); }
+  else if (e.key === 'b' || e.key === 'B') setBoard(!board);
+  else if (e.key === 't' || e.key === 'T') setTuner(!T.on);
 });
 document.addEventListener('keyup', (e) => {
-  if (e.key === '1') press(0, false);
-  if (e.key === '2') press(1, false);
+  if (e.key === '1' || e.key === '2') press(sel, +e.key - 1, false);
 });
 
+// ---------- chain edits ----------
+function addPedal() {
+  if (chain.length >= MAX) return;
+  const c = newSlot(DEF); c.labels = readLabels(DEF);
+  chain.push(c);
+  const prev = chain[sel], cur = $('code').value; prev.draft = cur !== prev.code ? cur : null;
+  sel = chain.length - 1; save(); renderChain(); renderEditor(); sendChain();
+}
+function removePedal(s) {
+  if (chain.length <= 1) return;
+  chain.splice(s, 1);
+  if (sel >= chain.length || sel > s) sel = Math.max(0, sel - 1);
+  save(); renderChain(); renderEditor(); sendChain();
+}
+function movePedal(s, d) {
+  const j = s + d; if (j < 0 || j >= chain.length) return;
+  [chain[s], chain[j]] = [chain[j], chain[s]];
+  if (sel === s) sel = j; else if (sel === j) sel = s;
+  save(); renderChain(); renderEditor(); sendChain();
+}
+
 // ---------- patch load ----------
-const err = $('err');
+const err = $('err'), code = $('code');
 function showErr(msg, good) { err.textContent = msg; err.className = good ? 'good' : 'bad'; }
 function loadPatch() {
-  const src = code.value;
+  const c = chain[sel], src = code.value;
   const L = readLabels(src);
-  if (L && L.error) { showErr(String(L.error)); return; }
-  labels = L; renderPedal();
-  store.set('hh.code', src);
-  if (node) node.port.postMessage({ type: 'code', code: src });
+  if (L.error) { showErr(String(L.error)); return; }
+  c.code = src; c.draft = null; c.labels = L;
+  save(); renderChain(); renderEditor();
+  if (node) node.port.postMessage({ type: 'code', slot: sel, code: src });
   else showErr('Patch parsed. Start audio to run it.', true);
 }
 $('load').addEventListener('click', loadPatch);
-$('reset').addEventListener('click', () => { code.value = DEF; $('pset').value = ''; loadPatch(); });
 $('pset').addEventListener('change', async () => {
-  const f = $('pset').value;
-  if (!f) { code.value = DEF; loadPatch(); return; }
-  try { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); code.value = await r.text(); loadPatch(); }
-  catch (e) { showErr('Could not load ' + f + ' (' + e.message + '). Serve from localhost.'); }
+  const f = $('pset').value; $('pset').selectedIndex = 0;
+  if (f === 'default') { code.value = DEF; loadPatch(); return; }
+  try {
+    const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    code.value = await r.text(); loadPatch();
+  } catch (e) { showErr('Could not load ' + (BUNDLED[f] || f) + ' (' + e.message + '). Serve from localhost.'); }
 });
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(code.value); showErr('Copied.', true); }
-  catch (e) { code.select(); showErr('Select-all done; press ⌘C.', true); }
+  catch (e) { code.select(); showErr('Selected; press ⌘C.', true); }
 });
 code.addEventListener('keydown', (e) => {
-  if (e.key === 'Tab') {
-    e.preventDefault();
-    const s = code.selectionStart; code.setRangeText('  ', s, code.selectionEnd, 'end');
-  }
+  if (e.key === 'Tab') { e.preventDefault(); const s = code.selectionStart; code.setRangeText('  ', s, code.selectionEnd, 'end'); }
   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); loadPatch(); }
 });
+code.addEventListener('input', () => { const c = chain[sel]; c.draft = code.value !== c.code ? code.value : null; save(); });
+
+// ---------- amp + cab (NAM via vendored neural-amp-modeler-wasm) ----------
+const idb = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('hothouse', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('files');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (mode, fn) => {
+    const db = await open();
+    return new Promise((res, rej) => {
+      const t = db.transaction('files', mode), q = fn(t.objectStore('files'));
+      t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+    });
+  };
+  return { get: (k) => tx('readonly', (st) => st.get(k)), set: (k, v) => tx('readwrite', (st) => st.put(v, k)), del: (k) => tx('readwrite', (st) => st.delete(k)) };
+})();
+const A = { on: true, gainDb: 0, levelDb: 0, model: null, ir: null, nam: null, irNode: null, pre: null, post: null, dry: null, NAM: null };
+try { const s = JSON.parse(store.get('hh.amp') || 'null'); if (s) Object.assign(A, { on: !!s.on, gainDb: +s.gainDb || 0, levelDb: +s.levelDb || 0 }); } catch (e) {}
+const dbl = (d) => Math.pow(10, d / 20);
+const ampSt = (t) => { $('ampst').textContent = t; };
+function modelLabel(m) {
+  try {
+    const j = JSON.parse(m.text), md = j.metadata || {};
+    const gear = [md.gear_make, md.gear_model].filter(Boolean).join(' ') || md.name || '';
+    return [gear, j.architecture, j.config && j.config.layers ? j.config.layers.map((l) => l.channels).join('/') + ' ch' : ''].filter(Boolean).join(' · ');
+  } catch (e) { return ''; }
+}
+function renderAmp() {
+  $('ampon').setAttribute('aria-pressed', String(A.on)); $('ampon').textContent = A.on ? 'On' : 'Bypassed';
+  const mn = $('mname'), inm = $('iname');
+  mn.textContent = A.model ? A.model.name : 'none'; mn.className = 'fname' + (A.model ? '' : ' none'); mn.title = A.model ? modelLabel(A.model) : '';
+  inm.textContent = A.ir ? A.ir.name : 'none'; inm.className = 'fname' + (A.ir ? '' : ' none');
+  $('again').value = A.gainDb; $('againv').textContent = A.gainDb.toFixed(1) + ' dB';
+  $('alev').value = A.levelDb; $('alevv').textContent = A.levelDb.toFixed(1) + ' dB';
+  $('flow') && renderChain();
+}
+function saveAmp() { store.set('hh.amp', JSON.stringify({ on: A.on, gainDb: A.gainDb, levelDb: A.levelDb })); }
+function applyAmp() {
+  if (!A.post) return;
+  const t = ctx.currentTime;
+  A.pre.gain.setTargetAtTime(dbl(A.gainDb), t, 0.01);
+  A.post.gain.setTargetAtTime(A.on ? dbl(A.levelDb) : 0, t, 0.01);
+  A.dry.gain.setTargetAtTime(A.on ? 0 : 1, t, 0.01);
+}
+async function engineModel() {
+  if (!A.nam) return;
+  try {
+    if (A.model) { ampSt('Loading model…'); await A.nam.loadModel(A.model.text); ampSt('Model running. ' + modelLabel(A.model)); }
+    else { await A.nam.unloadModel(); ampSt(''); }
+  } catch (e) { ampSt('Model failed: ' + e.message); }
+}
+async function engineIr() {
+  if (!A.irNode) return;
+  try {
+    if (A.ir) A.irNode.load(await ctx.decodeAudioData(A.ir.bytes.slice(0)));
+    else A.irNode.load(null);
+  } catch (e) { ampSt('IR failed: ' + e.message); }
+}
+async function setupAmp() {
+  // pedals -> [pre -> NAM -> IR -> post] -> out, with a dry path for bypass
+  A.pre = ctx.createGain(); A.post = ctx.createGain(); A.dry = ctx.createGain();
+  node.connect(A.dry); A.dry.connect(ctx.destination);
+  A.dry.gain.value = 1; A.post.gain.value = 0;
+  try {
+    A.NAM = await import('./vendor/nam/index.js');
+    const eng = await A.NAM.NamEngine.attach(ctx, { assetBaseUrl: 'vendor/nam/' });
+    A.nam = await eng.createNode();
+    A.irNode = new A.NAM.IrNode(ctx);
+    node.connect(A.pre); A.pre.connect(A.nam); A.nam.connect(A.irNode.input);
+    A.irNode.output.connect(A.post); A.post.connect(ctx.destination);
+    applyAmp(); await engineIr(); await engineModel();
+  } catch (e) { ampSt('Amp engine unavailable: ' + e.message); }
+}
+async function loadAmpFile(f) {
+  if (!f) return;
+  if (/\.(nam|json)$/i.test(f.name)) {
+    const text = await f.text();
+    try { const j = JSON.parse(text); if (!j.architecture || !j.weights) throw new Error('not a NAM model'); }
+    catch (e) { ampSt(f.name + ': ' + e.message); return; }
+    A.model = { name: f.name.replace(/\.(nam|json)$/i, ''), text };
+    idb.set('model', A.model).catch(() => {});
+    renderAmp(); ampSt(A.nam ? '' : 'Model saved. Start audio to run it.'); engineModel();
+  } else {
+    A.ir = { name: f.name.replace(/\.[a-z0-9]+$/i, ''), bytes: await f.arrayBuffer() };
+    idb.set('ir', A.ir).catch(() => {});
+    renderAmp(); if (!A.nam) ampSt('IR saved. Start audio to run it.'); engineIr();
+  }
+}
+$('mfile').addEventListener('change', () => { loadAmpFile($('mfile').files[0]); $('mfile').value = ''; });
+$('ifile').addEventListener('change', () => { loadAmpFile($('ifile').files[0]); $('ifile').value = ''; });
+$('mclr').addEventListener('click', () => { A.model = null; idb.del('model').catch(() => {}); renderAmp(); engineModel(); });
+$('iclr').addEventListener('click', () => { A.ir = null; idb.del('ir').catch(() => {}); renderAmp(); engineIr(); });
+$('ampon').addEventListener('click', () => { A.on = !A.on; saveAmp(); renderAmp(); applyAmp(); });
+$('again').addEventListener('input', () => { A.gainDb = +$('again').value; $('againv').textContent = A.gainDb.toFixed(1) + ' dB'; saveAmp(); applyAmp(); });
+$('alev').addEventListener('input', () => { A.levelDb = +$('alev').value; $('alevv').textContent = A.levelDb.toFixed(1) + ' dB'; saveAmp(); applyAmp(); });
+const ampCard = $('ampcard');
+ampCard.addEventListener('dragover', (e) => { e.preventDefault(); ampCard.classList.add('drop'); });
+ampCard.addEventListener('dragleave', () => ampCard.classList.remove('drop'));
+ampCard.addEventListener('drop', (e) => { e.preventDefault(); ampCard.classList.remove('drop'); [...e.dataTransfer.files].forEach(loadAmpFile); });
+Promise.all([idb.get('model'), idb.get('ir')]).then(([m, ir]) => {
+  A.model = m || null; A.ir = ir || null; renderAmp();
+  if (A.model || A.ir) { engineIr(); engineModel(); }
+}).catch(() => {});
+
+// ---------- strobe tuner (display) ----------
+const NOTES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const T = { on: false, msg: null, prev: null, beat: 0, cents: 0, raf: 0, pats: null, w: 0, h: 0, at: 0 };
+const scv = $('scv'), sx = scv.getContext('2d');
+const P0 = 120;                                              // stripe period of the 1x band, CSS px
+function sendTun() { if (node) node.port.postMessage({ type: 'tun', on: T.on, mute: $('tmute').checked, ref: +$('tref').value || 440 }); }
+function setTuner(on) {
+  T.on = on; $('strobe').hidden = !on;
+  $('tun').setAttribute('aria-pressed', String(on)); $('tun').textContent = on ? 'On' : 'Off';
+  T.msg = T.prev = null; T.beat = 0;
+  sendTun();
+  cancelAnimationFrame(T.raf);
+  if (on) T.raf = requestAnimationFrame(drawStrobe);
+}
+$('tun').addEventListener('click', () => setTuner(!T.on));
+$('tmute').addEventListener('change', sendTun);
+$('tref').addEventListener('change', sendTun);
+function tunerMsg(m) {
+  const p = T.msg;
+  if (p && p.note === m.note && m.note >= 0 && m.fr > 0) {
+    let d = m.ph[0] - p.ph[0]; d -= Math.round(d);           // cycles, wrapped to ±0.5
+    const dt = (m.frame - p.frame) / ctx.sampleRate;
+    if (dt > 0) {
+      const beat = d / dt;
+      T.beat += 0.25 * (beat - T.beat);
+      const sc = 1200 * Math.log2(1 + T.beat / m.fr);
+      T.cents = Math.abs(m.yc) > 35 ? m.yc : sc;
+    }
+  } else if (m.note !== (p && p.note)) { T.beat = 0; T.cents = m.yc; }
+  T.msg = m; T.at = performance.now();
+  const nEl = $('tnote');
+  if (m.note < 0) { nEl.textContent = '–'; nEl.className = 'note'; $('tcent').innerHTML = '&nbsp;'; return; }
+  nEl.innerHTML = NOTES[((m.note % 12) + 12) % 12] + '<sub>' + (Math.floor(m.note / 12) - 1) + '</sub>';
+  nEl.className = 'note' + (Math.abs(T.cents) < 1 ? ' ok' : '');
+  $('tcent').textContent = (T.cents >= 0 ? '+' : '−') + Math.abs(T.cents).toFixed(1) + '¢';
+}
+function strobePatterns(dpr) {
+  T.pats = [0, 1, 2].map((b) => {
+    const per = Math.max(4, Math.round(P0 / (1 << b) * dpr));
+    const c = document.createElement('canvas'); c.width = per; c.height = 1;
+    const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, per, 0);
+    gr.addColorStop(0, 'rgba(255,179,71,1)'); gr.addColorStop(0.32, 'rgba(255,179,71,1)');
+    gr.addColorStop(0.5, 'rgba(255,179,71,0)'); gr.addColorStop(0.82, 'rgba(255,179,71,0)'); gr.addColorStop(1, 'rgba(255,179,71,1)');
+    g.fillStyle = gr; g.fillRect(0, 0, per, 1);
+    return { pat: sx.createPattern(c, 'repeat'), per };
+  });
+}
+function drawStrobe() {
+  T.raf = requestAnimationFrame(drawStrobe);
+  const dpr = window.devicePixelRatio || 1, W = Math.round(scv.clientWidth * dpr), H = Math.round(scv.clientHeight * dpr);
+  if (!W || !H) return;
+  if (scv.width !== W || scv.height !== H || !T.pats) { scv.width = W; scv.height = H; strobePatterns(dpr); }
+  sx.clearRect(0, 0, W, H);
+  const m = T.msg, live = m && m.note >= 0;
+  const gap = Math.round(6 * dpr), bh = (H - gap * 4) / 3;
+  const amax = live ? Math.max(1e-6, m.amp[0], m.amp[1], m.amp[2]) : 1;
+  const ext = live ? (performance.now() - T.at) / 1000 : 0;
+  for (let b = 0; b < 3; b++) {
+    const y = gap + b * (bh + gap), h = 1 << b, { pat, per } = T.pats[b];
+    const cyc = live ? m.ph[b] + h * T.beat * ext : 0;
+    const off = (cyc - Math.floor(cyc)) * per;
+    pat.setTransform(new DOMMatrix([1, 0, 0, 1, off, 0]));
+    sx.globalAlpha = live ? 0.18 + 0.82 * Math.sqrt(Math.min(1, m.amp[b] / amax)) : 0.1;
+    sx.fillStyle = pat;
+    sx.fillRect(gap, y, W - gap * 2, bh);
+  }
+  sx.globalAlpha = 1;
+}
 
 // ---------- audio ----------
 const db = (v) => v > 0 ? (20 * Math.log10(v)).toFixed(1) : '–∞';
@@ -381,10 +931,9 @@ function meter(barId, txtId, v) {
   $(barId).style.width = Math.max(0, Math.min(100, (d + 60) / 60 * 100)) + '%';
   $(txtId).textContent = db(v);
 }
-
 async function ensureCtx() {
   if (ctx) return;
-  ctx = new AudioContext({ latencyHint: 'interactive' });
+  ctx = new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 }); // NAM models are 48 kHz
   const url = URL.createObjectURL(new Blob([$('wk').textContent], { type: 'application/javascript' }));
   await ctx.audioWorklet.addModule(url);
   node = new AudioWorkletNode(ctx, 'hothouse-host', {
@@ -392,23 +941,34 @@ async function ensureCtx() {
     channelCount: 1, channelCountMode: 'explicit', channelInterpretation: 'discrete',
   });
   inGain = ctx.createGain(); inGain.gain.value = +$('ing').value;
-  inGain.connect(node); node.connect(ctx.destination);
+  inGain.connect(node);
   node.port.onmessage = (e) => {
     const m = e.data;
     if (m.type === 'm') {
       meter('mi', 'mit', m.i); meter('mo', 'mot', m.o);
-      m.leds.forEach((v, i) => { const l = $('led' + i); if (l) l.classList.toggle('on', v > 0.5); });
-    } else if (m.type === 'ok') showErr('Patch running at ' + ctx.sampleRate + ' Hz.', true);
-    else if (m.type === 'err') showErr(m.msg);
+      m.leds.forEach((l, s) => {
+        const ps = slotEl(s); if (!ps || !l) return;
+        ps.querySelectorAll('.led').forEach((el, i) => el.classList.toggle('on', l[i] > 0.5));
+      });
+    } else if (m.type === 'cpu') {
+      m.cpu.forEach((v, s) => {
+        if (v >= 0) { const p = cpuS[s]; v = cpuS[s] = p == null || p < 0 ? v : p + 0.3 * (v - p); } else cpuS[s] = -1;
+        const el = slotEl(s) && slotEl(s).querySelector('.cpu'); if (!el) return;
+        el.querySelector('.cv').textContent = v < 0 ? 'off' : (v * 100).toFixed(1) + '%';
+        el.querySelector('i').style.width = Math.min(100, Math.max(0, v * 400)) + '%';   // full bar = 25%
+        el.classList.toggle('hot', v > 0.25);
+      });
+    } else if (m.type === 't') tunerMsg(m);
+    else if (m.type === 'ok') { if (m.slot === sel) showErr('Patch running at ' + ctx.sampleRate + ' Hz.', true); }
+    else if (m.type === 'err') showErr((m.slot >= 0 ? 'Pedal ' + (m.slot + 1) + ': ' : '') + m.msg);
   };
-  sendCtl();
-  node.port.postMessage({ type: 'code', code: code.value });
+  sendChain(); sendTun();
+  await setupAmp();
 }
-
+const cpuS = [];                                             // smoothed; the worklet clock may be 1 ms
 function disconnectSrc() {
   if (src) { try { src.stop && src.stop(); } catch (e) {} src.disconnect(); src = null; }
 }
-
 async function startLive() {
   try {
     await ensureCtx(); await ctx.resume();
@@ -427,16 +987,16 @@ async function startLive() {
     $('start').textContent = 'Restart audio';
     $('live').hidden = true;
   } catch (e) {
-    $('status').textContent = 'Could not open input: ' + e.message + '. Serve this file from localhost (see the notes) and allow microphone access.';
+    $('status').textContent = 'Could not open input: ' + e.message + '. Serve this file from localhost and allow microphone access.';
   }
 }
 async function listDevices() {
   try {
     const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
-    const sel = $('dev'), cur = sel.value || store.get('hh.dev') || '';
-    sel.innerHTML = '<option value="">Default input</option>' + devs.map((d) =>
+    const selEl = $('dev'), cur = selEl.value || store.get('hh.dev') || '';
+    selEl.innerHTML = '<option value="">Default input</option>' + devs.map((d) =>
       `<option value="${esc(d.deviceId)}">${esc(d.label || 'Input ' + d.deviceId.slice(0, 6))}</option>`).join('');
-    if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+    if ([...selEl.options].some((o) => o.value === cur)) selEl.value = cur;
   } catch (e) {}
 }
 $('start').addEventListener('click', startLive);
@@ -445,7 +1005,6 @@ $('ing').addEventListener('input', () => {
   const v = +$('ing').value; $('ingv').textContent = db(v) + ' dB';
   if (inGain) inGain.gain.value = v;
 });
-
 $('file').addEventListener('change', async () => {
   const f = $('file').files[0]; if (!f) return;
   try {
@@ -462,9 +1021,8 @@ $('file').addEventListener('change', async () => {
 });
 $('live').addEventListener('click', startLive);
 
-labels = readLabels(code.value);
-if (labels && labels.error) { showErr(String(labels.error)); labels = null; }
-renderPedal();
+chain.forEach((c, s) => { if (c.labels && c.labels.error) showErr('Pedal ' + (s + 1) + ': ' + c.labels.error); });
+renderAmp(); renderEditor();
 }
 </script>
 </body>

@@ -15,6 +15,10 @@ Custom guitar/bass effects. Prototype in the browser, then port the good ones to
   - Guitar goes into input 1 of the audio interface. Only channel 1 is processed. Use headphones.
   - **Load DI file…** loops a WAV for testing without a guitar.
   - Bundled patches live in `patches/` and load from the patch picker. `patches/ambient-reverb.js` is the FDN reverb.
+  - **Chain:** up to 3 pedals in series, each with its own patch, controls and CPU meter (share of real time in the browser, not yet scaled to the Daisy). Click a pedal to edit its patch. One worklet runs the chain pedal by pedal per block.
+  - **Board view** (B): stylised PCB with the Seed3, silkscreen designators and traces routed to the real control positions. It is not the actual Hothouse layout.
+  - **Strobe tuner** (T): runs on the chain input. YIN picks the note, then quadrature mixers at 1×/2×/4× the note drive the strobe bands. It mutes the output by default.
+  - **Amp · Cab:** after the chain. `.nam` models run through vendored `neural-amp-modeler-wasm` 4.1.0 (TONE3000, MIT) in `vendor/nam/`, and cab IRs through its `IrNode`. The model and IR persist in IndexedDB. The AudioContext runs at 48 kHz because NAM models are trained at that rate and the library doesn't resample.
 
 ## Patch API (emulator)
 

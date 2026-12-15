@@ -84,6 +84,7 @@ const sat = (x) => {                                         // soft limit, ±3 
 
 return {
   labels: {
+    name: 'Ambient',
     knobs: ['Decay', 'Mix', 'Pre-delay', 'Tone', 'Mod', 'Ensemble'],
     toggles: [['Diff lo', 'Diff mid', 'Diff hi'], ['Low cut', 'Flat', 'Low boost'], ['Unison', '+Oct', 'Oct+5th']],
     fs: ['Bypass', 'Freeze'],
