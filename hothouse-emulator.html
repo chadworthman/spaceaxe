@@ -798,7 +798,11 @@ function applyAmp() {
 async function engineModel() {
   if (!A.nam) return;
   try {
-    if (A.model) { ampSt('Loading model…'); await A.nam.loadModel(A.model.text); ampSt('Model running. ' + modelLabel(A.model)); }
+    if (A.model) {
+      ampSt('Loading model…'); await A.nam.loadModel(A.model.text);
+      const rate = ctx.sampleRate === 48000 ? '' : ` Running at ${ctx.sampleRate / 1000} kHz; NAM models are 48 kHz, so set the interface to 48 kHz in Audio MIDI Setup for exact tone.`;
+      ampSt('Model running. ' + modelLabel(A.model) + rate);
+    }
     else { await A.nam.unloadModel(); ampSt(''); }
   } catch (e) { ampSt('Model failed: ' + e.message); }
 }
@@ -933,7 +937,7 @@ function meter(barId, txtId, v) {
 }
 async function ensureCtx() {
   if (ctx) return;
-  ctx = new AudioContext({ latencyHint: 'interactive', sampleRate: 48000 }); // NAM models are 48 kHz
+  ctx = new AudioContext({ latencyHint: 'interactive' });  // native rate: forcing one makes Chrome resample (adds latency)
   const url = URL.createObjectURL(new Blob([$('wk').textContent], { type: 'application/javascript' }));
   await ctx.audioWorklet.addModule(url);
   node = new AudioWorkletNode(ctx, 'hothouse-host', {
