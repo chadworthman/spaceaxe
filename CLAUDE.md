@@ -10,8 +10,8 @@ Custom guitar/bass effects. Prototype in the browser, then port the good ones to
 
 ## What's here
 
-- `index.html` (**spaceaxe**, formerly the Hothouse emulator; served at `/app/`): a browser guitar rig. Up to three virtual Hothouse pedals (6 knobs, 3 three-way toggles, 2 footswitches, 2 LEDs each), NAM amps and cabs, a tuner and a gate, all with live guitar input. The patch editor is on the page, and ⌘↵ hot-reloads the patch. The default patch is drive → delay. One file, no build step.
-  - Run it: `python3 -m http.server 8792 --bind 127.0.0.1`, then open http://127.0.0.1:8792/ in Chrome. The browser needs localhost for mic/interface access. Port 8791 belongs to petal and 8765 to another project.
+- `app/index.html` (**spaceaxe**, formerly the Hothouse emulator; the landing page is `index.html`): a browser guitar rig. Up to three virtual Hothouse pedals (6 knobs, 3 three-way toggles, 2 footswitches, 2 LEDs each), NAM amps and cabs, a tuner and a gate, all with live guitar input. The patch editor is on the page, and ⌘↵ hot-reloads the patch. The default patch is drive → delay. One file, no build step.
+  - Run it: `python3 -m http.server 8792 --bind 127.0.0.1`, then open http://127.0.0.1:8792/app/ in Chrome (the landing page is at /). The browser needs localhost for mic/interface access. Port 8791 belongs to petal and 8765 to another project.
   - Guitar goes into input 1 of the audio interface. Only channel 1 is processed. Use headphones.
   - **Load DI file…** loops a WAV for testing without a guitar.
   - Bundled patches live in `patches/` and load from the patch picker: `ambient-reverb.js` (FDN reverb), `phaser.js`, `chorus.js` (chorus/vibrato/flange), `tremolo.js` (amplitude/harmonic/opto) and `rotary.js`. The mod pedals use FS2 for tap tempo; the rotary uses it for slow/fast. `labels.defaults` sets each patch's starting knobs.
@@ -35,12 +35,11 @@ Custom guitar/bass effects. Prototype in the browser, then port the good ones to
 
 - GitHub: https://github.com/chadworthman/spaceaxe (public, `main`). Commit as chadworthman <chadworthman@gmail.com>; push only when asked. The repo has no LICENSE yet.
 - Space: **spaceaxe** (`spc_a2c84335f9a44568a8ecb23eb8b0dcb2`, Chad's Team), public, at https://spaceaxe.space.fast/.
-- Site layout: the landing page is at `/` (`landing.html` in the repo) and the rig is at `/app/` (`index.html` in the repo, with `<base href="/">` so its root-relative assets resolve). Assets live at the root: `patches/`, `presets/`, `vendor/nam/`, `icons/`, `img/`, `favicon.svg`, `manifest.webmanifest` (start_url `/app/`) and `og.png`.
-- Publish from a staging folder: copy `landing.html` to `index.html` and `index.html` to `app/index.html`, plus the assets above. Leave out `drafts/`, `CLAUDE.md` and `.git`. Run `sf publish <staging> --space spaceaxe --json`, then verify the live URLs.
-- Locally: http://127.0.0.1:8792/ is the rig and http://127.0.0.1:8792/landing.html is the landing page.
+- **Pushing to `main` deploys.** The repo is connected to the Space with production auto-deploy on and no root directory, so the repo root is the site exactly as laid out: the landing page at `/` (`index.html`) and the rig at `/app/` (`app/index.html`, with `<base href="/">`). Assets sit at the root: `patches/`, `presets/`, `vendor/nam/`, `icons/`, `img/`, `favicon.svg`, `manifest.webmanifest` (start_url `/app/`), `og.png`. `drafts/`, `CLAUDE.md` and `README.md` are served too, which is fine for now.
+- After a push, check the build (`listSpaceBuilds`) and the live URLs. Roll back by promoting an earlier version (`promoteSpaceVersion`).
+- Locally, `python3 -m http.server 8792 --bind 127.0.0.1` at the repo root matches production.
 - The NAM worklet is loaded from a blob URL (`namAttach`). A direct `addModule('/vendor/nam/nam-worklet.js')` was refused with a 403 in a signed-in browser session.
 - `.gitignore` excludes `*.wav` except `presets/irs/*.wav`, which are the cab IRs.
-- Publish only when asked.
 
 ## Patch API (emulator)
 

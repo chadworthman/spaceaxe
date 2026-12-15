@@ -31,7 +31,7 @@ cd spaceaxe
 python3 -m http.server 8792 --bind 127.0.0.1
 ```
 
-Then open http://127.0.0.1:8792/ for the rig, or http://127.0.0.1:8792/landing.html for the landing page. Browsers only allow audio input on localhost or https. It's plain HTML and JavaScript, with no build step and no dependencies to install.
+Then open http://127.0.0.1:8792/app/ for the rig, or http://127.0.0.1:8792/ for the landing page: the same layout as the live site. Browsers only allow audio input on localhost or https. It's plain HTML and JavaScript, with no build step and no dependencies to install.
 
 Latency depends on your interface and Chrome's audio path; expect roughly 10 to 25 ms round trip on a Mac. Set your interface to 48 kHz: the neural amp models are trained at that rate.
 
@@ -210,8 +210,8 @@ A rig file holds every pedal's code and settings, both amps (model, cab and knob
 
 | Path | What |
 |---|---|
-| `index.html` | The rig: UI, the AudioWorklet host that runs the pedal chain, tuner, gate, amps and dynamics |
-| `landing.html` | The landing page (served at `/`; the rig is served at `/app/`) |
+| `index.html` | The landing page |
+| `app/index.html` | The rig: UI, the AudioWorklet host that runs the pedal chain, tuner, gate, amps and dynamics |
 | `patches/` | Bundled pedal patches; `patches/lab/` holds the Ensemble engine variations |
 | `presets/` | Amp models (`.nam`), cab IRs (`.wav`), `index.json` (names, default cabs and settings) and credits |
 | `vendor/nam/` | TONE3000's Neural Amp Modeler WebAssembly engine |
