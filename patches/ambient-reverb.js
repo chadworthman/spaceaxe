@@ -1,7 +1,9 @@
 // Ambient reverb: 8-line FDN, Hadamard feedback, slow random modulation per line,
 // an allpass inside each line (smears the tail into a wash), long input diffusion (bloom),
 // in-loop damping (Tone) and two-band decay (Low end), input diffusion, Freeze/Infinite.
-// Knob 6 (Ensemble) and T3 (voicing) are reserved for the ensemble pad (not built yet).
+// Ensemble pad: tracks the note you play (YIN, locked to the semitone, glided) and voices it
+// as strings / vox / glass (T3), ported from petal's presets. Its level follows your picking;
+// it feeds the tank, so Freeze captures it. Knob 6 sets the amount (0 = off, no CPU).
 //
 // FS1  tap: bypass with trails.
 // FS2  tap: Freeze on/off (tank holds, input muted).
@@ -82,6 +84,72 @@ const whR = 1 - TAU * 90 / sr;                               // 90 Hz low cut on
 const hpR = 1 - TAU * 30 / sr;                               // 30 Hz DC/rumble block
 let outLp = 0;
 
+// --- Ensemble pad ---------------------------------------------------------
+// pitch tracking: YIN on a 2x-decimated buffer every 512 decimated samples
+const SR2 = sr / 2, YW = 384, YT = Math.min(512, Math.floor(SR2 / 70)), YN = YW + YT;
+const ySz = pow2(YN + 8), yM = ySz - 1;
+const yBuf = new Float32Array(ySz), yLin = new Float32Array(YN), yD = new Float32Array(YT + 1);
+let yw = 0, yDec = 0, yHop = 0, ya1 = 0, ya2 = 0;
+const yaC = coef(1000);
+let eNote = -1, eCand = -1, eCandN = 0, eQuiet = 0;
+let eF = 220, eFT = 220;                                     // glided / target frequency
+const glC = coef(8);                                         // ~20 ms glide
+let eEnv = 0, eAmp = 0, eLvl = 0, eVoice = 0, eAtt = 0, eRel = 0, vibAmt = 0, vibPh = 0, vibInc = 0, vibDep = 0;
+const eEA = coef(80), eER = coef(3);
+const oPh = new Float64Array(4);
+const cents = (c) => Math.pow(2, c / 1200);
+// voices (petal presets): strings, vox (choir), glass. [attack s, release s, vib Hz, vib cents, vib bloom s, norm]
+const VOX = [[0.45, 1.5, 5.4, 9, 0.7, 0.55], [0.4, 1.2, 4.9, 9, 0.6, 0.9], [0.25, 1.6, 0, 0, 1, 0.75]];
+const STR_DT = [cents(-12), cents(-4), cents(5), cents(13)];
+const VOX_DT = [cents(-7), cents(7)];
+const GL_DT = [cents(3), cents(-3)];
+// TPT state-variable filter (Simper). Lowpass returned, band left in svB. g = tan(pi f / sr), k = 1/Q.
+const sv = new Float32Array(32);
+let svB = 0;
+function svf(i, x, g, k) {
+  const a1 = 1 / (1 + g * (g + k)), a2 = g * a1, a3 = g * a2;
+  const ic1 = sv[i], ic2 = sv[i + 1];
+  const v3 = x - ic2, v1 = a1 * ic1 + a2 * v3, v2 = ic2 + a2 * ic1 + a3 * v3;
+  sv[i] = 2 * v1 - ic1; sv[i + 1] = 2 * v2 - ic2;
+  svB = v1; return v2;
+}
+const tanW = (f) => Math.tan(Math.PI * Math.min(f, sr * 0.45) / sr);
+const bell = (f, q, db) => { const A = Math.pow(10, db / 40), k = 1 / (q * A); return [tanW(f), k, k * (A * A - 1)]; };
+const STR_BODY = [bell(450, 1.2, 3), bell(1300, 1.2, 2), bell(3200, 1.5, -5)];
+const STR_LP = tanW(2300), VOX_F = [[600, 4, 1], [1000, 5, 0.45], [2400, 6, 0.16], [2900, 7, 0.1]].map(([f, q, g]) => [tanW(f), 1 / q, g]);
+const VOX_BR = tanW(1200), GL_LP = tanW(7000), EHP = 1 - TAU * 90 / sr;
+let gBow = tanW(1320), gBody = tanW(660), ehX = 0, ehY = 0;
+function blep(t, dt) {                                       // PolyBLEP residual for a saw
+  if (t < dt) { t /= dt; return t + t - t * t - 1; }
+  if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; }
+  return 0;
+}
+function saw(j, f) { const dt = f / sr; let p = oPh[j] + dt; p -= Math.floor(p); oPh[j] = p; return 2 * p - 1 - blep(p, dt); }
+function tri(j, f) { let p = oPh[j] + f / sr; p -= Math.floor(p); oPh[j] = p; return p < 0.5 ? 4 * p - 1 : 3 - 4 * p; }
+function sine(j, f) { let p = oPh[j] + f / sr; p -= Math.floor(p); oPh[j] = p; return Math.sin(TAU * p); }
+function detect() {                                          // YIN: picks the note
+  for (let i = 0, r = (yw - YN) & yM; i < YN; i++, r = (r + 1) & yM) yLin[i] = yBuf[r];
+  let run = 0, best = -1;
+  yD[0] = 1;
+  for (let tau = 1; tau <= YT; tau++) {
+    let acc = 0;
+    for (let j = 0; j < YW; j++) { const v = yLin[j] - yLin[j + tau]; acc += v * v; }
+    run += acc; yD[tau] = run > 0 ? acc * tau / run : 1;
+  }
+  const TMIN = Math.max(2, Math.floor(SR2 / 1400));
+  for (let tau = TMIN; tau < YT; tau++) {
+    if (yD[tau] < 0.15) { while (tau + 1 < YT && yD[tau + 1] < yD[tau]) tau++; best = tau; break; }
+  }
+  if (best < 0) return;
+  const a = yD[best - 1], b = yD[best], c = yD[best + 1], den = a - 2 * b + c;
+  const f = SR2 / (best + (den ? 0.5 * (a - c) / den : 0));
+  const n = Math.round(69 + 12 * Math.log2(f / 440));
+  if (eNote < 0) eNote = n;
+  else if (n !== eNote) { if (n === eCand) { if (++eCandN >= 2) { eNote = n; eCandN = 0; } } else { eCand = n; eCandN = 1; } }
+  else eCandN = 0;
+  eFT = 440 * Math.pow(2, (eNote - 69) / 12);
+}
+
 // --- footswitch state ----------------------------------------------------
 let engaged = true, freeze = false, infinite = false;
 let p1 = false, p2 = false, p2Held = 0, blk = 0, blink = 0;
@@ -95,9 +163,9 @@ const sat = (x) => {                                         // soft limit, ±3 
 return {
   labels: {
     name: 'Ambient',
-    defaults: { k: [0.65, 0.5, 0.15, 0.55, 0.5, 0], t: [1, 1, 0] }, // ~12 s decay, noon mix
+    defaults: { k: [0.65, 0.5, 0.15, 0.55, 0.5, 0.4], t: [1, 1, 0] }, // ~12 s decay, noon mix, some pad
     knobs: ['Decay', 'Mix', 'Pre-delay', 'Tone', 'Mod', 'Ensemble'],
-    toggles: [['Diff lo', 'Diff mid', 'Diff hi'], ['Low cut', 'Flat', 'Low boost'], ['Unison', '+Oct', 'Oct+5th']],
+    toggles: [['Diff lo', 'Diff mid', 'Diff hi'], ['Low cut', 'Flat', 'Low boost'], ['Strings', 'Vox', 'Glass']],
     fs: ['Bypass', 'Freeze'],
   },
 
@@ -143,7 +211,11 @@ return {
     modInc = (0.12 + 0.8 * k[4]) / sr;                       // ~0.1 .. 1 Hz targets
 
     nDiff = DIFF_N[t[0]]; gDiff = DIFF_G[t[0]]; gLap = LAP_G[t[0]];
-    // k[5] Ensemble, t[2] voicing: reserved.
+    eLvl = k[5] * 0.3; eVoice = t[2];                      // full = a few dB over the reverb
+    const V = VOX[eVoice];
+    eAtt = 1 - Math.exp(-1 / (V[0] * 0.4 * sr)); eRel = 1 - Math.exp(-1 / (V[1] * 0.35 * sr));
+    vibInc = V[2] / sr; vibDep = Math.pow(2, V[3] / 1200) - 1;
+    gBow = tanW(Math.min(12000, eF * 6)); gBody = tanW(Math.min(1000, eF * 3));
 
     blink = (blink + 1) % 64;
     return [engaged ? 1 : 0, infinite ? (blink < 32 ? 1 : 0) : freeze ? 1 : 0];
@@ -157,7 +229,40 @@ return {
 
     // tank input: DC block, pre-delay, diffusion
     const hp = x - hpX + hpR * hpY; hpX = x; hpY = hp;
-    pdBuf[w & PD_M] = hp * inG;
+    // Ensemble pad
+    let pad = 0;
+    if (eLvl > 0.0005) {
+      const ah = hp < 0 ? -hp : hp;
+      eEnv += (ah > eEnv ? eEA : eER) * (ah - eEnv);
+      ya1 += yaC * (hp - ya1); ya2 += yaC * (ya1 - ya2);
+      if ((yDec ^= 1)) { yBuf[yw & yM] = ya2; yw++; if (++yHop >= 512) { yHop = 0; if (eEnv > 0.004) { detect(); eQuiet = 0; } else if (++eQuiet > 60) eNote = -1; } }
+      const tgt = eNote >= 0 ? Math.min(1, Math.sqrt(eEnv * 5)) : 0;
+      eAmp += (tgt > eAmp ? eAtt : eRel) * (tgt - eAmp);
+      if (eAmp > 1e-4) {
+        eF += glC * (eFT - eF);
+        vibAmt += (tgt > 0.05 ? 1 : -1) / (VOX[eVoice][4] * sr); vibAmt = vibAmt < 0 ? 0 : vibAmt > 1 ? 1 : vibAmt;
+        vibPh += vibInc; if (vibPh >= 1) vibPh -= 1;
+        const f = eF * (1 + vibDep * vibAmt * Math.sin(TAU * vibPh));
+        let y = 0;
+        if (eVoice === 0) {                                  // strings: section of saws, bow noise, body
+          for (let j = 0; j < 4; j++) y += saw(j, f * STR_DT[j]) * 0.35;
+          svf(20, rand(), gBow, 1); y += svB * 0.03;
+          y = svf(0, y, STR_LP, 2);
+          for (let b = 0; b < 3; b++) { const B = STR_BODY[b]; svf(2 + b * 2, y, B[0], B[1]); y += B[2] * svB; }
+          const h = y - ehX + EHP * ehY; ehX = y; ehY = h; y = h;
+        } else if (eVoice === 1) {                           // vox: "oh" formants + warm body + breath
+          let bus = saw(0, f * VOX_DT[0]) + saw(1, f * VOX_DT[1]) + 0.6 * tri(2, f);
+          svf(22, rand(), VOX_BR, 1.25); bus += 1.25 * svB * 0.05;
+          for (let b = 0; b < 4; b++) { const F = VOX_F[b]; svf(8 + b * 2, bus, F[0], F[1]); y += F[1] * svB * F[2]; }
+          y += svf(16, bus, gBody, 2) * 0.35;
+        } else {                                             // glass: sine stack
+          y = sine(0, f) + 0.3 * sine(1, 2 * f * GL_DT[0]) + 0.06 * tri(2, 3 * f * GL_DT[1]);
+          y = svf(18, y, GL_LP, 2);
+        }
+        pad = y * VOX[eVoice][5] * eAmp * eLvl;
+      }
+    }
+    pdBuf[w & PD_M] = (hp + pad) * inG;
     pdTime += pdC * (pdTarget - pdTime);
     const pr = w - pdTime, pi = Math.floor(pr), pf = pr - pi;
     let d = pdBuf[pi & PD_M] * (1 - pf) + pdBuf[(pi + 1) & PD_M] * pf;

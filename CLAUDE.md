@@ -47,14 +47,14 @@ Don't copy Strymon's algorithm, name or branding. The control map below is the C
 - **Knobs:** Decay, Mix, Pre-delay, Tone, Mod, Ensemble amount (continuous; on the Cloudburst it's a 3-position switch).
 - **T1:** Diffusion low / mid / high. On the Cloudburst, diffusion is fixed by Decay.
 - **T2:** Low end cut / flat / boost. Also fixed on the Cloudburst.
-- **T3:** Ensemble voice: strings / vox / a third voice, still to choose. This replaced the earlier voicing idea (unison / +oct / oct+5th). Voices are ported from petal's synth presets (`~/claude-projects/petal/site/app/index.html`, `PRESETS`) as per-sample DSP: oscillators + SVF + ADSR, which map to DaisySP `Oscillator`/`Svf`/`Adsr`.
+- **T3:** Ensemble voice: Strings / Vox / Glass, ported from petal's `strings`, `choir` and `glass` presets (`~/claude-projects/petal/site/app/index.html`, `PRESETS`) as per-sample DSP: PolyBLEP saws, TPT SVF filters, one-pole envelopes. These map to DaisySP `Oscillator`/`Svf`. This replaced the earlier voicing idea (unison / +oct / oct+5th).
 - **FS1:** bypass with trails.
 - **FS2:** tap = Freeze, hold = Infinite. Hothouse footswitches are momentary, so this is pure firmware.
 
 DSP:
 
 - **Reverb core:** stereo 8-line FDN (Householder or Hadamard feedback matrix), slow random modulation per line, one-pole damping in the loop (Tone), and a low shelf or HPF in the loop (Low end). Diffusion means input allpass stages. Dattorro plate is the cheaper fallback.
-- **Ensemble pad v1:** two detuned granular pitch shifters inside the feedback loop, with a slow swell and gated by an input envelope follower so the pad tracks picking dynamics. **v2:** an FFT spectral pad, which costs more CPU.
+- **Ensemble pad v1 (built):** single-note tracking. YIN runs on a 2x-decimated buffer every ~21 ms, the note is locked with hysteresis, snapped to the semitone and glided. A synth voice follows it, its level follows the pick envelope, and it feeds the tank, so Freeze captures it. Cost is about 2.7% of realtime in total. **v2 options:** chord tracking (FFT peak picking, up to 4 voices) or an FFT spectral pad.
 - **Freeze:** feedback 1.0, input muted into the tank, modulation keeps running.
 - Mind the Daisy CPU budget (480 MHz M7). An FDN plus pitch shifters fits. Keep an eye on the FFT pad.
 
