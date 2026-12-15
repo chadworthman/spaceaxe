@@ -34,8 +34,11 @@ main{max-width:1240px;margin:0 auto;padding:12px 20px 40px}
 .pbar{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
 .pbar .pn{font:600 12px "JetBrains Mono",monospace;color:var(--dim);margin-right:auto}
 .cpu{display:flex;align-items:center;gap:6px;font:12px "JetBrains Mono",monospace;color:var(--dim);margin-right:6px}
-.cpu .bar{width:44px;height:6px}
-.cpu.hot{color:var(--warn)}
+.cpu .cv{min-width:3.6em}
+.vu{width:84px;height:46px;display:block;border-radius:5px;box-shadow:0 0 0 2px #0b0c0e,0 2px 6px #0007}
+.vu .ndl{transform-box:view-box;transform-origin:42px 52px;transform:rotate(-50deg);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.cpu.off .vu{opacity:.45}
+.cpu.hot .cv{color:var(--warn)}
 .pslot.sel .pbar .pn{color:var(--warn)}
 .mini{background:#2c3036;border:1px solid var(--line);border-radius:7px;min-width:40px;min-height:36px;padding:4px 10px;cursor:pointer;font-size:13px;color:var(--ink)}
 .mini[data-act=left],.mini[data-act=right]{font-size:18px;line-height:1}
@@ -516,6 +519,32 @@ function esc(s) { return String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', 
 
 // ---------- render ----------
 const chainEl = $('chain');
+// CPU VU meter: sqrt scale so 0-5% (most pedals) gets half the arc; red from 15%.
+const VU_MAX = 0.25, VU_PEG = 0.3;
+const vuPos = (v) => Math.sqrt(Math.min(Math.max(v, 0), VU_PEG) / VU_MAX);           // 0..~1.1
+const vuAng = (v) => -50 + 100 * vuPos(v);
+function vuSVG(s) {
+  const cx = 42, cy = 52, r = 38, pt = (a, rr) => [cx + rr * Math.sin(a * Math.PI / 180), cy - rr * Math.cos(a * Math.PI / 180)];
+  const arc = (a0, a1, rr) => { const [x0, y0] = pt(a0, rr), [x1, y1] = pt(a1, rr); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${rr} ${rr} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+  let ticks = '', labels = '';
+  [[0, '0'], [0.01, '1'], [0.02, '2'], [0.05, '5'], [0.1, '10'], [0.15, ''], [0.25, '25']].forEach(([v, t]) => {
+    const a = vuAng(v), [x0, y0] = pt(a, r - 1), [x1, y1] = pt(a, r + 4), [lx, ly] = pt(a, r + 9.5);
+    ticks += `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}`;
+    if (t) labels += `<text x="${lx.toFixed(1)}" y="${(ly + 2).toFixed(1)}">${t}</text>`;
+  });
+  return `<svg class="vu" viewBox="0 0 84 46" aria-hidden="true">
+<defs><clipPath id="vuc${s}"><rect width="84" height="46" rx="5"/></clipPath>
+<linearGradient id="vug${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e8c8"/><stop offset="1" stop-color="#dccb9c"/></linearGradient></defs>
+<g clip-path="url(#vuc${s})"><rect width="84" height="46" fill="url(#vug${s})"/>
+<path d="${arc(-50, vuAng(VU_PEG), r)}" fill="none" stroke="#3a352b" stroke-width=".8"/>
+<path d="${arc(vuAng(0.15), vuAng(VU_PEG), r + 1.6)}" fill="none" stroke="#c4372b" stroke-width="3"/>
+<path d="${ticks}" stroke="#3a352b" stroke-width=".8"/>
+<g font-family="JetBrains Mono,monospace" font-size="6" fill="#3a352b" text-anchor="middle">${labels}</g>
+<text x="79" y="42" font-family="Archivo,sans-serif" font-size="7.5" font-weight="700" letter-spacing=".06em" fill="#3a352b" text-anchor="end">CPU %</text>
+<g class="ndl"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - r - 3}" stroke="#16130e" stroke-width="1"/></g>
+<rect x="30" y="43" width="24" height="10" rx="2" fill="#2b2720"/>
+<rect width="84" height="46" rx="5" fill="none" stroke="#ffffff55" stroke-width="1"/></g></svg>`;
+}
 function pedalHTML(c, s) {
   const L = c.labels && !c.labels.error ? c.labels : null;
   const col = L && typeof L.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(L.color) ? [L.color, L.color] : PAL[s % PAL.length];
@@ -535,8 +564,8 @@ function pedalHTML(c, s) {
     <div class="seed pcbonly" aria-hidden="true"><div class="hdr top"></div><div class="usb"></div><div class="mcu">SEED3</div><div class="ram"></div><div class="hdr bot"></div></div>
     <div class="frow">${fsw}</div>
   </div>
-  <div class="pbar"><span class="pn">${s + 1}${s === sel ? ' · editing' : ''}</span>
-    <span class="cpu" title="Share of real time this pedal takes in the browser"><span class="bar"><i></i></span><span class="cv">–</span></span>
+  <div class="pbar"><span class="pn" title="${s === sel ? 'Editing this pedal' : 'Click the pedal to edit'}">${s + 1}</span>
+    <span class="cpu" title="CPU: share of real time this pedal takes in the browser.">${vuSVG(s)}<span class="cv">–</span></span>
     <button class="mini" data-act="left" ${s === 0 ? 'disabled' : ''} aria-label="Move pedal ${s + 1} earlier">◂</button>
     <button class="mini" data-act="right" ${s === chain.length - 1 ? 'disabled' : ''} aria-label="Move pedal ${s + 1} later">▸</button>
     <button class="mini" data-act="del" ${chain.length === 1 ? 'disabled' : ''} aria-label="Remove pedal ${s + 1}">Remove</button>
@@ -959,8 +988,9 @@ async function ensureCtx() {
         if (v >= 0) { const p = cpuS[s]; v = cpuS[s] = p == null || p < 0 ? v : p + 0.3 * (v - p); } else cpuS[s] = -1;
         const el = slotEl(s) && slotEl(s).querySelector('.cpu'); if (!el) return;
         el.querySelector('.cv').textContent = v < 0 ? 'off' : (v * 100).toFixed(1) + '%';
-        el.querySelector('i').style.width = Math.min(100, Math.max(0, v * 400)) + '%';   // full bar = 25%
-        el.classList.toggle('hot', v > 0.25);
+        el.querySelector('.ndl').style.transform = `rotate(${vuAng(v < 0 ? 0 : v)}deg)`;
+        el.classList.toggle('off', v < 0);
+        el.classList.toggle('hot', v > 0.15);
       });
     } else if (m.type === 't') tunerMsg(m);
     else if (m.type === 'ok') { if (m.slot === sel) showErr('Patch running at ' + ctx.sampleRate + ' Hz.', true); }
