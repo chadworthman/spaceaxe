@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{width:1200px;height:630px;overflow:hidden;background:radial-gradient(120% 90% at 85% 10%,#3a3226 0,#272c31 55%,#1f2327 100%);font-family:Archivo,sans-serif;color:#eef0ec;position:relative}
+.brand{position:absolute;left:56px;top:46px;display:flex;align-items:center;gap:14px}
+.brand svg{width:64px;height:64px}
+.brand span{font-weight:900;font-stretch:125%;font-size:40px;letter-spacing:-.01em;background:linear-gradient(95deg,#ffd08a,#ffb347 40%,#ff6f4e);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:0;font-size:52px;line-height:1.02;font-weight:900;font-stretch:112%;letter-spacing:-.015em;text-wrap:balance}
+p{margin:18px 0 0 2px;text-wrap:balance;font-size:22px;line-height:1.4;color:#cfd5db}
+.copy{position:absolute;left:56px;top:134px;width:560px}
+.url{position:absolute;left:58px;bottom:42px;font-size:20px;font-weight:700;color:#ffb347}
+.board{position:absolute;left:640px;top:40px;width:640px;border-radius:12px;box-shadow:0 24px 50px #000a,0 0 0 1px #ffffff14;transform:rotate(-3deg)}
+.rack{position:absolute;left:560px;top:430px;width:760px;border-radius:10px;box-shadow:0 24px 50px #000b,0 0 0 1px #ffffff14}
+</style></head><body>
+<div class="brand"><svg viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="pk" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffd08a"/><stop offset=".5" stop-color="#ffa63d"/><stop offset="1" stop-color="#f0642f"/></linearGradient>
+    <radialGradient id="gl" cx="35%" cy="25%" r="45%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- ring, back half -->
+  <g transform="rotate(-16 256 280)"><path d="M28 280A228 62 0 0 1 484 280" fill="none" stroke="#ffb347" stroke-opacity=".4" stroke-width="16" stroke-linecap="round"/></g>
+  <!-- the pick: a standard 351 shape -->
+  <path d="M96 150Q96 90 162 80Q256 64 350 80Q416 90 416 150Q416 236 302 412Q256 474 210 412Q96 236 96 150Z" fill="url(#pk)" stroke="#b9541f" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M96 150Q96 90 162 80Q256 64 350 80Q416 90 416 150Q416 236 302 412Q256 474 210 412Q96 236 96 150Z" fill="url(#gl)"/>
+  <path d="M132 132Q150 104 196 98" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="10" stroke-linecap="round"/>
+  <!-- ring, front half -->
+  <g transform="rotate(-16 256 280)"><path d="M28 280A228 62 0 0 0 484 280" fill="none" stroke="#ffc46b" stroke-width="16" stroke-linecap="round"/></g>
+  <circle cx="452" cy="150" r="16" fill="#ffd08a"/>
+</svg><span>spaceaxe</span></div>
+<div class="copy"><h1>Build guitar pedals in the browser, then put them in a real one.</h1>
+<p>Write a pedal with AI, play it through your guitar in Chrome, then put it on a Daisy Seed3.</p></div>
+<div class="url">spaceaxe.space.fast</div>
+<img class="board" src="/img/board.png">
+<img class="rack" src="/img/rack.png">
+</body></html>

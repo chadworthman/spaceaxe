@@ -75,6 +75,7 @@ pre .c{color:#7f8a94}pre .k{color:#ffb347}pre .s{color:#8fd19e}
 .boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 .board{background:var(--panel);border-radius:10px;padding:14px;box-shadow:0 0 0 1px #ffffff0d}
 .board b{display:block;margin-bottom:4px}
+.board b a{color:var(--ink);text-decoration-color:#ffb34780;text-underline-offset:3px}
 .board span{color:var(--dim);font-size:14px}
 @media(max-width:920px){.map{grid-template-columns:minmax(0,1fr)}}
 
@@ -110,10 +111,11 @@ footer a{color:var(--ink)}
 <main>
 <div class="wrap hero">
   <h1>Build guitar pedals in the browser, then put them in a real one.</h1>
-  <p class="lede">spaceaxe is a full guitar rig that runs in Chrome and a bench for Daisy Seed3 pedals. Write an effect in a few dozen lines, play it through your guitar straight away, then port it line for line to a Hothouse or the Seed3 Pedal Dev Kit.</p>
+  <p class="lede">spaceaxe is a full guitar rig that runs in Chrome and a bench for Daisy Seed3 pedals. Write an effect in a few dozen lines, or have AI write it for you, play it through your guitar straight away, then port it line for line to a Hothouse or the Seed3 Pedal Dev Kit.</p>
   <div class="row">
     <a class="cta" href="/app/">Open the rig</a>
     <a class="cta ghost" href="#platform">How the pedal workflow works</a>
+    <a class="cta ghost" href="https://github.com/chadworthman/spaceaxe">Source on GitHub</a>
     <span class="note">Free. Chrome on a laptop or desktop, an audio interface and headphones.</span>
   </div>
   <img class="shot" src="/img/rack.png" width="3360" height="802" alt="The spaceaxe rack: input and strobe tuner, a neural amp head with tone knobs, and a dynamics unit with gate, compressor, limiter and meters.">
@@ -127,6 +129,7 @@ footer a{color:var(--ink)}
       <div class="step">
         <h3>Write the patch</h3>
         <p>A patch is a function that returns <code>block()</code>, run once per audio block like the Daisy callback, and <code>process(x)</code>, run once per sample. No allocation per sample, so <code>let</code> state becomes class members in C++.</p>
+        <p><b>Or let AI write it.</b> Patches are short, self-contained and documented, so an AI assistant like Claude can write one from a plain description ("a dark tape echo with wow on knob 5") in a minute. Paste it in and play.</p>
 <pre><span class="k">let</span> drive = 1, lp = 0;
 <span class="k">return</span> {
   labels: { knobs: [<span class="s">'Drive'</span>, …] },
@@ -174,9 +177,9 @@ footer a{color:var(--ink)}
     </div>
     <div>
       <div class="boards">
-        <div class="board"><b>Daisy Seed3</b><span>480 MHz Cortex-M7, 65 MB RAM, a 32-bit codec. The brain every patch targets.</span></div>
-        <div class="board"><b>Hothouse</b><span>Cleveland Music Co.'s kit: a 125B enclosure with the same six knobs, three toggles and two footswitches.</span></div>
-        <div class="board"><b>Seed3 Pedal Dev Kit</b><span>The same control map on a bare board, plus buttons, an RGB LED and an expression input.</span></div>
+        <div class="board"><b><a href="https://daisy.audio/products/seed3">Daisy Seed3</a></b><span>480 MHz Cortex-M7, 65 MB RAM, a 32-bit codec. The brain every patch targets. <a href="https://docs.daisy.audio/">Docs</a></span></div>
+        <div class="board"><b><a href="https://clevelandmusicco.com/products/hothouse-digital-signal-processing-platform-kit">Hothouse</a></b><span>Cleveland Music Co.'s kit: a 125B enclosure with the same six knobs, three toggles and two footswitches. <a href="https://github.com/clevelandmusicco/HothouseExamples">Examples</a></span></div>
+        <div class="board"><b><a href="https://daisy.audio/products/seed3-development-kit-pedal">Seed3 Pedal Dev Kit</a></b><span>The same control map on a bare board, plus buttons, an RGB LED and an expression input.</span></div>
         <div class="board"><b>Your next pedal</b><span>Prototype by ear here, keep the CPU in budget, then move the same patch to hardware.</span></div>
       </div>
     </div>
@@ -205,6 +208,7 @@ footer a{color:var(--ink)}
         <li><b>Player presets</b>: whole rigs in the style of Gilmour, Frusciante and DeLeo</li>
       </ul></div>
       <div class="card"><h3>For pedal builders</h3><ul>
+        <li><b>Write patches with AI</b>: describe the pedal, paste the patch, play</li>
         <li><b>Patch editor</b> with hot reload while you play</li>
         <li><b>CPU meters</b> on every pedal and on the amps</li>
         <li><b>Board view</b> of each pedal on Hothouse-style hardware</li>
@@ -226,8 +230,9 @@ footer a{color:var(--ink)}
 
 <footer>
   <div class="wrap">
-    <span>Made by <a href="https://chadworthman.com">chadworthman.com</a></span>
-    <span>Amp models and cabs: <a href="/presets/CREDITS.md">credits</a> · Neural Amp Modeler by Steven Atkinson · NAM engine by TONE3000</span>
+    <span>Made by <a href="https://chadworthman.com">chadworthman.com</a> · <a href="https://github.com/chadworthman/spaceaxe">Source on GitHub</a></span>
+    <span>Hardware: <a href="https://daisy.audio/products/seed3">Daisy Seed3</a> · <a href="https://clevelandmusicco.com/products/hothouse-digital-signal-processing-platform-kit">Hothouse</a> · <a href="https://daisy.audio/products/seed3-development-kit-pedal">Pedal Dev Kit</a></span>
+    <span>Amp models and cabs: <a href="/presets/CREDITS.md">credits</a> · <a href="https://www.neuralampmodeler.com/">Neural Amp Modeler</a> by Steven Atkinson · engine by <a href="https://github.com/tone-3000/neural-amp-modeler-wasm">TONE3000</a></span>
   </div>
 </footer>
 </body>

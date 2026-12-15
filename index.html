@@ -176,6 +176,8 @@ select{background:#111316;border:1px solid var(--line);border-radius:8px;padding
 .mono{font:12px "JetBrains Mono",monospace}
 #status{font-size:14px;color:var(--dim);margin-top:10px}
 textarea{width:100%;min-height:360px;background:#0d0f11;color:#dfe3e8;border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.5 "JetBrains Mono",monospace;tab-size:2;resize:vertical}
+
+.aitip{margin:8px 0 0;color:var(--dim);font-size:13px}
 #err{font:13px "JetBrains Mono",monospace;margin-top:8px;white-space:pre-wrap}
 #err.bad{color:#ff8a7a}#err.good{color:var(--ok)}
 label.small{font-size:14px;color:var(--dim)}
@@ -518,18 +520,21 @@ h3.legend{font-size:15px}
         <option value="patches/chorus.js">Chorus · vibrato · flange</option>
         <option value="patches/tremolo.js">Tremolo</option>
         <option value="patches/rotary.js">Rotary</option>
+        <option value="patches/pegasus.js">Pegasus</option>
         <option value="patches/fuzz.js">Fuzz</option>
       </select>
       <button class="btn" id="copy">Copy</button>
     </div>
     <textarea id="code" spellcheck="false" wrap="off" aria-label="Patch source"></textarea>
+    <p class="aitip">Tip: ask an AI assistant to write a patch. Paste in any patch here as an example of the format, describe the pedal you want, then paste its answer here and press ⌘↵.</p>
     <div id="err"></div>
   </section>
 </div>
 </main>
 <footer class="foot">
-  <span>Made by <a href="https://chadworthman.com">chadworthman.com</a></span>
-  <span><a href="presets/CREDITS.md">Amp model and cab credits</a></span>
+  <span>Made by <a href="https://chadworthman.com">chadworthman.com</a> · <a href="https://github.com/chadworthman/spaceaxe">Source on GitHub</a> · <a href="/">About</a></span>
+  <span>Hardware: <a href="https://daisy.audio/products/seed3">Daisy Seed3</a> · <a href="https://clevelandmusicco.com/products/hothouse-digital-signal-processing-platform-kit">Hothouse</a> · <a href="https://daisy.audio/products/seed3-development-kit-pedal">Seed3 Pedal Dev Kit</a></span>
+  <span>Amps: <a href="https://www.neuralampmodeler.com/">Neural Amp Modeler</a> by Steven Atkinson · engine by <a href="https://github.com/tone-3000/neural-amp-modeler-wasm">TONE3000</a> · <a href="presets/CREDITS.md">model and cab credits</a></span>
 </footer>
 
 <dialog id="picker" aria-labelledby="pickh">
@@ -835,6 +840,7 @@ const PICK = [
   ['patches/delay.js', 'Digital, analog, tape, mod, lo-fi, multi-tap or reverse, with tap tempo', ['#5f7486', '#43525f']],
   ['patches/comp.js', 'Opto, VCA or FET compressor with blend and a limit switch', ['#5a5f9e', '#3f437a']],
   ['patches/ambient-reverb.js', 'Rooms to 50 s clouds, with a 48-band harmonic Ensemble that blooms under your playing', ['#2a8a8a', '#1c6262']],
+  ['patches/pegasus.js', 'Transparent clean-blend overdrive with active treble and big headroom', ['#c9a24a', '#9a7a2e']],
   ['patches/fuzz.js', 'Silicon, germanium or pile fuzz, scooped tone, sputter and octave', ['#3f7a4a', '#2b5a34']],
   ['patches/phaser.js', '4 to 12 stages, LFO or pick-driven sweep', ['#b5832a', '#8a611a']],
   ['patches/chorus.js', 'Chorus, vibrato or flanger, up to three voices', ['#3d78c2', '#2a5690']],
@@ -847,8 +853,8 @@ const PICK = [
   ['patches/lab/ensemble-e.js', 'Lab: 48-band harmonics, blooming partials, no tracking', ['#2a8a8a', '#1c6262']],
   ['patches/lab/ensemble-f.js', 'Lab: 48-band harmonics through the string machine', ['#2a8a8a', '#1c6262']],
 ];
-const PCOL = { Drive: ['#d4471f', '#a8350f'], Delay: ['#5f7486', '#43525f'], Comp: ['#5a5f9e', '#3f437a'], Fuzz: ['#3f7a4a', '#2b5a34'], 'Ambient E': PICK[1][2], 'Ambient F': PICK[1][2], 'Ambient A': PICK[1][2], 'Ambient B': PICK[1][2], 'Ambient C': PICK[1][2], 'Ambient D': PICK[1][2], 'Drive Delay': PICK[0][2], Ambient: PICK[1][2], Phaser: PICK[2][2], Chorus: PICK[3][2], Tremolo: PICK[4][2], Rotary: PICK[5][2] };   // colour by pedal type
-const BUNDLED = { 'patches/delay.js': 'Delay', 'patches/comp.js': 'Comp', 'patches/fuzz.js': 'Fuzz', 'patches/lab/ensemble-e.js': 'Ambient E', 'patches/lab/ensemble-f.js': 'Ambient F', 'patches/lab/ensemble-a.js': 'Ambient A', 'patches/lab/ensemble-b.js': 'Ambient B', 'patches/lab/ensemble-c.js': 'Ambient C', 'patches/lab/ensemble-d.js': 'Ambient D', 'patches/ambient-reverb.js': 'Ambient reverb', 'patches/phaser.js': 'Phaser', 'patches/chorus.js': 'Chorus', 'patches/tremolo.js': 'Tremolo', 'patches/rotary.js': 'Rotary' };
+const PCOL = { Pegasus: ['#c9a24a', '#9a7a2e'], Drive: ['#d4471f', '#a8350f'], Delay: ['#5f7486', '#43525f'], Comp: ['#5a5f9e', '#3f437a'], Fuzz: ['#3f7a4a', '#2b5a34'], 'Ambient E': PICK[1][2], 'Ambient F': PICK[1][2], 'Ambient A': PICK[1][2], 'Ambient B': PICK[1][2], 'Ambient C': PICK[1][2], 'Ambient D': PICK[1][2], 'Drive Delay': PICK[0][2], Ambient: PICK[1][2], Phaser: PICK[2][2], Chorus: PICK[3][2], Tremolo: PICK[4][2], Rotary: PICK[5][2] };   // colour by pedal type
+const BUNDLED = { 'patches/pegasus.js': 'Pegasus', 'patches/delay.js': 'Delay', 'patches/comp.js': 'Comp', 'patches/fuzz.js': 'Fuzz', 'patches/lab/ensemble-e.js': 'Ambient E', 'patches/lab/ensemble-f.js': 'Ambient F', 'patches/lab/ensemble-a.js': 'Ambient A', 'patches/lab/ensemble-b.js': 'Ambient B', 'patches/lab/ensemble-c.js': 'Ambient C', 'patches/lab/ensemble-d.js': 'Ambient D', 'patches/ambient-reverb.js': 'Ambient reverb', 'patches/phaser.js': 'Phaser', 'patches/chorus.js': 'Chorus', 'patches/tremolo.js': 'Tremolo', 'patches/rotary.js': 'Rotary' };
 let ctx = null, node = null, inGain = null, src = null, stream = null, fileBuf = null;
 
 // ---------- persistence ----------
