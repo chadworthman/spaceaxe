@@ -4,27 +4,29 @@
       "name": "Clean · Roland JC-120",
       "file": "presets/models/jc.nam",
       "credit": "TONE3000 (MIT)",
-      "cab": "Celestion",
+      "cab": null,
       "knobs": {
         "gain": 0.45,
         "bass": 0.5,
         "mid": 0.5,
         "treble": 0.55,
         "presence": 0.5
-      }
+      },
+      "includesCab": true
     },
     {
       "name": "Clean · Friedman IR-D preamp",
       "file": "presets/models/friedman-ird-clean.nam",
       "credit": "Thad Brown (MIT)",
-      "cab": "Celestion",
+      "cab": null,
       "knobs": {
         "gain": 0.5,
         "bass": 0.5,
         "mid": 0.5,
         "treble": 0.5,
         "presence": 0.5
-      }
+      },
+      "includesCab": true
     },
     {
       "name": "Edge of breakup · Fender Deluxe Reverb",
@@ -108,7 +110,7 @@
       "name": "Ampeg V-2",
       "file": "presets/models/ampeg.nam",
       "credit": "TONE3000 (MIT)",
-      "cab": "Ampeg",
+      "cab": "Celestion",
       "knobs": {
         "gain": 0.5,
         "bass": 0.55,
@@ -121,14 +123,15 @@
       "name": "Bass · Joel Jaffe's bass rig",
       "file": "presets/models/bass-rig.nam",
       "credit": "Joel A. Jaffe (MIT)",
-      "cab": "Ampeg",
+      "cab": null,
       "knobs": {
         "gain": 0.5,
         "bass": 0.55,
         "mid": 0.5,
         "treble": 0.45,
         "presence": 0.45
-      }
+      },
+      "includesCab": true
     },
     {
       "name": "American clean",

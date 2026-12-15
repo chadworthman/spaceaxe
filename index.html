@@ -1502,7 +1502,8 @@ async function engineModel(i) {
     } else if (want) {
       ampSt(tag(i) + 'loading model…'); await a.nam.loadModel(want.text);
       const rate = ctx.sampleRate === 48000 ? '' : ` Running at ${ctx.sampleRate / 1000} kHz; NAM models are 48 kHz, so set the interface to 48 kHz in Audio MIDI Setup for exact tone.`;
-      ampSt(tag(i) + 'model running. ' + [modelLabel(want), want.credit].filter(Boolean).join(' · ') + '.' + rate);
+      const pp = PRESETS.models.find((x) => x.name === want.name), cabNote = pp && pp.includesCab ? ' This capture includes its speaker, so it plays without a cab IR.' : '';
+      ampSt(tag(i) + 'model running. ' + [modelLabel(want), want.credit].filter(Boolean).join(' · ') + '.' + cabNote + rate);
       benchAmp(i);
     } else { await a.nam.unloadModel(); a.cpu = 0; showAmpCpu(); }
   } catch (e) { ampSt(tag(i) + 'model failed: ' + e.message); }
@@ -1589,7 +1590,8 @@ async function pickPreset(kind, v, i = A.cur) {
       a.autoLevel = true; saveAmp(); applyAmp();
       idb.set(IDB_KEYS[i][0], a.model).catch(() => {}); renderAmp();
       const ci = PRESETS.irs.findIndex((x) => x.name === p.cab);        // each amp preset brings its default cab
-      if (ci >= 0 && !(a.ir && a.ir.name === p.cab)) await pickPreset('ir', String(ci), i);
+      if (p.includesCab) { if (a.ir) clearAmp('ir', i); }            // the capture already has a speaker in it
+      else if (ci >= 0 && !(a.ir && a.ir.name === p.cab)) await pickPreset('ir', String(ci), i);
       if (a.nam) engineModel(i); else ampSt('Model ready. Start audio to run it.');
     } else {
       a.ir = { name: p.name, bytes: await r.arrayBuffer(), preset: +v, credit: p.credit || '' };
@@ -1615,7 +1617,7 @@ const ampCard = $('ampcard');
 ampCard.addEventListener('dragover', (e) => { e.preventDefault(); ampCard.classList.add('drop'); });
 ampCard.addEventListener('dragleave', () => ampCard.classList.remove('drop'));
 ampCard.addEventListener('drop', (e) => { e.preventDefault(); ampCard.classList.remove('drop'); [...e.dataTransfer.files].forEach(loadAmpFile); });
-window.__hh = { get ctx() { return ctx; }, AMPS, A };       // debug handle for headless tests
+window.__hh = { get ctx() { return ctx; }, AMPS, A, makeBuiltin, BUILTIN };   // debug handle for headless tests
 Promise.all(IDB_KEYS.flat().map((k) => idb.get(k))).then(([m0, i0, m1, i1]) => {
   AMPS[0].model = m0 || null; AMPS[0].ir = i0 || null; AMPS[1].model = m1 || null; AMPS[1].ir = i1 || null;
   renderAmp();
