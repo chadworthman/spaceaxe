@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup B · rack console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;600&display=block" rel="stylesheet">
+<style>
+:root{--room:#30353b;--rail:#23272b;--face:#4b535d;--face2:#424951;--alu:#aeb5bc;--legend:#e3e6ea;--dim:#a2abb4;
+  --vfd:#ffb347;--vfdbg:#1c1409;--red:#c9463c;--green:#4f9a6a;--blue:#4b79b6;--amber:#e2a43a;--grey:#8b939c;
+  --ledg:#5bd36b;--leda:#f2b33d;--ledr:#f05545;--off:#1d2125}
+*{box-sizing:border-box}
+body{margin:0;background:var(--room);color:var(--legend);font:15px/1.4 Barlow,system-ui,sans-serif}
+.wrap{max-width:1600px;margin:0 auto;padding:18px 20px 30px}
+h1{font:600 30px/1 "Barlow Condensed";margin:0 0 14px;color:#eef0f2}
+h1 small{font:400 15px Barlow;color:var(--dim);margin-left:10px}
+/* rack: rails with holes, units bolted between */
+.rack{background:var(--rail);border-radius:8px;padding:8px 0;box-shadow:0 18px 40px #0007;
+  background-image:radial-gradient(circle,#0f1113 0 2.5px,transparent 3px),radial-gradient(circle,#0f1113 0 2.5px,transparent 3px);
+  background-size:16px 22px;background-position:8px 6px,calc(100% - 8px) 6px;background-repeat:repeat-y}
+.unit{margin:0 26px 6px;min-height:92px;background:linear-gradient(180deg,#56606b,var(--face) 12%,var(--face2));border-radius:3px;position:relative;
+  box-shadow:0 1px 0 #ffffff22 inset,0 -1px 0 #0006 inset,0 3px 6px #0008;display:flex;align-items:center;gap:22px;padding:10px 54px 10px 54px}
+.unit:last-child{margin-bottom:0}
+.unit::before,.unit::after{content:"";position:absolute;top:50%;width:13px;height:13px;margin-top:-6px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#e7eaed,#8d949b 60%,#5a6067);box-shadow:0 1px 2px #000a}
+.unit::before{left:16px}.unit::after{right:16px}
+.unit.u2{min-height:150px}
+.name{font:700 20px/1 "Barlow Condensed";letter-spacing:.02em;color:#f3f4f6;min-width:110px}
+.name small{display:block;font:500 13px Barlow;color:var(--dim);margin-top:4px;letter-spacing:0}
+.lg{font:600 12px/1 "Barlow Condensed";letter-spacing:.05em;color:var(--legend)}
+.val{font:500 13px/1 "Barlow Condensed";color:var(--dim);font-variant-numeric:tabular-nums}
+.k{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cap{width:40px;height:40px;border-radius:50%;position:relative;background:radial-gradient(circle at 40% 32%,#ffffff55,transparent 45%),var(--c,var(--grey));box-shadow:0 0 0 3px #23272c,0 4px 7px #0009}
+.cap::after{content:"";position:absolute;left:50%;top:4px;width:3px;height:12px;margin-left:-1.5px;background:#f4f4f4;border-radius:2px;transform-origin:1.5px 16px;transform:rotate(var(--r,0deg))}
+.group{display:flex;gap:16px;align-items:flex-end;padding:0 18px;border-left:1px solid #ffffff1a}
+.btn{font:600 13px/1 "Barlow Condensed";letter-spacing:.05em;background:#2d3238;color:var(--legend);border:0;border-radius:4px;padding:9px 12px;box-shadow:0 2px 0 #1a1d21,0 0 0 1px #5a636e inset}
+.btn .led{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3a2a10;margin-right:6px;vertical-align:1px}
+.btn.lit .led{background:var(--leda);box-shadow:0 0 6px var(--leda)}
+/* VFD panels */
+.vfd{background:var(--vfdbg);border-radius:3px;box-shadow:0 0 0 2px #15181b,0 0 0 3px #5a636e;padding:8px 12px;color:var(--vfd);
+  font:500 18px/1.15 "Barlow Condensed";text-shadow:0 0 6px #ffb34788;min-width:260px}
+.vfd small{display:block;font-size:13px;color:#c98a35}
+/* horizontal LED meter */
+.hm{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center}
+.hm .row{display:flex;gap:2px}
+.hm i{display:block;width:7px;height:9px;border-radius:1px;background:var(--off)}
+.hm i.g{background:var(--ledg);box-shadow:0 0 4px #5bd36b88}.hm i.a{background:var(--leda)}.hm i.r{background:var(--ledr)}
+.strobe{display:grid;gap:4px;width:220px}
+.band{height:14px;background:repeating-linear-gradient(90deg,var(--vfd) 0 var(--w),transparent var(--w) calc(var(--w)*2));opacity:var(--o);filter:drop-shadow(0 0 3px #ffb34799);background-position:var(--x) 0}
+.note{font:700 44px/1 "Barlow Condensed";color:var(--vfd);text-shadow:0 0 10px #ffb34799}
+.note small{font-size:18px}
+.vu{width:100px;height:54px;border-radius:4px;background:linear-gradient(#f3e8c8,#dccb9c);box-shadow:0 0 0 3px #1d2125,0 3px 6px #0008}
+.pedals{margin-top:18px;display:grid;grid-template-columns:repeat(3,260px) 1fr;gap:18px;align-items:start}
+.ped{height:330px;border-radius:10px;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 14px 28px #0008;padding:16px;font:700 16px "Barlow Condensed";color:#fff;letter-spacing:.06em;text-align:center}
+.editor{height:330px;background:#353a40;border-radius:8px;box-shadow:0 0 0 1px #4a525c inset;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;color:#c9d1d9}
+.note-x{color:var(--dim);font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Hothouse emulator <small>Mockup B · rack console</small></h1>
+<div class="rack">
+  <!-- 1U: input + gate + master meters -->
+  <div class="unit">
+    <div class="name">Input<small>Volt 476P · 48 kHz · 14 ms</small></div>
+    <button class="btn lit"><span class="led"></span>Live</button><button class="btn"><span class="led"></span>DI file</button>
+    <div class="k"><div class="cap" style="--c:var(--red);--r:-20deg"></div><div class="lg">Trim</div><div class="val">+2.0 dB</div></div>
+    <div class="group">
+      <div class="name" style="min-width:60px">Gate</div>
+      <button class="btn lit"><span class="led"></span>On</button>
+      <div class="k"><div class="cap" style="--c:var(--amber);--r:-40deg"></div><div class="lg">Threshold</div><div class="val">−59 dB</div></div>
+      <div class="k"><div class="cap" style="--c:var(--amber);--r:10deg"></div><div class="lg">Release</div><div class="val">63 ms</div></div>
+    </div>
+    <div class="group" style="margin-left:auto">
+      <div class="hm">
+        <span class="lg">IN</span><div class="row"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="lg">L</span><div class="row"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="a"></i><i class="a"></i><i></i><i></i><i></i><i></i></div>
+        <span class="lg">R</span><div class="row"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+  <!-- 2U: amp head -->
+  <div class="unit u2">
+    <div class="name">Amp<small>Stereo · width 80%</small></div>
+    <div style="display:grid;gap:8px">
+      <div class="vfd">L · Crunch · Marshall JCM800<small>Cab Celestion · A2 · TONE3000</small></div>
+      <div class="vfd">R · High gain · Omega Obsidian<small>Cab Mesa · WaveNet 16/8 · S. Atkinson</small></div>
+    </div>
+    <div class="group">
+      <div class="k"><div class="cap" style="--c:var(--red);--r:20deg"></div><div class="lg">Gain</div><div class="val">+1.8</div></div>
+      <div class="k"><div class="cap" style="--c:var(--green);--r:0deg"></div><div class="lg">Bass</div><div class="val">0.0</div></div>
+      <div class="k"><div class="cap" style="--c:var(--green);--r:30deg"></div><div class="lg">Middle</div><div class="val">+2.4</div></div>
+      <div class="k"><div class="cap" style="--c:var(--blue);--r:15deg"></div><div class="lg">Treble</div><div class="val">+1.2</div></div>
+      <div class="k"><div class="cap" style="--c:var(--blue);--r:10deg"></div><div class="lg">Presence</div><div class="val">+0.9</div></div>
+      <div class="k"><div class="cap" style="--c:var(--grey);--r:-8deg"></div><div class="lg">Master</div><div class="val">−1.6</div></div>
+    </div>
+    <div class="group" style="flex-direction:column;align-items:center;gap:6px">
+      <div style="display:flex;gap:6px"><button class="btn lit"><span class="led"></span>L</button><button class="btn"><span class="led"></span>R</button></div>
+      <div class="vu"></div><div class="lg">CPU 23%</div>
+    </div>
+    <div class="group" style="flex-direction:column;gap:6px;margin-left:auto">
+      <button class="btn lit"><span class="led"></span>Stereo</button><button class="btn lit"><span class="led"></span>On</button>
+    </div>
+  </div>
+  <!-- 1U: tuner -->
+  <div class="unit">
+    <div class="name">Tuner<small>A4 = 440 Hz</small></div>
+    <div class="vfd" style="display:flex;gap:16px;align-items:center;min-width:0">
+      <div class="strobe"><div class="band" style="--w:22px;--o:1;--x:6px"></div><div class="band" style="--w:11px;--o:.7;--x:3px"></div><div class="band" style="--w:5.5px;--o:.45;--x:1px"></div></div>
+      <div class="note">A<small>2</small></div><div style="font-size:16px">+5.1¢</div>
+    </div>
+    <div class="group"><button class="btn lit"><span class="led"></span>On</button><button class="btn lit"><span class="led"></span>Mute</button></div>
+  </div>
+</div>
+<div class="pedals">
+  <div class="ped" style="--a:#d4471f;--b:#a8350f">DRIVE DELAY</div>
+  <div class="ped" style="--a:#2a8a8a;--b:#1c6262">AMBIENT</div>
+  <div class="ped" style="--a:#7a52c4;--b:#56398f">ROTARY</div>
+  <div class="editor">// patch editor (unchanged)</div>
+</div>
+<p class="note-x">Static mockup. Pedals and editor shown as placeholders; only the top section changes.</p>
+</div>
+</body>
+</html>

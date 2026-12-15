@@ -22,7 +22,7 @@ let rng = 0x2545f491 | 0;
 const rand = () => { rng ^= rng << 13; rng ^= rng >>> 17; rng ^= rng << 5; return (rng | 0) * 4.656612873077393e-10; };
 
 // footswitches: FS1 bypass, FS2 tap tempo
-let engaged = true, p1 = false, p2 = false, smp = 0, lastTap = -1, tapHz = 0, tapK = -1;
+let first = true, engaged = true, p1 = false, p2 = false, smp = 0, lastTap = -1, tapHz = 0, tapK = -1;
 
 return {
   labels: {
@@ -34,6 +34,7 @@ return {
   },
 
   block(k, t, fs, down) {
+    if (first) { engaged = !!fs[0]; first = false; }        // start in the host's saved on/off state
     const d1 = down ? down[0] : fs[0], d2 = down ? down[1] : false;
     if (down) { if (d1 && !p1) engaged = !engaged; } else engaged = fs[0];
     if (d2 && !p2) {                                         // tap tempo

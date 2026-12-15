@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A · channel-strip desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;600&family=Permanent+Marker&display=block" rel="stylesheet">
+<style>
+:root{--room:#2f3439;--desk:#3e444c;--strip:#4a525c;--groove:#2b3036;--edge:#5a636e;--legend:#d9dde2;--dim:#9aa3ad;
+  --tape:#ebe4cf;--ink:#22305a;--red:#c9463c;--green:#4f9a6a;--blue:#4b79b6;--amber:#e2a43a;--grey:#8b939c;
+  --ledg:#5bd36b;--leda:#f2b33d;--ledr:#f05545;--off:#1f2428}
+*{box-sizing:border-box}
+body{margin:0;background:var(--room);color:var(--legend);font:15px/1.4 Barlow,system-ui,sans-serif}
+.wrap{max-width:1600px;margin:0 auto;padding:18px 20px 30px}
+h1{font:600 30px/1 "Barlow Condensed";letter-spacing:.01em;margin:0 0 14px;color:#eef0f2}
+h1 small{font:400 15px Barlow;color:var(--dim);margin-left:10px}
+
+/* the desk */
+.desk{background:linear-gradient(180deg,#454c55,var(--desk) 30%,#3a4047);border-radius:10px;padding:12px 12px 14px;
+  box-shadow:0 1px 0 #ffffff14 inset,0 18px 40px #0007;display:grid;grid-template-columns:118px 118px 1fr 1fr 210px 132px;gap:0}
+.strip{background:var(--strip);padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:9px;
+  border-left:3px solid var(--groove);position:relative}
+.strip:first-child{border-left:0;border-radius:6px 0 0 6px}.strip:last-child{border-radius:0 6px 6px 0}
+.tape{width:100%;background:var(--tape);color:var(--ink);font:400 17px/1 "Permanent Marker",cursive;text-align:center;padding:6px 4px 5px;
+  border-radius:2px;box-shadow:0 1px 2px #0006;transform:rotate(-.6deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip:nth-child(even) .tape{transform:rotate(.5deg)}
+.lg{font:600 12px/1 "Barlow Condensed";letter-spacing:.06em;color:var(--legend)}
+.val{font:500 13px/1 "Barlow Condensed";color:var(--dim);font-variant-numeric:tabular-nums}
+.k{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cap{width:38px;height:38px;border-radius:50%;position:relative;background:radial-gradient(circle at 40% 32%,#ffffff55,transparent 45%),var(--c,var(--grey));
+  box-shadow:0 0 0 3px #23272c,0 4px 7px #0009}
+.cap::after{content:"";position:absolute;left:50%;top:4px;width:3px;height:12px;margin-left:-1.5px;background:#f4f4f4;border-radius:2px;transform-origin:1.5px 15px;transform:rotate(var(--r,0deg))}
+.cap.s{width:30px;height:30px}.cap.s::after{height:9px;transform-origin:1.5px 11px;top:3px}
+.krow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;width:100%;justify-items:center}
+.btn{font:600 13px/1 "Barlow Condensed";letter-spacing:.05em;background:#2d3238;color:var(--legend);border:0;border-radius:4px;padding:8px 10px;
+  box-shadow:0 2px 0 #1a1d21,0 0 0 1px #5a636e inset;cursor:pointer}
+.btn.lit{background:#3a3f45;color:#fff;box-shadow:0 2px 0 #1a1d21,0 0 0 1px #5a636e inset,0 0 10px -2px var(--leda) inset}
+.btn.lit::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--leda);box-shadow:0 0 6px var(--leda);margin-right:6px;vertical-align:1px}
+.sel{width:100%;font:500 14px "Barlow Condensed";background:#262b30;color:#e8ebee;border:0;border-radius:4px;padding:7px 8px;box-shadow:0 0 0 1px #5a636e inset}
+/* LED ladder + fader */
+.bottom{margin-top:auto;display:flex;gap:10px;align-items:flex-end;justify-content:center;width:100%}
+.ladder{display:flex;flex-direction:column-reverse;gap:2px;padding:4px;background:#1b1f23;border-radius:3px}
+.ladder i{display:block;width:10px;height:5px;border-radius:1px;background:var(--off)}
+.ladder i.g{background:var(--ledg);box-shadow:0 0 4px #5bd36b99}.ladder i.a{background:var(--leda);box-shadow:0 0 4px #f2b33d99}.ladder i.r{background:var(--ledr)}
+.fader{width:30px;height:150px;position:relative}
+.fader::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:4px;background:#15181b;border-radius:2px;box-shadow:0 0 0 1px #5a636e}
+.fader b{position:absolute;left:0;width:30px;height:20px;border-radius:3px;top:var(--t,40%);
+  background:linear-gradient(#d8dde2,#9aa2aa 45%,#6f777f 50%,#9aa2aa 55%,#cfd4d9);box-shadow:0 3px 5px #000a}
+.ticks{position:absolute;left:-14px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;font:500 9px "Barlow Condensed";color:var(--dim)}
+/* VU */
+.vu{width:104px;height:56px;border-radius:5px;background:linear-gradient(#f3e8c8,#dccb9c);box-shadow:0 0 0 3px #1d2125,0 3px 6px #0008;position:relative;overflow:hidden}
+.vu svg{width:100%;height:100%}
+/* amp strip */
+.amp .row2{display:grid;grid-template-columns:1fr auto;gap:6px;width:100%}
+.amp .krow{grid-template-columns:repeat(6,1fr)}
+/* tuner VFD */
+.vfd{width:100%;background:#0c1614;border-radius:4px;box-shadow:0 0 0 2px #1d2125 inset,0 0 0 1px #5a636e;padding:8px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.bands{display:grid;gap:4px}
+.band{height:16px;background:repeating-linear-gradient(90deg,#7ef0d0 0 var(--w),transparent var(--w) calc(var(--w)*2));opacity:var(--o);filter:drop-shadow(0 0 3px #7ef0d099);background-position:var(--x) 0}
+.note{font:700 40px/1 "Barlow Condensed";color:#7ef0d0;text-shadow:0 0 8px #7ef0d099}
+.note small{font-size:16px;color:#4fb79c}
+.cents{font:500 14px "Barlow Condensed";color:#4fb79c;text-align:center}
+.pedals{margin-top:18px;display:grid;grid-template-columns:repeat(3,260px) 1fr;gap:18px;align-items:start}
+.ped{height:330px;border-radius:10px;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 14px 28px #0008;padding:16px;font:700 16px "Barlow Condensed";color:#fff;letter-spacing:.06em;text-align:center}
+.editor{height:330px;background:#353a40;border-radius:8px;box-shadow:0 0 0 1px #4a525c inset;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;color:#c9d1d9;overflow:hidden}
+.note-x{color:var(--dim);font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Hothouse emulator <small>Mockup A · channel-strip desk</small></h1>
+
+<div class="desk">
+  <!-- INPUT -->
+  <section class="strip">
+    <div class="tape">Volt 476P</div>
+    <button class="btn lit">Live</button>
+    <div class="k"><div class="cap" style="--c:var(--red);--r:-20deg"></div><div class="lg">Trim</div><div class="val">+2.0 dB</div></div>
+    <button class="btn">DI file</button>
+    <div class="val">48 kHz · 14.3 ms</div>
+    <div class="bottom">
+      <div class="ladder"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+  <!-- GATE -->
+  <section class="strip">
+    <div class="tape">Gate</div>
+    <button class="btn lit">On</button>
+    <div class="k"><div class="cap" style="--c:var(--amber);--r:-40deg"></div><div class="lg">Threshold</div><div class="val">−59 dB</div></div>
+    <div class="k"><div class="cap" style="--c:var(--amber);--r:10deg"></div><div class="lg">Release</div><div class="val">63 ms</div></div>
+    <div class="bottom">
+      <div class="ladder" title="gain reduction"><i class="a"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+  <!-- AMP 1 -->
+  <section class="strip amp">
+    <div class="tape">Amp 1 · JCM800</div>
+    <div class="row2"><select class="sel"><option>Crunch · Marshall JCM800</option></select><button class="btn">.nam</button></div>
+    <div class="row2"><select class="sel"><option>Cab · Celestion</option></select><button class="btn">IR</button></div>
+    <div class="krow">
+      <div class="k"><div class="cap" style="--c:var(--red);--r:20deg"></div><div class="lg">Gain</div><div class="val">+1.8</div></div>
+      <div class="k"><div class="cap" style="--c:var(--green);--r:0deg"></div><div class="lg">Bass</div><div class="val">0.0</div></div>
+      <div class="k"><div class="cap" style="--c:var(--green);--r:30deg"></div><div class="lg">Middle</div><div class="val">+2.4</div></div>
+      <div class="k"><div class="cap" style="--c:var(--blue);--r:15deg"></div><div class="lg">Treble</div><div class="val">+1.2</div></div>
+      <div class="k"><div class="cap" style="--c:var(--blue);--r:10deg"></div><div class="lg">Presence</div><div class="val">+0.9</div></div>
+      <div class="k"><div class="cap" style="--c:var(--grey);--r:-8deg"></div><div class="lg">Master</div><div class="val">−1.6</div></div>
+    </div>
+    <div class="bottom">
+      <div class="vu"><svg viewBox="0 0 84 46"><path d="M10 40 A38 38 0 0 1 74 40" fill="none" stroke="#3a352b" stroke-width=".8"/><path d="M62 21 A38 38 0 0 1 74 40" fill="none" stroke="#c4372b" stroke-width="3"/><line x1="42" y1="52" x2="30" y2="15" stroke="#16130e"/><text x="79" y="42" font-size="7" font-family="Barlow Condensed" font-weight="700" fill="#3a352b" text-anchor="end">CPU 4.0%</text></svg></div>
+      <div class="k"><div class="cap s" style="--c:var(--grey);--r:-60deg"></div><div class="lg">Pan L</div></div>
+    </div>
+  </section>
+  <!-- AMP 2 -->
+  <section class="strip amp">
+    <div class="tape">Amp 2 · Obsidian</div>
+    <div class="row2"><select class="sel"><option>High gain · Omega Obsidian</option></select><button class="btn">.nam</button></div>
+    <div class="row2"><select class="sel"><option>Cab · Mesa</option></select><button class="btn">IR</button></div>
+    <div class="krow">
+      <div class="k"><div class="cap" style="--c:var(--red);--r:-20deg"></div><div class="lg">Gain</div><div class="val">−1.8</div></div>
+      <div class="k"><div class="cap" style="--c:var(--green);--r:-15deg"></div><div class="lg">Bass</div><div class="val">−1.2</div></div>
+      <div class="k"><div class="cap" style="--c:var(--green);--r:0deg"></div><div class="lg">Middle</div><div class="val">0.0</div></div>
+      <div class="k"><div class="cap" style="--c:var(--blue);--r:-15deg"></div><div class="lg">Treble</div><div class="val">−1.2</div></div>
+      <div class="k"><div class="cap" style="--c:var(--blue);--r:-10deg"></div><div class="lg">Presence</div><div class="val">−0.9</div></div>
+      <div class="k"><div class="cap" style="--c:var(--grey);--r:-20deg"></div><div class="lg">Master</div><div class="val">−2.7</div></div>
+    </div>
+    <div class="bottom">
+      <div class="vu"><svg viewBox="0 0 84 46"><path d="M10 40 A38 38 0 0 1 74 40" fill="none" stroke="#3a352b" stroke-width=".8"/><path d="M62 21 A38 38 0 0 1 74 40" fill="none" stroke="#c4372b" stroke-width="3"/><line x1="42" y1="52" x2="56" y2="15" stroke="#16130e"/><text x="79" y="42" font-size="7" font-family="Barlow Condensed" font-weight="700" fill="#3a352b" text-anchor="end">CPU 19%</text></svg></div>
+      <div class="k"><div class="cap s" style="--c:var(--grey);--r:60deg"></div><div class="lg">Pan R</div></div>
+    </div>
+  </section>
+  <!-- TUNER -->
+  <section class="strip">
+    <div class="tape">Tuner</div>
+    <div class="vfd">
+      <div class="bands">
+        <div class="band" style="--w:22px;--o:1;--x:6px"></div>
+        <div class="band" style="--w:11px;--o:.7;--x:3px"></div>
+        <div class="band" style="--w:5.5px;--o:.45;--x:1px"></div>
+      </div>
+      <div><div class="note">A<small>2</small></div><div class="cents">+5.1¢</div></div>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn lit">On</button><button class="btn lit">Mute</button><button class="btn">A 440</button></div>
+  </section>
+  <!-- MASTER -->
+  <section class="strip">
+    <div class="tape">Master</div>
+    <button class="btn">Mono</button><button class="btn lit">Stereo</button>
+    <div class="k"><div class="cap s" style="--c:var(--grey);--r:60deg"></div><div class="lg">Width 80%</div></div>
+    <div class="bottom">
+      <div class="ladder"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="a"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="ladder"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="fader"><div class="ticks"><span>+6</span><span>0</span><span>−10</span><span>−30</span><span>−∞</span></div><b style="--t:22%"></b></div>
+    </div>
+  </section>
+</div>
+
+<div class="pedals">
+  <div class="ped" style="--a:#d4471f;--b:#a8350f">DRIVE DELAY</div>
+  <div class="ped" style="--a:#2a8a8a;--b:#1c6262">AMBIENT</div>
+  <div class="ped" style="--a:#7a52c4;--b:#56398f">ROTARY</div>
+  <div class="editor">// patch editor (unchanged)</div>
+</div>
+<p class="note-x">Static mockup. Pedals and editor shown as placeholders; only the top section changes.</p>
+</div>
+</body>
+</html>

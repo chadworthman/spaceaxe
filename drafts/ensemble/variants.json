@@ -1,0 +1,144 @@
+{
+  "ensemble": 0.7,
+  "sampleRate": 48000,
+  "seconds": 16,
+  "variants": [
+    {
+      "id": "ref",
+      "name": "Reverb only",
+      "engine": "tracked",
+      "ens": 0,
+      "desc": "The same reverb with the Ensemble at zero. The reference.",
+      "cpu": 0.012521820312500001,
+      "padDb": null,
+      "rms": 0.02615160168364913,
+      "peak": 0.3662399351596832,
+      "file": "ref.wav",
+      "loudDb": -35.5092954181537
+    },
+    {
+      "id": "a",
+      "name": "A · Tracked synth, locked",
+      "engine": "tracked",
+      "desc": "Strings synth on the note you play. The note only changes on a new pick attack, with no glide.",
+      "t1": null,
+      "t3": null,
+      "cpu": 0.023641552062500005,
+      "padDb": -33.58213330859566,
+      "rms": 0.0299228601416339,
+      "peak": 0.33474451303482056,
+      "file": "a.wav",
+      "loudDb": -34.339199221244286
+    },
+    {
+      "id": "b",
+      "name": "B · Grain ensemble",
+      "engine": "grain",
+      "desc": "Your own signal, granular-shifted −8¢, +8¢ and an octave down, swelling in under each attack. No pitch tracking.",
+      "t1": [
+        "Detune",
+        "Oct down",
+        "More oct"
+      ],
+      "t3": [
+        "Dark",
+        "Warm",
+        "Bright"
+      ],
+      "cpu": 0.0176011770625,
+      "padDb": -34.68429533541157,
+      "rms": 0.03194749574548702,
+      "peak": 0.36589840054512024,
+      "file": "b.wav",
+      "loudDb": -33.77052485588602
+    },
+    {
+      "id": "c",
+      "name": "C · String machine",
+      "engine": "strings",
+      "desc": "A 1970s string-ensemble chorus (three swept delays) on your signal, darkened, with a slow swell.",
+      "t1": [
+        "Subtle",
+        "Classic",
+        "Deep"
+      ],
+      "t3": [
+        "Dark",
+        "Warm",
+        "Bright"
+      ],
+      "cpu": 0.019164708375000002,
+      "padDb": -33.66967662275087,
+      "rms": 0.03313463509827641,
+      "peak": 0.38985496759414673,
+      "file": "c.wav",
+      "loudDb": -33.45361743139753
+    },
+    {
+      "id": "d",
+      "name": "D · Grain + strings",
+      "engine": "grainstrings",
+      "desc": "B’s detune and octave down, through C’s string-ensemble chorus.",
+      "t1": [
+        "Detune",
+        "Oct down",
+        "More oct"
+      ],
+      "t3": [
+        "Dark",
+        "Warm",
+        "Bright"
+      ],
+      "cpu": 0.02285549218749999,
+      "padDb": -35.545980930202184,
+      "rms": 0.031140250918176328,
+      "peak": 0.3668678104877472,
+      "file": "d.wav",
+      "loudDb": -33.992819122345686
+    },
+    {
+      "id": "e",
+      "name": "E · Band harmonics",
+      "engine": "bands",
+      "desc": "48 bands; each band’s octave and octave-plus-fifth rebuilt from its own phase, with a slow bloom and sustain. No pitch tracking; chords stay intact.",
+      "t1": [
+        "Octave",
+        "Oct + 5th",
+        "Full"
+      ],
+      "t3": [
+        "Fast",
+        "Bloom",
+        "Slow"
+      ],
+      "cpu": 0.02675751299999999,
+      "padDb": -33.02500646396903,
+      "rms": 0.03428015436358204,
+      "peak": 0.3816073536872864,
+      "file": "e.wav",
+      "loudDb": -33.158405897704505
+    },
+    {
+      "id": "f",
+      "name": "F · Band harmonics + string machine",
+      "engine": "bandsens",
+      "desc": "E’s harmonic layer through the string-ensemble chorus, for a more Solina-like width.",
+      "t1": [
+        "Octave",
+        "Oct + 5th",
+        "Full"
+      ],
+      "t3": [
+        "Fast",
+        "Bloom",
+        "Slow"
+      ],
+      "cpu": 0.031986859374999996,
+      "padDb": -33.89634061005593,
+      "rms": 0.03290508357219663,
+      "peak": 0.36414530873298645,
+      "file": "f.wav",
+      "loudDb": -33.51400131225344
+    }
+  ]
+}

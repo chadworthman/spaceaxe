@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2b3036"/>
+  <g transform="translate(36 40) scale(0.86)">
+  <defs>
+    <linearGradient id="pk" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffd08a"/><stop offset=".5" stop-color="#ffa63d"/><stop offset="1" stop-color="#f0642f"/></linearGradient>
+    <radialGradient id="gl" cx="35%" cy="25%" r="45%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- ring, back half -->
+  <g transform="rotate(-16 256 280)"><path d="M28 280A228 62 0 0 1 484 280" fill="none" stroke="#ffb347" stroke-opacity=".4" stroke-width="16" stroke-linecap="round"/></g>
+  <!-- the pick: a standard 351 shape -->
+  <path d="M96 150Q96 90 162 80Q256 64 350 80Q416 90 416 150Q416 236 302 412Q256 474 210 412Q96 236 96 150Z" fill="url(#pk)" stroke="#b9541f" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M96 150Q96 90 162 80Q256 64 350 80Q416 90 416 150Q416 236 302 412Q256 474 210 412Q96 236 96 150Z" fill="url(#gl)"/>
+  <path d="M132 132Q150 104 196 98" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="10" stroke-linecap="round"/>
+  <!-- ring, front half -->
+  <g transform="rotate(-16 256 280)"><path d="M28 280A228 62 0 0 0 484 280" fill="none" stroke="#ffc46b" stroke-width="16" stroke-linecap="round"/></g>
+  <circle cx="452" cy="150" r="16" fill="#ffd08a"/>
+</g>
+</svg>

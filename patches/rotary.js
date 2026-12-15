@@ -22,7 +22,7 @@ const xoC = coef(800);
 let dryG = 1, dryT = 1;
 const sC = coef(30);
 
-let engaged = true, p1 = false, p2 = false;
+let first = true, engaged = true, p1 = false, p2 = false;
 const rd = (b, d) => { const p = w - d, i = Math.floor(p), f = p - i; return b[i & M] * (1 - f) + b[(i + 1) & M] * f; };   // fractional read
 
 return {
@@ -35,6 +35,7 @@ return {
   },
 
   block(k, t, fs, down) {
+    if (first) { engaged = !!fs[0]; first = false; }        // start in the host's saved on/off state
     const d1 = down ? down[0] : fs[0], d2 = down ? down[1] : fs[1];
     if (down) { if (d1 && !p1) engaged = !engaged; if (d2 && !p2) fast = !fast; }
     else { engaged = fs[0]; fast = !fs[1]; }
