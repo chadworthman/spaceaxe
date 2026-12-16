@@ -40,6 +40,28 @@ button,select,input{font:inherit;color:inherit}
 
 header{max-width:1720px;margin:0 auto;padding:24px 20px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
 header p{margin:0;color:var(--dim);max-width:62ch}
+.toast{position:fixed;z-index:60;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;background:#2c3036;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0008;font-size:14px}
+.toast[hidden]{display:none}
+.dyb{display:flex;flex-direction:column;gap:6px}
+.aknobs .ak.auto .aknob{opacity:.55}
+.aknobs .ak.auto .akv{color:var(--amber)}
+.recp{position:fixed;z-index:50;top:120px;right:24px;width:340px;max-width:calc(100vw - 16px);background:#262a2f;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 40px #0008;font-size:13px}
+.recp[hidden]{display:none}
+.rech{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line);cursor:move;user-select:none;touch-action:none}
+.rech span{color:var(--dim);flex:1}
+.recb{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.recb .rbtn.rec i{background:var(--led);box-shadow:0 0 0 2px #1a1d20,0 0 8px 1px #ff3b2fb3;animation:recblink 1s steps(2) infinite}
+@keyframes recblink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.recb .rbtn.rec i{animation:none}}
+.rect{font:600 18px/1 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.takes{list-style:none;margin:0;padding:0 12px;max-height:260px;overflow:auto}
+.takes li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--line)}
+.takes li b{flex:1 1 100%;font-weight:600}
+.takes li b span{color:var(--dim);font-weight:400}
+.takes .mini{min-height:30px;padding:3px 8px}
+.takes .mini.on{border-color:var(--amber);color:var(--amber)}
+.rechint{margin:0;padding:8px 12px 10px;color:var(--dim);font-size:12px}
+.inst{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:13px}.inst[hidden]{display:none}
 main{max-width:1720px;margin:0 auto;padding:12px 20px 40px}
 .row2{display:grid;grid-template-columns:auto minmax(380px,1fr);gap:24px;align-items:stretch}
 .row2>section{min-width:0}
@@ -341,6 +363,7 @@ h3.legend{font-size:15px}
   repeating-conic-gradient(#30353a 0 6deg,#4a5057 6deg 12deg);box-shadow:0 0 0 2px #1a1d20,0 5px 8px #000b}
 .rack .aknob::after{background:#f4f4f2;top:5px;height:11px;transform-origin:1.5px 16px;box-shadow:0 0 2px #0008}
 .rack [data-k="gain"]{--cap:#c9463c}.rack [data-k="bass"],.rack [data-k="mid"]{--cap:#4f9a6a}.rack [data-k="treble"],.rack [data-k="presence"]{--cap:#4b79b6}
+.rack [data-k="res"]{--cap:#4f9a6a}.rack [data-k="reverb"],.rack [data-k^="ch"],.rack [data-k^="tr"]{--cap:#9aa3ac}
 .rack [data-k="thr"],.rack [data-k="rel"]{--cap:#e2a43a}.rack [data-k="width"]{--cap:#9aa3ac}
 .rack .akl{color:#e3e7eb;font:600 11px "Archivo";text-shadow:0 -1px 0 #0008}
 .rack .akv{color:#c3cad1}
@@ -383,8 +406,17 @@ h3.legend{font-size:15px}
   <circle cx="452" cy="150" r="16" fill="#ffd08a"/>
 </svg><span>spaceaxe</span></h1>
   <p>A guitar rig in the browser. Pedals that port to a Daisy Seed, neural amps and cabs, a strobe tuner, gate and compressor. Plug in and play.</p>
+  <span class="inst" id="inst" hidden><button class="mini" id="instb">Install app</button><span id="insth">Its own window, no tabs, one click from the Dock.</span></span>
 </header>
 
+<div class="recp" id="recp" hidden role="dialog" aria-label="Recorder">
+  <div class="rech" id="rech"><b>Recorder</b><span>dry + wet</span><button class="mini" id="recx" aria-label="Close">✕</button></div>
+  <div class="recb"><button class="rbtn" id="recgo"><i></i>Record</button><span class="rect" id="rect">0:00.0</span></div>
+  <ol class="takes" id="takes"></ol>
+  <p class="rechint">Dry is your DI before the gate. <b>Re-amp</b> loops it through the rig.</p>
+</div>
+
+<div class="toast" id="toast" hidden role="status"></div>
 <p class="smallscreen" id="smallscreen">spaceaxe works best on a larger screen, with an audio interface and headphones. <button class="mini" id="ssx" aria-label="Dismiss">✕</button></p>
 <main>
 <div class="rack" role="region" aria-label="Rack">
@@ -400,6 +432,7 @@ h3.legend{font-size:15px}
         <label class="rbtn" for="file" title="Loop a recording of dry guitar (a DI track) instead of playing live">Recording…</label>
         <input type="file" id="file" accept="audio/*" hidden>
         <button class="rbtn" id="live" hidden title="Back to the live input">Live</button>
+        <button class="rbtn" id="recopen" aria-pressed="false" title="Recorder: dry and wet takes (R)"><i></i>Rec</button>
       </div>
       <div class="inrow">
         <label class="eng" for="ing">Trim</label>
@@ -460,18 +493,18 @@ h3.legend{font-size:15px}
     <h2 class="legend">Dynamics</h2>
     <div class="grp sep" id="gatecard" aria-label="Noise gate">
       <h3 class="legend sm">Gate <span class="gled" id="gled" title="Gate open"></span></h3>
-      <button class="rbtn" id="gon" aria-pressed="false"><i></i>Off</button>
+      <div class="dyb"><button class="rbtn" id="gon" aria-pressed="false"><i></i>Off</button><button class="rbtn" id="gauto" aria-pressed="false" title="Auto: threshold follows your noise floor (+8 dB), release 120 ms"><i></i>Auto</button></div>
       <div class="aknobs g2" id="gknobs"></div>
     </div>
     <div class="grp sep" aria-label="Bus compressor">
       <h3 class="legend sm">Comp</h3>
-      <button class="rbtn" id="bcon" aria-pressed="false"><i></i>Off</button>
+      <div class="dyb"><button class="rbtn" id="bcon" aria-pressed="false"><i></i>Off</button><button class="rbtn" id="bcauto" aria-pressed="false" title="Auto: threshold follows your playing level, attack and release are set for guitar, makeup matches the level going in"><i></i>Auto</button></div>
       <div class="aknobs g5" id="bcknobs"></div>
       <div class="grm" title="Compressor gain reduction"><div class="vbar"><i id="bcgr"></i></div><span class="eng">GR</span><span class="readout" id="bcgrt">0.0</span></div>
     </div>
     <div class="grp sep" aria-label="Limiter">
       <h3 class="legend sm">Limit</h3>
-      <button class="rbtn" id="bclim" aria-pressed="false"><i></i>Off</button>
+      <div class="dyb"><button class="rbtn" id="bclim" aria-pressed="false"><i></i>Off</button><button class="rbtn" id="lmauto" aria-pressed="false" title="Auto: release follows the playing, fast on picked notes, slow on sustained chords"><i></i>Auto</button></div>
       <div class="aknobs g2" id="lmknobs"></div>
       <div class="grm" title="Limiter gain reduction"><div class="vbar"><i id="lmgr"></i></div><span class="eng">GR</span><span class="readout" id="lmgrt">0.0</span></div>
     </div>
@@ -489,7 +522,7 @@ h3.legend{font-size:15px}
 <section aria-label="Pedal chain">
   <div class="chainbar">
     <div class="flow" id="flow"></div>
-    <select class="vsel rigsel" id="rigsel" aria-label="Player presets">
+    <select class="vsel rigsel" id="rigsel" aria-label="Genre presets">
       <option value="" selected disabled>Rigs…</option>
     </select>
     <div class="rigtools">
@@ -514,14 +547,22 @@ h3.legend{font-size:15px}
         <option value="" disabled selected>Bundled patches…</option>
         <option value="default">Drive</option>
         <option value="patches/delay.js">Delay</option>
+        <option value="patches/stereo-delay.js">Stereo delay</option>
         <option value="patches/comp.js">Comp</option>
         <option value="patches/ambient-reverb.js">Ambient reverb</option>
         <option value="patches/phaser.js">Phaser</option>
         <option value="patches/chorus.js">Chorus · vibrato · flange</option>
         <option value="patches/tremolo.js">Tremolo</option>
         <option value="patches/rotary.js">Rotary</option>
+        <option value="patches/drawbar.js">Drawbar (organ)</option>
+        <option value="patches/console.js">Console (organ)</option>
+        <option value="patches/strings.js">Strings</option>
+        <option value="patches/kawaii.js">Kawaii (singing)</option>
+        <option value="patches/vinyl.js">Vinyl</option>
+        <option value="patches/canon.js">Canon</option>
         <option value="patches/pegasus.js">Pegasus</option>
         <option value="patches/fuzz.js">Fuzz</option>
+        <option value="patches/herzog.js">Herzog</option>
       </select>
       <button class="btn" id="copy">Copy</button>
     </div>
@@ -563,7 +604,7 @@ class HothouseHost extends AudioWorkletProcessor {
     this.sC = 1 - Math.exp(-2 * Math.PI * 8 / sampleRate);
     // noise gate (after the tuner tap, before the first pedal): peak follower, hysteresis, hold
     this.gOn = false; this.gThr = 0.001; this.gRelC = 0; this.gEnv = 0; this.gG = 1; this.gOpen = true; this.gHold = 0;
-    this.gEnvR = Math.exp(-1 / (0.01 * sampleRate)); this.gAtk = 1 - Math.exp(-1 / (0.001 * sampleRate)); this.gHoldN = Math.round(0.04 * sampleRate);
+    this.gEnvR = Math.exp(-1 / (0.01 * sampleRate)); this.gAuto = false; this.gNf = 0; this.gNfD = 1 - Math.exp(-1 / (0.05 * sampleRate)); this.gNfU = Math.pow(10, 3 / 20 / sampleRate); this.gAtk = 1 - Math.exp(-1 / (0.001 * sampleRate)); this.gHoldN = Math.round(0.04 * sampleRate);
     this.port.onmessage = (e) => this.msg(e.data);
   }
   slot(i) {
@@ -580,7 +621,7 @@ class HothouseHost extends AudioWorkletProcessor {
   }
   // stereo: a pedal routed to both sides gets a second instance for the right path
   twin(s) {
-    if (!this.stereo || !s.p || s.p2 || s.route !== 0) return;
+    if (!this.stereo || !s.p || s.p.stereo || s.p2 || s.route !== 0) return;   // a patch with stereo() handles both sides itself
     try { s.p2 = new Function('sr', s.code)(sampleRate); } catch (e) { s.p2 = null; }
   }
   msg(m) {
@@ -590,7 +631,7 @@ class HothouseHost extends AudioWorkletProcessor {
     } else if (m.type === 'code') this.load(m.slot, m.code);
     else if (m.type === 'ctl') { const s = this.slots[m.slot]; if (s) { for (let j = 0; j < 2; j++) if (m.down[j] && !s.down[j]) s.latch[j] = true; s.k = m.k; s.t = m.t; s.fs = m.fs; s.down = m.down; if ((m.route || 0) !== s.route) { s.route = m.route || 0; this.twin(s); } } }
     else if (m.type === 'stereo') { this.stereo = !!m.on; this.slots.forEach((s) => this.twin(s)); }
-    else if (m.type === 'gate') { this.gOn = m.on; this.gThr = Math.pow(10, m.thr / 20); this.gRelC = 1 - Math.exp(-1 / (m.rel / 1000 * sampleRate)); if (!m.on) { this.gG = 1; this.gOpen = true; } }
+    else if (m.type === 'gate') { this.gOn = m.on; this.gAuto = !!m.auto; this.gThr = Math.pow(10, m.thr / 20); this.gRelC = 1 - Math.exp(-1 / (m.rel / 1000 * sampleRate)); if (!m.on) { this.gG = 1; this.gOpen = true; } }
     else if (m.type === 'tun') { this.tun = m.on; this.mute = m.mute; this.ref = m.ref || 440; if (!m.on) this.note = -1; }
   }
   // Pedal-at-a-time over the block (same result as sample-at-a-time for a series
@@ -607,6 +648,12 @@ class HothouseHost extends AudioWorkletProcessor {
       if (this.tun) this.tune(x);
       if (this.gOn) {
         const e = this.gEnv * this.gEnvR; this.gEnv = ax > e ? ax : e;
+        if (this.gAuto) {                                     // noise floor: follows dips fast, creeps up 3 dB/s when near it
+          const nf = this.gNf || 1e-4;
+          this.gNf = this.gEnv < nf ? nf + (this.gEnv - nf) * this.gNfD : this.gEnv < nf * 4 ? nf * this.gNfU : nf;   // holds while you play
+          const t = this.gNf * 2.5;                           // +8 dB over the floor, inside the manual range
+          this.gThr = t < 3.2e-5 ? 3.2e-5 : t > 0.1 ? 0.1 : t;
+        }
         if (this.gEnv > this.gThr) { this.gOpen = true; this.gHold = this.gHoldN; }
         else if (this.gEnv < this.gThr * 0.5) { if (this.gHold > 0) this.gHold--; else this.gOpen = false; }   // 6 dB hysteresis
         this.gG += (this.gOpen ? this.gAtk : this.gRelC) * ((this.gOpen ? 1 : 0) - this.gG);
@@ -625,15 +672,24 @@ class HothouseHost extends AudioWorkletProcessor {
         s.dn[0] = s.down[0] || s.latch[0]; s.dn[1] = s.down[1] || s.latch[1];   // a press shorter than a block still counts
         s.latch[0] = s.latch[1] = false;
         if (p.block) { const l = p.block(s.k, s.t, s.fs, s.dn); if (l) s.leds = l; }
-        const tgt = r === 2 ? bR : b;
-        for (let i = 0; i < len; i++) {
+        const tgt = r === 2 ? bR : b, o = this.o2 || (this.o2 = new Float32Array(2));
+        if (r === 0 && p.stereo) {                              // stereo patch on Both: one instance, both sides
+          for (let i = 0; i < len; i++) {
+            p.stereo(b[i], bR[i], o);
+            let yl = o[0], yr = o[1];
+            if (!(yl === yl) || yl === Infinity || yl === -Infinity) yl = 0;
+            if (!(yr === yr) || yr === Infinity || yr === -Infinity) yr = 0;
+            b[i] = yl > 1 ? 1 : yl < -1 ? -1 : yl; bR[i] = yr > 1 ? 1 : yr < -1 ? -1 : yr;
+          }
+        } else for (let i = 0; i < len; i++) {
           let y = p.process(tgt[i]);
           if (!(y === y) || y === Infinity || y === -Infinity) y = 0;
           tgt[i] = y > 1 ? 1 : y < -1 ? -1 : y;
         }
         if (r === 0) {
           const q = s.p2;
-          if (q) {
+          if (p.stereo) {}                                    // done above, in the stereo loop
+          else if (q) {
             if (q.block) q.block(s.k, s.t, s.fs, s.dn);
             for (let i = 0; i < len; i++) {
               let y = q.process(bR[i]);
@@ -655,7 +711,7 @@ class HothouseHost extends AudioWorkletProcessor {
       if (ay > this.po) this.po = ay;
     }
     if (++this.n >= 8) {
-      this.port.postMessage({ type: 'm', i: this.pi, o: this.po, leds: S.map((s) => s.leds), g: this.gOn ? this.gG : -1 });
+      this.port.postMessage({ type: 'm', i: this.pi, o: this.po, leds: S.map((s) => s.leds), g: this.gOn ? this.gG : -1, gt: this.gAuto ? 20 * Math.log10(this.gThr) : null });
       this.pi = this.po = 0; this.n = 0;
     }
     this.cs = (this.cs || 0) + len;
@@ -728,6 +784,25 @@ class HothouseHost extends AudioWorkletProcessor {
   }
 }
 registerProcessor('hothouse-host', HothouseHost);
+// Recorder tap: input 0 = dry (the DI before the gate), input 1 = wet (the stereo output). Posts 4096-frame batches.
+class RecTap extends AudioWorkletProcessor {
+  constructor() {
+    super(); this.on = false; this.n = 0; this.fresh();
+    this.port.onmessage = (e) => { if (e.data.on) { this.on = true; this.n = 0; } else { this.flush(); this.on = false; this.port.postMessage({ done: true }); } };
+  }
+  fresh() { this.b = [new Float32Array(4096), new Float32Array(4096), new Float32Array(4096)]; }
+  flush() { if (!this.n) return; const b = this.b.map((x) => x.slice(0, this.n)); this.port.postMessage(b, b.map((x) => x.buffer)); this.n = 0; this.fresh(); }
+  process(inputs) {
+    if (!this.on) return true;
+    const d = inputs[0] && inputs[0][0], w = inputs[1] || [], wl = w[0], wr = w[1] || w[0], len = 128;
+    for (let i = 0; i < len; i++) {
+      this.b[0][this.n] = d ? d[i] : 0; this.b[1][this.n] = wl ? wl[i] : 0; this.b[2][this.n] = wr ? wr[i] : 0;
+      if (++this.n === 4096) this.flush();
+    }
+    return true;
+  }
+}
+registerProcessor('rec-tap', RecTap);
 </script>
 
 <script type="text/plain" id="defpatch">// Drive: boost, overdrive or distortion, with a footswitchable boost on FS2.
@@ -838,23 +913,25 @@ const PAL = [['#d4471f', '#a8350f'], ['#2a8a8a', '#1c6262'], ['#7a52c4', '#56398
 const PICK = [
   ['default', 'Boost, overdrive or distortion, with a footswitch boost', ['#d4471f', '#a8350f']],
   ['patches/delay.js', 'Digital, analog, tape, mod, lo-fi, multi-tap or reverse, with tap tempo', ['#5f7486', '#43525f']],
+  ['patches/stereo-delay.js', 'Ping-pong, dual-time or wide stereo repeats (stereo rig, pedal on Both)', ['#4f6f96', '#384f6c']],
   ['patches/comp.js', 'Opto, VCA or FET compressor with blend and a limit switch', ['#5a5f9e', '#3f437a']],
   ['patches/ambient-reverb.js', 'Rooms to 50 s clouds, with a 48-band harmonic Ensemble that blooms under your playing', ['#2a8a8a', '#1c6262']],
   ['patches/pegasus.js', 'Transparent clean-blend overdrive with active treble and big headroom', ['#c9a24a', '#9a7a2e']],
   ['patches/fuzz.js', 'Silicon, germanium or pile fuzz, scooped tone, sputter and octave', ['#3f7a4a', '#2b5a34']],
+  ['patches/herzog.js', 'Raspy two-stage tube preamp distortion, after the 1960s Winnipeg original', ['#8a3b2e', '#62291f']],
   ['patches/phaser.js', '4 to 12 stages, LFO or pick-driven sweep', ['#b5832a', '#8a611a']],
   ['patches/chorus.js', 'Chorus, vibrato or flanger, up to three voices', ['#3d78c2', '#2a5690']],
   ['patches/tremolo.js', 'Amplitude, harmonic or opto tremolo with tap tempo', ['#9b3d6e', '#722a50']],
   ['patches/rotary.js', 'Spinning horn and drum, slow/fast on the footswitch', ['#7a52c4', '#56398f']],
-  ['patches/lab/ensemble-a.js', 'Lab: tracked strings synth, note locked to pick attacks', ['#2a8a8a', '#1c6262']],
-  ['patches/lab/ensemble-b.js', 'Lab: grain ensemble, ±8¢ and an octave down, no tracking', ['#2a8a8a', '#1c6262']],
-  ['patches/lab/ensemble-c.js', 'Lab: string-machine chorus with a slow swell', ['#2a8a8a', '#1c6262']],
-  ['patches/lab/ensemble-d.js', 'Lab: grain ensemble through the string machine', ['#2a8a8a', '#1c6262']],
-  ['patches/lab/ensemble-e.js', 'Lab: 48-band harmonics, blooming partials, no tracking', ['#2a8a8a', '#1c6262']],
-  ['patches/lab/ensemble-f.js', 'Lab: 48-band harmonics through the string machine', ['#2a8a8a', '#1c6262']],
+  ['patches/drawbar.js', 'Polyphonic guitar-to-organ: nine drawbar voicings, key click, vibrato or rotary', ['#6b4a2b', '#4c341e']],
+  ['patches/console.js', 'More organs and keys: tonewheel, prog, combo, shimmer, tape flutes, Clavioline', ['#5a3f6b', '#402c4c']],
+  ['patches/strings.js', 'Polyphonic string machine and orchestra from your guitar, stereo ensemble, Freeze', ['#2f6b6b', '#214c4c']],
+  ['patches/kawaii.js', 'Your guitar sings: a bright synthetic voice, a syllable per pick', ['#c25b8f', '#8f3f68']],
+  ['patches/vinyl.js', 'Crackle, hiss and wow that follow your playing, on a worn record', ['#3a3a3a', '#232323']],
+  ['patches/canon.js', 'A harmony voice that plays your earlier notes against the one you play now', ['#3a8f6e', '#27654d']],
 ];
-const PCOL = { Pegasus: ['#c9a24a', '#9a7a2e'], Drive: ['#d4471f', '#a8350f'], Delay: ['#5f7486', '#43525f'], Comp: ['#5a5f9e', '#3f437a'], Fuzz: ['#3f7a4a', '#2b5a34'], 'Ambient E': PICK[1][2], 'Ambient F': PICK[1][2], 'Ambient A': PICK[1][2], 'Ambient B': PICK[1][2], 'Ambient C': PICK[1][2], 'Ambient D': PICK[1][2], 'Drive Delay': PICK[0][2], Ambient: PICK[1][2], Phaser: PICK[2][2], Chorus: PICK[3][2], Tremolo: PICK[4][2], Rotary: PICK[5][2] };   // colour by pedal type
-const BUNDLED = { 'patches/pegasus.js': 'Pegasus', 'patches/delay.js': 'Delay', 'patches/comp.js': 'Comp', 'patches/fuzz.js': 'Fuzz', 'patches/lab/ensemble-e.js': 'Ambient E', 'patches/lab/ensemble-f.js': 'Ambient F', 'patches/lab/ensemble-a.js': 'Ambient A', 'patches/lab/ensemble-b.js': 'Ambient B', 'patches/lab/ensemble-c.js': 'Ambient C', 'patches/lab/ensemble-d.js': 'Ambient D', 'patches/ambient-reverb.js': 'Ambient reverb', 'patches/phaser.js': 'Phaser', 'patches/chorus.js': 'Chorus', 'patches/tremolo.js': 'Tremolo', 'patches/rotary.js': 'Rotary' };
+const PCOL = { Pegasus: ['#c9a24a', '#9a7a2e'], Drive: ['#d4471f', '#a8350f'], Delay: ['#5f7486', '#43525f'], Comp: ['#5a5f9e', '#3f437a'], Fuzz: ['#3f7a4a', '#2b5a34'], 'Drive Delay': PICK[0][2], Ambient: PICK[1][2], Phaser: PICK[2][2], Chorus: PICK[3][2], Tremolo: PICK[4][2], Rotary: PICK[5][2], Canon: ['#3a8f6e', '#27654d'], 'Stereo Delay': ['#4f6f96', '#384f6c'], Herzog: ['#8a3b2e', '#62291f'], Drawbar: ['#6b4a2b', '#4c341e'], Console: ['#5a3f6b', '#402c4c'], Strings: ['#2f6b6b', '#214c4c'], Kawaii: ['#c25b8f', '#8f3f68'], Vinyl: ['#3a3a3a', '#232323'] };   // colour by pedal type
+const BUNDLED = { 'patches/pegasus.js': 'Pegasus', 'patches/delay.js': 'Delay', 'patches/comp.js': 'Comp', 'patches/fuzz.js': 'Fuzz', 'patches/ambient-reverb.js': 'Ambient reverb', 'patches/phaser.js': 'Phaser', 'patches/chorus.js': 'Chorus', 'patches/tremolo.js': 'Tremolo', 'patches/rotary.js': 'Rotary', 'patches/canon.js': 'Canon', 'patches/stereo-delay.js': 'Stereo Delay', 'patches/herzog.js': 'Herzog', 'patches/drawbar.js': 'Drawbar', 'patches/console.js': 'Console', 'patches/strings.js': 'Strings', 'patches/kawaii.js': 'Kawaii', 'patches/vinyl.js': 'Vinyl' };
 let ctx = null, node = null, inGain = null, src = null, stream = null, fileBuf = null;
 
 // ---------- persistence ----------
@@ -875,8 +952,8 @@ if (!chain.length && store.get('hh.chain') == null) {      // first visit: migra
 }
 let sel = Math.max(0, Math.min(+store.get('hh.sel') || 0, chain.length - 1));
 let board = store.get('hh.view') === 'pcb';
-const G = { on: false, thr: 0.45, rel: 0.4 };               // gate knobs 0..1
-try { const g = JSON.parse(store.get('hh.gate') || 'null'); if (g) Object.assign(G, { on: !!g.on, thr: +g.thr, rel: +g.rel }); } catch (e) {}
+const G = { on: false, auto: false, thr: 0.45, rel: 0.4 };               // gate knobs 0..1
+try { const g = JSON.parse(store.get('hh.gate') || 'null'); if (g) Object.assign(G, { on: !!g.on, auto: !!g.auto, thr: +g.thr, rel: +g.rel }); } catch (e) {}
 let saveT = 0;
 function save() {
   clearTimeout(saveT);
@@ -888,8 +965,56 @@ function save() {
 
 // ---------- labels ----------
 function readLabels(code) {
-  try { const p = new Function('sr', code)(48000); return (p && p.labels) || {}; }
+  try { const p = new Function('sr', code)(48000); const L = (p && p.labels) || {}; L.tips = L.tips || tipsFrom(code, L); return L; }
   catch (e) { return { error: e }; }
+}
+// Hover info for a pedal's controls, read from the patch's header comment, which every bundled patch writes as:
+//   // Knobs  Name detail · Name detail …     // T1  what it does     // FS1  bypass · FS2 tap tempo
+// Indented comment lines continue the line above. labels.tips = { k: [], t: [], fs: [] } overrides it.
+function tipsFrom(code, L) {
+  const tip = { k: [], t: [], fs: [] }, lines = {};
+  let key = null;
+  for (const ln of code.split('\n')) {
+    if (!/^\s*\/\//.test(ln)) { if (ln.trim()) break; continue; }   // the header ends at the first code line
+    const body = ln.replace(/^\s*\/\/\s?/, ''), m = body.match(/^(Knobs|T[123]|FS[12])\s+(.*)$/);
+    if (m) { key = m[1]; lines[key] = m[2].trim(); }
+    else if (key && /^\s{4,}\S/.test(body)) lines[key] += (/^\s*[\w-]+:/.test(body) ? '\n' : ' ') + body.trim();   // "Mode: …" starts a new line
+    else key = null;
+  }
+  const cap = (x) => x && x[0].toUpperCase() + x.slice(1);
+  if (lines.Knobs) {
+    const segs = lines.Knobs.split(/\s+·\s+/);
+    (L.knobs || []).forEach((n, i) => {
+      const sg = segs.find((x) => x.toLowerCase().startsWith(n.toLowerCase())) || segs[i];
+      if (sg && sg.trim().toLowerCase() !== n.toLowerCase()) tip.k[i] = sg.trim();
+    });
+  }
+  ['T1', 'T2', 'T3'].forEach((k, i) => { if (lines[k]) tip.t[i] = cap(lines[k]); });
+  if (lines.FS1) { const [a, b] = lines.FS1.split(/\s*·?\s*FS2\s+/); tip.fs[0] = cap(a.replace(/[·\s]+$/, '')); if (b) tip.fs[1] = cap(b); }
+  if (lines.FS2) tip.fs[1] = cap(lines.FS2);
+  return tip;
+}
+// what a knob usually means, for patches whose header just names it
+const KTIP = {
+  drive: 'How hard the signal hits the clipping', gain: 'How hard the signal hits the clipping', fuzz: 'How much fuzz',
+  tone: 'Dark to bright', treble: 'Treble, flat at noon', bass: 'Bass, flat at noon', mid: 'Mids, flat at noon',
+  level: 'Output volume, about unity at noon', output: 'Output volume', volume: 'Output volume',
+  mix: 'Dry to wet', blend: 'Dry signal mixed back in', clean: 'How much clean signal runs beside the drive',
+  depth: 'How strong the modulation is', rate: 'Modulation speed', speed: 'Modulation speed',
+  feedback: 'How much of the output feeds back: more resonance', repeats: 'How many echoes before they fade',
+  mod: 'Modulation on the repeats or the tail', decay: 'How long the tail lasts', 'pre-delay': 'The gap before the reverb starts',
+  octave: 'Octave-up blend', ensemble: 'The harmonic pad that blooms under the reverb; 0 is off',
+  spread: 'Stereo spread; what it does depends on the mode switch', time: 'Delay time',
+};
+function tipOf(c, kind, i) {
+  const L = c.labels && !c.labels.error ? c.labels : null, t = L && L.tips && L.tips[kind];
+  let v = t && t[i];
+  if (!v && kind === 'k') {
+    const n = lab(c, 'k', i), st = L && L.steps && L.steps[i];
+    v = st ? n + ': ' + st.join(' / ') : KTIP[n.toLowerCase()] ? n + ': ' + KTIP[n.toLowerCase()] : '';
+  }
+  if (!v && kind === 't' && L && L.toggles && L.toggles[i]) v = L.toggles[i].join(' / ');
+  return v ? ` title="${esc(v)}"` : '';
 }
 chain.forEach((c) => { c.labels = readLabels(c.code); });
 function kval(c, i, v) {                                       // knob readout: a step name, or 0..10
@@ -943,11 +1068,11 @@ function pedalHTML(c, s) {
   const L = c.labels && !c.labels.error ? c.labels : null;
   const col = L && typeof L.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(L.color) ? [L.color, L.color] : PCOL[L && L.name] || PAL[s % PAL.length];
   const knobs = c.k.map((v, i) =>
-    `<div class="kw"><div class="knob" role="slider" tabindex="0" data-i="${i}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v * 100)}" aria-label="${esc(pname(c, s) + ' ' + lab(c, 'k', i))}" style="--r:${-135 + v * 270}deg"></div><div class="kl">${esc(lab(c, 'k', i))}</div><div class="kv">${esc(kval(c, i, v))}</div></div>`).join('');
+    `<div class="kw"${tipOf(c, 'k', i)}><div class="knob" role="slider" tabindex="0" data-i="${i}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v * 100)}" aria-label="${esc(pname(c, s) + ' ' + lab(c, 'k', i))}" style="--r:${-135 + v * 270}deg"></div><div class="kl">${esc(lab(c, 'k', i))}</div><div class="kv">${esc(kval(c, i, v))}</div></div>`).join('');
   const togs = c.t.map((v, i) =>
-    `<button class="tog" data-i="${i}" aria-label="Toggle ${i + 1}: ${esc(lab(c, 't', i, v))}"><div class="slot"><div class="lever" style="top:${[3, 13, 23][v]}px"></div></div><div class="kl">${esc(lab(c, 't', i, v))}</div></button>`).join('');
+    `<button class="tog" data-i="${i}"${tipOf(c, 't', i)} aria-label="Toggle ${i + 1}: ${esc(lab(c, 't', i, v))}"><div class="slot"><div class="lever" style="top:${[3, 13, 23][v]}px"></div></div><div class="kl">${esc(lab(c, 't', i, v))}</div></button>`).join('');
   const fsw = c.fs.map((v, i) =>
-    `<div><div class="led" data-i="${i}"></div><button class="fs" data-i="${i}" aria-label="Footswitch ${i + 1}: ${esc(lab(c, 'fs', i))}"></button><div class="kl" style="margin-top:8px">${esc(lab(c, 'fs', i))}</div></div>`).join('');
+    `<div><div class="led" data-i="${i}"></div><button class="fs" data-i="${i}"${tipOf(c, 'fs', i)} aria-label="Footswitch ${i + 1}: ${esc(lab(c, 'fs', i))}"></button><div class="kl" style="margin-top:8px">${esc(lab(c, 'fs', i))}</div></div>`).join('');
   return `<div class="pslot${s === sel ? ' sel' : ''}" data-s="${s}">
   ${A.stereo ? `<div class="route" role="group" aria-label="Pedal ${s + 1} stereo side">${[['L', 'Left amp'], ['Both', 'Both amps'], ['R', 'Right amp']].map(([n, t], j) => { const r = [1, 0, 2][j]; return `<button class="rt" data-route="${r}" aria-pressed="${c.route === r}" title="${t}">${n}</button>`; }).join('')}</div>` : ''}
   <div class="pedal${board ? ' pcb' : ''}" style="--en1:${col[0]};--en2:${col[1]}">
@@ -1125,6 +1250,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === '1' || e.key === '2') { const i = +e.key - 1; stomp(sel, i); press(sel, i, true); }
   else if (e.key === 'b' || e.key === 'B') setBoard(!board);
   else if (e.key === 't' || e.key === 'T') setTuner(!T.on);
+  else if (e.key === 'r' || e.key === 'R') recShow($('recp').hidden);
 });
 document.addEventListener('keyup', (e) => {
   if (e.key === '1' || e.key === '2') press(sel, +e.key - 1, false);
@@ -1231,7 +1357,7 @@ const idb = (() => {
   return { get: (k) => tx('readonly', (st) => st.get(k)), set: (k, v) => tx('readwrite', (st) => st.put(v, k)), del: (k) => tx('readwrite', (st) => st.delete(k)) };
 })();
 // Two amps: 0 plays mono (or left in stereo), 1 plays right and only runs in stereo.
-const newAmp = () => ({ kn: { gain: 0.5, bass: 0.5, mid: 0.5, treble: 0.5, presence: 0.5, master: 0.5 }, model: null, ir: null, nam: null, irNode: null, pre: null, eq: null, post: null, pan: null, cpu: 0 });
+const newAmp = () => ({ kn: { gain: 0.5, bass: 0.5, mid: 0.5, treble: 0.5, presence: 0.5, master: 0.5, res: 0.5, reverb: 0, chspeed: 0.4, chdepth: 0, trspeed: 0.45, trdepth: 0 }, model: null, ir: null, nam: null, irNode: null, pre: null, eq: null, post: null, pan: null, cpu: 0 });
 const AMPS = [newAmp(), newAmp()];
 const A = { on: true, stereo: false, cur: 0, width: 0.8, dry: null, out: null, NAM: null, eng: null };
 try {
@@ -1248,7 +1374,7 @@ const live = (i) => i === 0 || A.stereo;
 const IDB_KEYS = [['model', 'ir'], ['model1', 'ir1']];
 // bus compressor + limiter on the master output (the browser's own DynamicsCompressorNode x2, then a soft clip)
 // Knobs are stored 0..1; BCK maps each to its unit. Make-up 0 dB at 0 .. +18 dB.
-const BC = { on: false, lim: false, bcthr: 0.55, bcrat: 0.4, bcatk: 0.45, bcrel: 0.45, bcmk: 0.25, lmceil: 0.92, lmrel: 0.35 };
+const BC = { on: false, lim: false, cauto: false, lauto: false, bcthr: 0.55, bcrat: 0.4, bcatk: 0.45, bcrel: 0.45, bcmk: 0.25, lmceil: 0.92, lmrel: 0.35 };
 const BCK = {
   bcthr: ['Threshold', (v) => -40 + 40 * v, (x) => x.toFixed(0) + ' dB'],
   bcrat: ['Ratio', (v) => Math.pow(20, v), (x) => x.toFixed(1) + ':1'],
@@ -1270,22 +1396,26 @@ function applyBus() {
   store.set('hh.bcomp', JSON.stringify(BC));
   ledLabel($('bcon'), BC.on ? 'On' : 'Off'); $('bcon').setAttribute('aria-pressed', String(BC.on));
   ledLabel($('bclim'), BC.lim ? 'On' : 'Off'); $('bclim').setAttribute('aria-pressed', String(BC.lim));
+  $('bcauto').setAttribute('aria-pressed', String(BC.cauto)); $('lmauto').setAttribute('aria-pressed', String(BC.lauto));
+  $('bcknobs').querySelectorAll('.ak').forEach((el) => el.classList.toggle('auto', BC.cauto && el.querySelector('[data-k]').dataset.k !== 'bcrat'));
+  $('lmknobs').querySelectorAll('.ak').forEach((el) => el.classList.toggle('auto', BC.lauto && el.querySelector('[data-k]').dataset.k === 'lmrel'));
   if (!A.comp) return;
   const t = ctx.currentTime, c = A.comp, l = A.lim;
-  c.threshold.setTargetAtTime(BC.on ? bcv('bcthr') : 0, t, 0.02);
+  c.threshold.setTargetAtTime(BC.on ? (BC.cauto ? AUTO.thr : bcv('bcthr')) : 0, t, 0.02);
   c.ratio.setTargetAtTime(BC.on ? bcv('bcrat') : 1, t, 0.02);
-  c.attack.setTargetAtTime(bcv('bcatk') / 1000, t, 0.02);
-  c.release.setTargetAtTime(bcv('bcrel') / 1000, t, 0.02);
-  A.mk.gain.setTargetAtTime(BC.on ? Math.pow(10, bcv('bcmk') / 20) : 1, t, 0.03);
+  c.attack.setTargetAtTime(BC.cauto ? 0.01 : bcv('bcatk') / 1000, t, 0.02);
+  c.release.setTargetAtTime(BC.cauto ? 0.2 : bcv('bcrel') / 1000, t, 0.02);
+  A.mk.gain.setTargetAtTime(BC.on ? Math.pow(10, (BC.cauto ? AUTO.mk : bcv('bcmk')) / 20) : 1, t, 0.03);
   const ceil = bcv('lmceil');
   l.threshold.setTargetAtTime(BC.lim ? ceil - 1 : 0, t, 0.01); l.ratio.setTargetAtTime(BC.lim ? 20 : 1, t, 0.01);
-  l.release.setTargetAtTime(bcv('lmrel') / 1000, t, 0.02);
+  l.release.setTargetAtTime((BC.lauto ? AUTO.rel : bcv('lmrel')) / 1000, t, 0.02);
   if (BC.lim && clipFor !== ceil) { A.clip.curve = softClip(ceil); clipFor = ceil; }   // catches the fast peaks the limiter lets through
   if (!BC.lim) { A.clip.curve = null; clipFor = null; }
 }
 // amp knobs: [key, label, dB at 0, dB at 1]; noon is flat / unity
-const AK = [['gain', 'Gain', -18, 18], ['bass', 'Bass', -12, 12], ['mid', 'Middle', -12, 12], ['treble', 'Treble', -12, 12], ['presence', 'Presence', -9, 9], ['master', 'Master', -18, 18]];
-const akDb = (a, key) => { const d = AK.find((x) => x[0] === key); return d[2] + (d[3] - d[2]) * a.kn[key]; };
+const AK = [['gain', 'Gain', -18, 18], ['bass', 'Bass', -12, 12], ['mid', 'Middle', -12, 12], ['treble', 'Treble', -12, 12], ['presence', 'Presence', -9, 9], ['master', 'Master', -18, 18], ['res', 'Resonance', -9, 9]];
+const AKG = AK.filter(([k]) => k !== 'res');                  // the generic panel, for amps without a real one
+const akDb = (a, key) => { const d = AK.find((x) => x[0] === key); return d[2] + (d[3] - d[2]) * akEff(a, key); };
 const fmtDb = (v) => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + Math.abs(v).toFixed(1);
 // generic small knob: drag vertically, wheel, arrows, double-click for noon
 function knobHTML(id, label, v, val) {
@@ -1306,7 +1436,30 @@ function bindKnobs(box, get, set) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) - st); }
   });
 }
-function renderAmpKnobs() { $('aknobs').innerHTML = AK.map(([k, l]) => knobHTML(k, l, cur().kn[k], fmtDb(akDb(cur(), k)))).join(''); }
+// built-in amp effects: a preset's "fx" list (JC-120 chorus, Deluxe spring reverb) adds knobs after Master
+// "chorus" is the JC-120's pair: Speed and Depth (Depth at 0 = off).
+const AFX = { reverb: [['reverb', 'Reverb']], chorus: [['chspeed', 'Speed'], ['chdepth', 'Depth']], trem: [['trspeed', 'Speed'], ['trdepth', 'Intensity']] };
+const AFXK = { reverb: 1, chspeed: 1, chdepth: 1, trspeed: 1, trdepth: 1 };
+const AKDEF = { chspeed: 0.4, trspeed: 0.45 };
+const trHz = (v) => 1.5 * Math.pow(6, v);                     // Fender vibrato speed: 1.5 .. 9 Hz
+const chHz = (v) => 0.1 * Math.pow(60, v);                    // JC speed: 0.1 .. 6 Hz
+const ampFx = (a) => { const p = a.model && PRESETS.models.find((x) => x.name === a.model.name); return (p && p.fx) || []; };
+// a model with "panel" shows the real amp's knobs, in its order, read as its dial (0–10, or 1–10 on a Fender).
+// Tone-stack bands the real amp doesn't have stay flat.
+const ampPre = (a) => a.model && PRESETS.models.find((x) => x.name === a.model.name);
+const ampPanel = (a) => { const p = ampPre(a); return p && p.panel ? p.panel : AKG.map(([k, l]) => [k, l]).concat(ampFx(a).flatMap((f) => AFX[f] || [])); };
+const akv = (a, k) => a.kn[k] ?? AKDEF[k] ?? (AFXK[k] ? 0 : 0.5);
+const akEff = (a, k) => { const p = ampPre(a); return p && p.panel && !p.panel.some(([x]) => x === k) && k !== 'master' && k !== 'gain' ? 0.5 : akv(a, k); };
+function akShow(a, k) {
+  const p = ampPre(a);
+  if (p && p.panel) { const [lo, hi] = p.dial || [0, 10]; return (lo + (hi - lo) * akv(a, k)).toFixed(1); }
+  return akTxt(a, k);
+}
+const akTxt = (a, k) => k === 'trspeed' ? trHz(akv(a, k)).toFixed(1) + ' Hz' : k === 'chspeed' ? chHz(a.kn[k] ?? 0.4).toFixed(1) + ' Hz' : AFXK[k] ? ((a.kn[k] || 0) < 0.01 ? 'Off' : Math.round(a.kn[k] * 100) + '%') : fmtDb(akDb(a, k));
+function renderAmpKnobs() {
+  const a = cur();
+  $('aknobs').innerHTML = ampPanel(a).map(([k, l]) => knobHTML(k, l, akv(a, k), akShow(a, k))).join('');
+}
 renderAmpKnobs();
 function bcKnobs(box, keys) {
   $(box).innerHTML = keys.map((k) => knobHTML(k, BCK[k][0], BC[k], BCK[k][2](bcv(k)))).join('');
@@ -1314,20 +1467,53 @@ function bcKnobs(box, keys) {
 }
 bcKnobs('bcknobs', ['bcthr', 'bcrat', 'bcatk', 'bcrel', 'bcmk']);
 bcKnobs('lmknobs', ['lmceil', 'lmrel']);
-$('bcon').addEventListener('click', () => { BC.on = !BC.on; applyBus(); });
-$('bclim').addEventListener('click', () => { BC.lim = !BC.lim; applyBus(); });
+$('bcon').addEventListener('click', () => { BC.on = !BC.on; if (!BC.on) BC.cauto = false; applyBus(); busAutoText(); });
+$('bcauto').addEventListener('click', () => { BC.cauto = !BC.cauto; if (BC.cauto) BC.on = true; AUTO.lvl = null; applyBus(); busAutoText(); });
+$('lmauto').addEventListener('click', () => { BC.lauto = !BC.lauto; if (BC.lauto) BC.lim = true; applyBus(); busAutoText(); });
+// Auto comp: threshold sits 4 dB under your playing level (silence ignored), attack 10 ms, release 200 ms,
+// and makeup follows the smoothed gain reduction, so the level out matches the level in.
+// Auto limit: release follows the crest factor: picked notes (spiky) 30 ms, sustained chords 250 ms.
+const AUTO = { lvl: null, mk: 0, rel: 100, thr: -20 };
+function busAutoText() {                                      // put the knobs' manual values back when Auto goes off
+  if (!BC.cauto) ['bcthr', 'bcatk', 'bcrel', 'bcmk'].forEach((k) => { const el = $('bcknobs').querySelector(`[data-v="${k}"]`); if (el) el.textContent = BCK[k][2](bcv(k)); });
+  if (!BC.lauto) { const el = $('lmknobs').querySelector('[data-v="lmrel"]'); if (el) el.textContent = BCK.lmrel[2](bcv('lmrel')); }
+}
+function busAuto(inRms, outPk, outRms) {
+  if (!A.comp) return;
+  const t = ctx.currentTime, dB = (x) => 20 * Math.log10(x + 1e-9), txt = (box, k, v) => { const el = $(box).querySelector(`[data-v="${k}"]`); if (el) el.textContent = v; };
+  if (BC.cauto && BC.on) {
+    const li = dB(inRms);
+    if (li > -60) AUTO.lvl = AUTO.lvl == null ? li : AUTO.lvl + 0.04 * (li - AUTO.lvl);
+    if (AUTO.lvl != null) AUTO.thr = Math.max(-40, Math.min(0, AUTO.lvl - 4));
+    AUTO.mk += 0.03 * (Math.min(18, -A.comp.reduction * 0.9) - AUTO.mk);
+    A.comp.threshold.setTargetAtTime(AUTO.thr, t, 0.2); A.comp.attack.setTargetAtTime(0.01, t, 0.05); A.comp.release.setTargetAtTime(0.2, t, 0.05);
+    A.mk.gain.setTargetAtTime(Math.pow(10, AUTO.mk / 20), t, 0.2);
+    txt('bcknobs', 'bcthr', AUTO.thr.toFixed(0) + ' dB'); txt('bcknobs', 'bcatk', '10 ms'); txt('bcknobs', 'bcrel', '200 ms'); txt('bcknobs', 'bcmk', '+' + AUTO.mk.toFixed(1) + ' dB');
+  }
+  if (BC.lauto && BC.lim && outRms > 1e-4) {
+    const crest = dB(outPk) - dB(outRms), want = crest > 14 ? 30 : crest < 6 ? 250 : 250 - (crest - 6) / 8 * 220;
+    AUTO.rel += 0.15 * (want - AUTO.rel);
+    A.lim.release.setTargetAtTime(AUTO.rel / 1000, t, 0.1);
+    txt('lmknobs', 'lmrel', AUTO.rel.toFixed(0) + ' ms');
+  }
+}
+$('bclim').addEventListener('click', () => { BC.lim = !BC.lim; if (!BC.lim) BC.lauto = false; applyBus(); busAutoText(); });
 applyBus();
 const wTxt = () => Math.round(A.width * 100) + '%';
 $('awidth').innerHTML = knobHTML('width', 'Width', A.width, wTxt());
 bindKnobs($('awidth'), () => A.width, (k, v) => { A.width = v; $('awidth').querySelector('[data-v="width"]').textContent = wTxt(); saveAmp(); applyAmp(); });
-bindKnobs($('aknobs'), (k) => cur().kn[k], (k, v) => { cur().kn[k] = v; $('aknobs').querySelector(`[data-v="${k}"]`).textContent = fmtDb(akDb(cur(), k)); saveAmp(); applyAmp(); });
+bindKnobs($('aknobs'), (k) => akv(cur(), k), (k, v) => { cur().kn[k] = v; $('aknobs').querySelector(`[data-v="${k}"]`).textContent = akShow(cur(), k); saveAmp(); applyAmp(); });
 
 // ---------- noise gate ----------
 const gThrDb = () => -90 + 70 * G.thr;                       // −90 .. −20 dB
 const gRelMs = () => 10 * Math.pow(100, G.rel);              // 10 ms .. 1 s
-function sendGate() { store.set('hh.gate', JSON.stringify(G)); if (node) node.port.postMessage({ type: 'gate', on: G.on, thr: gThrDb(), rel: gRelMs() }); }
+function sendGate() { store.set('hh.gate', JSON.stringify(G)); if (node) node.port.postMessage({ type: 'gate', on: G.on, auto: G.auto, thr: gThrDb(), rel: G.auto ? 120 : gRelMs() }); }
 function renderGate() {
   $('gon').setAttribute('aria-pressed', String(G.on)); ledLabel($('gon'), G.on ? 'On' : 'Off');
+  $('gauto').setAttribute('aria-pressed', String(G.auto));
+  $('gknobs').querySelectorAll('.ak').forEach((el) => el.classList.toggle('auto', G.auto));
+  if (!G.auto) $('gknobs').querySelectorAll('[data-v]').forEach((el) => { el.textContent = el.dataset.v === 'thr' ? gThrDb().toFixed(0) + ' dB' : Math.round(gRelMs()) + ' ms'; });
+  else $('gknobs').querySelector('[data-v="rel"]').textContent = '120 ms';
   if (!G.on) $('gled').className = 'gled';
 }
 $('gknobs').innerHTML = knobHTML('thr', 'Threshold', G.thr, gThrDb().toFixed(0) + ' dB') + knobHTML('rel', 'Release', G.rel, Math.round(gRelMs()) + ' ms');
@@ -1336,7 +1522,8 @@ bindKnobs($('gknobs'), (k) => G[k], (k, v) => {
   $('gknobs').querySelector(`[data-v="${k}"]`).textContent = k === 'thr' ? gThrDb().toFixed(0) + ' dB' : Math.round(gRelMs()) + ' ms';
   sendGate();
 });
-$('gon').addEventListener('click', () => { G.on = !G.on; renderGate(); sendGate(); renderChain(); });
+$('gon').addEventListener('click', () => { G.on = !G.on; if (!G.on) G.auto = false; renderGate(); sendGate(); renderChain(); });
+$('gauto').addEventListener('click', () => { G.auto = !G.auto; if (G.auto) G.on = true; renderGate(); sendGate(); renderChain(); });
 renderGate();
 const dbl = (d) => Math.pow(10, d / 20);
 const ampSt = (t) => { $('ampst').textContent = t; };
@@ -1378,6 +1565,35 @@ function renderAmp() {
   renderAmpKnobs(); showAmpCpu();
   $('flow') && renderChain();
 }
+// A synthetic spring tank IR: a dense, band-limited decaying wash plus the dispersive "drip": downward
+// chirps that come back every round trip of the spring and smear as they go.
+let springBuf = null;
+function springIr(c) {
+  if (springBuf && springBuf.sampleRate === c.sampleRate) return springBuf;
+  const sr = c.sampleRate, n = Math.round(sr * 2.5), b = c.createBuffer(2, n, sr);
+  let seed = 22222;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 1073741823.5 - 1; };
+  for (let ch = 0; ch < 2; ch++) {
+    const d = b.getChannelData(ch); let lp = 0, hp = 0;
+    const lpC = 1 - Math.exp(-2 * Math.PI * 3800 / sr), hpC = 1 - Math.exp(-2 * Math.PI * 250 / sr);
+    for (let i = 0; i < n; i++) {                            // wash: T60 about 2.2 s
+      const t = i / sr, env = Math.exp(-6.9 * t / 2.2) * Math.min(1, t / 0.012);
+      lp += lpC * (rnd() - lp); hp += hpC * (lp - hp); d[i] = (lp - hp) * env * 0.5;
+    }
+    const trip = 0.031 + ch * 0.0023;                        // two springs, slightly different lengths
+    for (let k = 1; k * trip < 2.2; k++) {                   // chirps: 4 kHz falling to 300 Hz, longer each trip
+      const t0 = k * trip, len = 0.012 + 0.004 * k, g = 0.55 * Math.pow(0.8, k), s0 = Math.round(t0 * sr), L = Math.round(len * sr);
+      let ph = 0;
+      for (let j = 0; j < L && s0 + j < n; j++) {
+        const x = j / L, f = 4000 * Math.pow(300 / 4000, x);
+        ph += 2 * Math.PI * f / sr; d[s0 + j] += Math.sin(ph) * Math.sin(Math.PI * x) * g;
+      }
+    }
+    let e = 0; for (let i = 0; i < n; i++) e += d[i] * d[i];
+    const norm = 1 / Math.sqrt(e); for (let i = 0; i < n; i++) d[i] *= norm;
+  }
+  return (springBuf = b);
+}
 function saveAmp() { store.set('hh.amp', JSON.stringify({ on: A.on, stereo: A.stereo, width: A.width, kn: AMPS.map((a) => a.kn) })); }
 function applyAmp() {
   if (!A.dry) return;
@@ -1386,8 +1602,19 @@ function applyAmp() {
     if (!a.post) return;
     a.pre.gain.setTargetAtTime(dbl(akDb(a, 'gain')), t, 0.01);
     a.post.gain.setTargetAtTime(A.on && live(i) ? dbl(akDb(a, 'master')) : 0, t, 0.01);
-    ['bass', 'mid', 'treble', 'presence'].forEach((k, j) => a.eq[j].gain.setTargetAtTime(akDb(a, k), t, 0.02));
+    ['bass', 'mid', 'treble', 'presence', 'res'].forEach((k, j) => a.eq[j].gain.setTargetAtTime(akDb(a, k), t, 0.02));
     a.pan.pan.setTargetAtTime(A.stereo ? (i ? 1 : -1) * A.width : 0, t, 0.02);
+    if (a.chWet) {
+      const fx = ampFx(a), ch = fx.includes('chorus') ? a.kn.chdepth || 0 : 0, rv = fx.includes('reverb') ? a.kn.reverb || 0 : 0;
+      a.chWet.gain.setTargetAtTime(Math.min(1, ch * 8) * 0.8, t, 0.03);       // wet comes in over the first eighth of Depth
+      a.chDep.gain.setTargetAtTime(0.004 * ch, t, 0.05);                     // up to ±4 ms
+      a.chLfo.frequency.setTargetAtTime(chHz(akv(a, 'chspeed')), t, 0.1);
+      const tr = fx.includes('trem') ? akv(a, 'trdepth') : 0;              // gain swings 1 .. 1 - depth
+      a.trem.gain.setTargetAtTime(1 - tr / 2, t, 0.03); a.trDep.gain.setTargetAtTime(tr / 2, t, 0.03);
+      a.trLfo.frequency.setTargetAtTime(trHz(akv(a, 'trspeed')), t, 0.1);
+      if (rv > 0 && !a.rv.buffer) a.rv.buffer = springIr(ctx);               // built on first use: a 2.5 s convolver isn't free
+      a.rvWet.gain.setTargetAtTime(Math.pow(rv, 1.8), t, 0.03);              // taper: 10% ≈ −36 dB, 30% ≈ −19, 50% ≈ −11, full ≈ level with dry
+    }
   });
   A.dry.gain.setTargetAtTime(A.on ? 0 : 1, t, 0.01);
 }
@@ -1524,7 +1751,10 @@ async function setupAmp() {
   applyBus();
   const sp = ctx.createChannelSplitter(2); A.clip.connect(sp);
   A.an = [0, 1].map((c) => { const an = ctx.createAnalyser(); an.fftSize = 1024; sp.connect(an, c); return an; });
-  const buf = new Float32Array(1024);
+  const buf = new Float32Array(1024), abuf = new Float32Array(1024);
+  A.anIn = ctx.createAnalyser(); A.anIn.fftSize = 1024; A.out.connect(A.anIn);   // level into the comp, for Auto
+  const rmsOf = (an) => { an.getFloatTimeDomainData(abuf); let s = 0, pk = 0; for (const v of abuf) { s += v * v; const a = v < 0 ? -v : v; if (a > pk) pk = a; } return [Math.sqrt(s / abuf.length), pk]; };
+  setInterval(() => { if (BC.cauto || BC.lauto) { const [ri] = rmsOf(A.anIn), [ro, po] = rmsOf(A.an[0]); busAuto(ri, po, ro); } }, 90);
   setInterval(() => A.an.forEach((an, c) => {                // output peak per channel
     an.getFloatTimeDomainData(buf); let pk = 0; for (const v of buf) { const a = v < 0 ? -v : v; if (a > pk) pk = a; }
     meter(c ? 'mR' : 'mL', c ? 'mRt' : 'mLt', pk);
@@ -1542,10 +1772,21 @@ async function setupAmp() {
     for (const [i, a] of AMPS.entries()) {
       a.pre = ctx.createGain(); a.post = ctx.createGain(); a.post.gain.value = 0; a.pan = new StereoPannerNode(ctx);
       a.nam = await A.eng.createNode(); a.irNode = new A.NAM.IrNode(ctx);
-      a.eq = [['lowshelf', 120, 0.7], ['peaking', 650, 0.8], ['highshelf', 2800, 0.7], ['peaking', 4800, 0.9]].map(([type, frequency, Q]) => new BiquadFilterNode(ctx, { type, frequency, Q }));
+      a.eq = [['lowshelf', 120, 0.7], ['peaking', 650, 0.8], ['highshelf', 2800, 0.7], ['peaking', 4800, 0.9], ['peaking', 75, 0.9]].map(([type, frequency, Q]) => new BiquadFilterNode(ctx, { type, frequency, Q }));
       a.namIn = ctx.createGain();                               // closed while a built-in amp plays
       split.connect(a.pre, i); a.pre.connect(a.namIn); a.namIn.connect(a.nam); a.nam.connect(a.eq[0]);
-      a.eq.forEach((f, j) => f.connect(j < 3 ? a.eq[j + 1] : a.irNode.input));
+      a.fxIn = ctx.createGain();                                // tone stack -> [dry, chorus, spring] -> cab
+      a.eq.forEach((f, j) => f.connect(j < a.eq.length - 1 ? a.eq[j + 1] : a.fxIn));
+      a.fxOut = ctx.createGain(); a.trem = ctx.createGain();     // dry + chorus + spring -> vibrato (tremolo) -> cab
+      a.fxIn.connect(a.fxOut); a.fxOut.connect(a.trem); a.trem.connect(a.irNode.input);
+      a.trLfo = new OscillatorNode(ctx, { frequency: 5 }); a.trDep = new GainNode(ctx, { gain: 0 });
+      a.trLfo.connect(a.trDep); a.trDep.connect(a.trem.gain); a.trLfo.start();
+      a.chDel = new DelayNode(ctx, { maxDelayTime: 0.05, delayTime: 0.007 }); a.chWet = new GainNode(ctx, { gain: 0 });
+      a.chLfo = new OscillatorNode(ctx, { frequency: 0.7 }); a.chDep = new GainNode(ctx, { gain: 0 });
+      a.chLfo.connect(a.chDep); a.chDep.connect(a.chDel.delayTime); a.chLfo.start();
+      a.fxIn.connect(a.chDel); a.chDel.connect(a.chWet); a.chWet.connect(a.fxOut);
+      a.rv = new ConvolverNode(ctx, { disableNormalization: true }); a.rvWet = new GainNode(ctx, { gain: 0 });
+      a.fxIn.connect(a.rv); a.rv.connect(a.rvWet); a.rvWet.connect(a.fxOut);
       a.irNode.output.connect(a.post); a.post.connect(a.pan); a.pan.connect(A.out);
     }
     applyAmp();
@@ -1586,6 +1827,7 @@ async function pickPreset(kind, v, i = A.cur) {
     const r = p.builtin ? null : await fetch(p.file); if (r && !r.ok) throw new Error('HTTP ' + r.status);
     if (kind === 'model') {
       a.model = p.builtin ? { name: p.name, builtin: p.builtin, text: '', preset: +v, credit: p.credit || '' } : { name: p.name, text: await r.text(), preset: +v, credit: p.credit || '' };
+      a.kn.reverb = 0; a.kn.chdepth = 0; a.kn.chspeed = 0.4; a.kn.trdepth = 0; a.kn.trspeed = 0.45; a.kn.res = 0.5;   // built-in effects start off
       if (p.knobs) Object.assign(a.kn, p.knobs);                          // the preset's starting settings
       a.autoLevel = true; saveAmp(); applyAmp();
       idb.set(IDB_KEYS[i][0], a.model).catch(() => {}); renderAmp();
@@ -1629,46 +1871,84 @@ const ampCard = $('ampcard');
 ampCard.addEventListener('dragover', (e) => { e.preventDefault(); ampCard.classList.add('drop'); });
 ampCard.addEventListener('dragleave', () => ampCard.classList.remove('drop'));
 ampCard.addEventListener('drop', (e) => { e.preventDefault(); ampCard.classList.remove('drop'); [...e.dataTransfer.files].forEach(loadAmpFile); });
-window.__hh = { get ctx() { return ctx; }, AMPS, A, makeBuiltin, BUILTIN };   // debug handle for headless tests
+// install hint: Chrome/Edge offer a real prompt; Safari installs from its menu. Hidden once installed.
+(() => {
+  const box = $('inst'), btn = $('instb'), hint = $('insth');
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  let ev = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; btn.hidden = false; box.hidden = false; });
+  btn.onclick = async () => { if (!ev) return; ev.prompt(); const r = await ev.userChoice; if (r.outcome === 'accepted') box.hidden = true; ev = null; };
+  addEventListener('appinstalled', () => { box.hidden = true; });
+  if (/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)) {   // Safari: no prompt event
+    btn.hidden = true; hint.textContent = /iphone|ipad/i.test(navigator.userAgent) ? 'Install: Share › Add to Home Screen' : 'Install: File › Add to Dock'; box.hidden = false;
+  }
+})();
+window.__hh = { get ctx() { return ctx; }, AMPS, A, makeBuiltin, BUILTIN, get REC() { return REC; }, loop: (b, n) => loopBuffer(b, n) };   // debug handle for headless tests
 Promise.all(IDB_KEYS.flat().map((k) => idb.get(k))).then(([m0, i0, m1, i1]) => {
   AMPS[0].model = m0 || null; AMPS[0].ir = i0 || null; AMPS[1].model = m1 || null; AMPS[1].ir = i1 || null;
   renderAmp();
   for (let i = 0; i < 2; i++) { engineIr(i); engineModel(i); }
 }).catch(() => {});
 
-// ---------- player presets: whole-rig starting points "in the style of" ----------
+// ---------- genre presets: whole-rig starting points ----------
 // Pedals: [file, knobs, toggles, [fs1, fs2]]; amp: preset name + knob overrides (Master stays auto-levelled).
+// stereo: true turns on Stereo with amp 2 as a copy of amp 1. Delay Type knob: (index + 0.5) / 7.
 const RIGS = [
-  { name: 'John Frusciante', desc: 'Pile fuzz, chorus and a tape delay into a low-gain Marshall',
-    pedals: [['patches/fuzz.js', [0.5, 0.6, 0.42, 0.05, 0, 0], [2, 1, 1], [false, true]],
-             ['patches/chorus.js', [0.3, 0.5, 0.35, 0.6, 0.45, 0.5], [1, 0, 0], [true, true]],
-             ['patches/delay.js', [0.5, 0.3, 0.25, 0.55, 0.3, 2.5 / 7], [0, 0, 1], [false, true]]],
-    amp: { model: 'Crunch · Marshall JCM800', kn: { gain: 0.42, bass: 0.5, mid: 0.55, treble: 0.6, presence: 0.55 } },
+  { name: 'Blues', desc: 'Light opto compression, a clean-blend overdrive, a soft analog echo and a small room, into an edge-of-breakup Fender',
+    pedals: [['patches/comp.js', [0.35, 0.45, 0.45, 0.55, 0.5, 0.35], [0, 0, 1], [true, false]],
+             ['patches/pegasus.js', [0.35, 0.5, 0.55, 0.5, 0.5, 0.55], [1, 1, 1], [true, false]],
+             ['patches/delay.js', [0.45, 0.25, 0.18, 0.45, 0.3, 1.5 / 7], [0, 1, 1], [true, false]],
+             ['patches/ambient-reverb.js', [0.3, 0.2, 0.1, 0.45, 0.25, 0], [1, 1, 1], [true, false]]],
+    amp: { model: 'Edge of breakup · Fender Deluxe Reverb', kn: { gain: 0.1, bass: 0.45, mid: 0.6, treble: 0.55, presence: 0.5 } },
     gate: { on: false } },
-  { name: 'David Gilmour', desc: 'Pile fuzz, dotted-eighth digital delay and a slow rotary into a clean, loud amp',
-    pedals: [['patches/fuzz.js', [0.5, 0.45, 0.4, 0.05, 0, 0], [2, 1, 1], [false, true]],
-             ['patches/delay.js', [0.62, 0.35, 0.3, 0.6, 0.1, 0.5 / 7], [1, 0, 1], [true, true]],
-             ['patches/rotary.js', [0.35, 0.55, 0.45, 0.45, 0.15, 0.5], [2, 1, 0], [false, false]]],
-    amp: { model: 'Clean · Roland JC-120', kn: { gain: 0.45, bass: 0.55, mid: 0.55, treble: 0.5, presence: 0.5 } },   // the only truly clean capture
-    gate: { on: true, thr: 0.4, rel: 0.45 } },
-  { name: 'John Mayer', desc: 'Light compression, a clean-blend overdrive ready to stomp, subtle analog delay and a short reverb into an edge-of-breakup amp',
-    pedals: [['patches/comp.js', [0.3, 0.45, 0.45, 0.55, 0.5, 0.3], [0, 0, 1], [true, true]],
-             ['patches/pegasus.js', [0.25, 0.55, 0.55, 0.5, 0.5, 0.5], [0, 1, 1], [false, true]],
-             ['patches/delay.js', [0.5, 0.25, 0.18, 0.5, 0.25, 1.5 / 7], [0, 1, 1], [true, true]],
-             ['patches/ambient-reverb.js', [0.35, 0.25, 0.1, 0.5, 0.3, 0], [1, 1, 1], [true, true]]],
-    amp: { model: 'Overdrive · Dumble ODS', kn: { gain: 0.3, bass: 0.5, mid: 0.55, treble: 0.55, presence: 0.5 } },
+  { name: 'Classic rock', desc: 'A mid-pushed overdrive into a crunchy Marshall and a little room; a subtle analog delay ready to stomp',
+    pedals: [['default', [0.55, 0.55, 0.55, 0.5, 0.6, 0.5], [1, 0, 2], [true, false]],
+             ['patches/delay.js', [0.55, 0.12, 0.08, 0.4, 0.2, 1.5 / 7], [0, 1, 1], [false, false]],
+             ['patches/ambient-reverb.js', [0.3, 0.15, 0.1, 0.5, 0.2, 0], [1, 1, 1], [true, false]]],
+    amp: { model: 'Crunch · Marshall JCM800', kn: { gain: 0.55, bass: 0.5, mid: 0.6, treble: 0.55, presence: 0.55 } },
+    gate: { on: true, thr: 0.4, rel: 0.4 } },
+  { name: 'Metal', desc: 'A boosted 5153 and a tight gate; a ducked delay ready to stomp for leads',
+    pedals: [['patches/delay.js', [0.5, 0.15, 0.08, 0.45, 0, 0.5 / 7], [2, 1, 1], [false, false]]],
+    amp: { model: 'High gain · Boosted EVH 5153', kn: { gain: 0.4, bass: 0.45, mid: 0.55, treble: 0.5, presence: 0.45 } },
+    gate: { on: true, thr: 0.55, rel: 0.25 } },
+  { name: 'Country', desc: 'Squashed VCA compression and a tape slapback into a clean JC-120',
+    pedals: [['patches/comp.js', [0.6, 0.2, 0.35, 0.6, 0.5, 0.3], [1, 2, 1], [true, false]],
+             ['patches/delay.js', [0.3, 0.1, 0.25, 0.55, 0.15, 2.5 / 7], [0, 0, 1], [true, false]],
+             ['patches/ambient-reverb.js', [0.25, 0.15, 0.05, 0.55, 0.2, 0], [1, 1, 1], [true, false]]],
+    amp: { model: 'Clean · Roland JC-120', kn: { gain: 0.45, bass: 0.5, mid: 0.45, treble: 0.6, presence: 0.55 } },
     gate: { on: false } },
-  { name: 'Dean DeLeo', desc: 'Overdrive, an analog slapback and a tremolo ready to stomp, into a crunchy Marshall',
-    pedals: [['default', [0.45, 0.55, 0.64, 0.5, 0.55, 0.5], [1, 0, 0], [true, true]],   // Level matched to bypass
-             ['patches/delay.js', [0.3, 0.1, 0.22, 0.5, 0.2, 1.5 / 7], [0, 0, 1], [true, true]],
-             ['patches/tremolo.js', [0.5, 0.65, 0.25, 0.5, 0.8, 0.5], [0, 0, 0], [false, true]]],
-    amp: { model: 'Crunch · Marshall JCM800', kn: { gain: 0.5, bass: 0.5, mid: 0.6, treble: 0.55, presence: 0.5 } },
-    gate: { on: true, thr: 0.45, rel: 0.4 } },
+  { name: 'Funk', desc: 'Fast compression and a pick-driven phaser sweep into a JC-120 with a touch of its chorus',
+    pedals: [['patches/comp.js', [0.55, 0.25, 0.3, 0.6, 0.5, 0.25], [1, 1, 1], [true, false]],
+             ['patches/phaser.js', [0.35, 0.7, 0.5, 0.5, 0.6, 0.5], [0, 0, 2], [true, false]]],
+    amp: { model: 'Clean · Roland JC-120', kn: { gain: 0.45, bass: 0.45, mid: 0.5, treble: 0.6, presence: 0.55, chdepth: 0.3, chspeed: 0.35 } },
+    gate: { on: false } },
+  { name: 'Surf', desc: 'Opto tremolo ready to stomp into a Fender with its spring reverb turned way up',
+    pedals: [['patches/tremolo.js', [0.55, 0.6, 0.3, 0.5, 0.7, 0.5], [2, 0, 0], [false, false]]],
+    amp: { model: 'Edge of breakup · Fender Deluxe Reverb', kn: { gain: 0.05, bass: 0.45, mid: 0.5, treble: 0.6, presence: 0.55, reverb: 0.75 } },
+    gate: { on: false } },
+  { name: 'Ambient', desc: 'Chorus, dotted-eighth ping-pong and a long reverb with the Ensemble pad, in stereo, clean',
+    pedals: [['patches/chorus.js', [0.25, 0.4, 0.4, 0.6, 0.4, 0.5], [1, 0, 0], [true, false]],
+             ['patches/stereo-delay.js', [0.62, 0.4, 0.3, 0.4, 0.85, 0.15], [1, 0, 1], [true, false]],
+             ['patches/ambient-reverb.js', [0.72, 0.45, 0.25, 0.4, 0.3, 0.15], [0, 1, 1], [true, false]]],
+    amp: { model: 'Clean · Roland JC-120', kn: { gain: 0.45, bass: 0.5, mid: 0.5, treble: 0.5, presence: 0.5 } },
+    stereo: true, gate: { on: false } },
+  { name: 'Shoegaze', desc: 'Germanium fuzz behind a gate, a slow chorus, dual-time stereo repeats and a big reverb into a Vox',
+    pedals: [['patches/fuzz.js', [0.4, 0.45, 0.45, 0.05, 0, 0.15], [1, 1, 1], [true, false]],
+             ['patches/chorus.js', [0.25, 0.35, 0.4, 0.55, 0.35, 0.5], [1, 0, 0], [true, false]],
+             ['patches/stereo-delay.js', [0.55, 0.35, 0.22, 0.4, 0.6, 0.2], [0, 1, 1], [true, false]],
+             ['patches/ambient-reverb.js', [0.7, 0.4, 0.15, 0.4, 0.35, 0], [0, 1, 1], [true, false]]],
+    amp: { model: 'Chime · Vox AC10', kn: { gain: 0.4, bass: 0.45, mid: 0.45, treble: 0.45, presence: 0.45 } },
+    stereo: true, gate: { on: true, thr: 0.4, rel: 0.55 } },   // the fuzz lifts pickup hiss ~36 dB; the gate keeps it out of the tails
+  { name: 'Bass', desc: 'Opto compression and a clean-blend drive ready to stomp, into a bass rig',
+    pedals: [['patches/comp.js', [0.5, 0.4, 0.5, 0.5, 0.5, 0.3], [0, 0, 0], [true, false]],
+             ['patches/pegasus.js', [0.3, 0.5, 0.5, 0.6, 0.7, 0.5], [1, 1, 1], [false, false]]],
+    amp: { model: "Bass · Joel Jaffe's bass rig", kn: {} },
+    gate: { on: false } },
 ];
 let MYRIGS = [];
 function renderRigMenu() {
   $('rigsel').innerHTML = '<option value="" selected disabled>Rigs…</option>' +
-    '<optgroup label="Player presets">' + RIGS.map((r, i) => `<option value="p:${i}" title="${esc(r.desc)}">In the style of ${esc(r.name)}</option>`).join('') + '</optgroup>' +
+    '<optgroup label="Genres">' + RIGS.map((r, i) => `<option value="p:${i}" title="${esc(r.desc)}">${esc(r.name)}</option>`).join('') + '</optgroup>' +
     (MYRIGS.length ? '<optgroup label="My rigs">' + MYRIGS.map((r, i) => `<option value="m:${i}">${esc(r.name)}</option>`).join('') + '</optgroup>' : '');
 }
 idb.get('myrigs').then((v) => { MYRIGS = Array.isArray(v) ? v : []; renderRigMenu(); }).catch(() => renderRigMenu());
@@ -1688,7 +1968,7 @@ function snapshot(name) {
       model: !a.model ? null : known(PRESETS.models, a.model) ? { name: a.model.name } : a.model.builtin ? { name: a.model.name, builtin: a.model.builtin } : { name: a.model.name, text: a.model.text },
       ir: !a.ir ? null : known(PRESETS.irs, a.ir) ? { name: a.ir.name } : { name: a.ir.name, wav: b64(a.ir.bytes) },
     })) },
-    gate: { on: G.on, thr: G.thr, rel: G.rel }, bus: { ...BC }, tuner: { ref: +$('tref').value || 440 },
+    gate: { on: G.on, auto: G.auto, thr: G.thr, rel: G.rel }, bus: { ...BC }, tuner: { ref: +$('tref').value || 440 },
   };
 }
 async function applySnapshot(d) {
@@ -1745,35 +2025,51 @@ $('rigexp').addEventListener('click', () => {
   document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
   showErr(`Exported "${name}".`, true);
 });
+// rigs load straight away; the toast offers Undo (the rig you had, as a snapshot) for 10 s
+let toastT = 0;
+function undoToast(msg, prev) {
+  const t = $('toast');
+  t.innerHTML = `<span>${esc(msg)}</span><button class="mini" id="undo">Undo</button>`; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 10000);
+  $('undo').onclick = async () => { t.hidden = true; try { await applySnapshot(prev); } catch (e) { showErr('Could not undo: ' + e.message); } };
+}
 $('rigimp').addEventListener('change', async () => {
   const f = $('rigimp').files[0]; $('rigimp').value = ''; if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if (!confirm(`Load "${d.name || f.name}"? It replaces your pedals, amps and dynamics.`)) return;
-    await applySnapshot(d); showErr(`Loaded "${d.name || f.name}".`, true);
+    const prev = snapshot('before'); await applySnapshot(d); undoToast(`Loaded "${d.name || f.name}".`, prev);
   } catch (e) { showErr('Could not import ' + f.name + ': ' + e.message); }
 });
 $('rigsel').addEventListener('change', async () => {
   const v = $('rigsel').value; $('rigsel').selectedIndex = 0;
   if (v.startsWith('m:')) {                                   // one of My rigs
-    const m = MYRIGS[+v.slice(2)]; if (!m || !confirm(`Load "${m.name}"? It replaces your pedals, amps and dynamics.`)) return;
-    try { await applySnapshot(m); showErr(`Loaded "${m.name}".`, true); } catch (e) { showErr('Could not load that rig: ' + e.message); }
+    const m = MYRIGS[+v.slice(2)]; if (!m) return;
+    try { const prev = snapshot('before'); await applySnapshot(m); undoToast(`Loaded "${m.name}".`, prev); } catch (e) { showErr('Could not load that rig: ' + e.message); }
     return;
   }
   const r = RIGS[+v.slice(2)];
-  if (!r || !confirm(`Load a starting point in the style of ${r.name}? It replaces your pedals and amp settings.`)) return;
+  if (!r) return;
+  const prev = snapshot('before');
   try {
     const codes = await Promise.all(r.pedals.map(([f]) => f === 'default' ? DEF : fetch(f, { cache: 'no-cache' }).then((x) => { if (!x.ok) throw new Error(f + ': HTTP ' + x.status); return x.text(); })));
     chain = r.pedals.map(([, k, t, fs], i) => { const c = newSlot(codes[i]); c.labels = readLabels(codes[i]); c.k = k.slice(); c.t = t.slice(); c.fs = fs.slice(); return c; });
     sel = 0; save(); renderChain(); renderEditor(); sendChain();
-    Object.assign(G, { on: !!r.gate.on }, r.gate.thr != null ? { thr: r.gate.thr, rel: r.gate.rel } : {});
+    Object.assign(G, { on: !!r.gate.on, auto: false }, r.gate.thr != null ? { thr: r.gate.thr, rel: r.gate.rel } : {});
     $('gknobs').innerHTML = knobHTML('thr', 'Threshold', G.thr, gThrDb().toFixed(0) + ' dB') + knobHTML('rel', 'Release', G.rel, Math.round(gRelMs()) + ' ms');
     renderGate(); sendGate();
     A.on = true; A.stereo = false; A.cur = 0; saveAmp(); if (typeof sendStereo === 'function') sendStereo();
     const mi = PRESETS.models.findIndex((m) => m.name === r.amp.model);
     if (mi >= 0) await pickPreset('model', String(mi), 0);
     Object.assign(AMPS[0].kn, r.amp.kn); saveAmp(); applyAmp(); renderAmp();
-    showErr('Loaded a starting point in the style of ' + r.name + '.', true);
+    if (r.stereo) {                                           // amp 2 = a copy of amp 1, then Stereo on
+      const a1 = AMPS[0], a2 = AMPS[1];
+      Object.assign(a2.kn, a1.kn); a2.autoLevel = false;
+      a2.model = a1.model ? { ...a1.model } : null; a2.ir = a1.ir ? { ...a1.ir, bytes: a1.ir.bytes.slice(0) } : null;
+      a2.model ? idb.set(IDB_KEYS[1][0], a2.model).catch(() => {}) : idb.del(IDB_KEYS[1][0]).catch(() => {});
+      a2.ir ? idb.set(IDB_KEYS[1][1], a2.ir).catch(() => {}) : idb.del(IDB_KEYS[1][1]).catch(() => {});
+      A.stereo = true; saveAmp(); sendStereo(); renderAmp(); applyAmp(); engineIr(1); engineModel(1);
+    }
+    undoToast('Loaded the ' + r.name + ' rig.', prev);
   } catch (e) { showErr('Could not load that preset: ' + e.message); }
 });
 
@@ -1870,6 +2166,11 @@ async function ensureCtx() {
     if (m.type === 'm') {
       meter('mi', 'mit', m.i); meter('mo', 'mot', m.o);
       $('gled').className = 'gled' + (m.g < 0 ? '' : m.g > 0.5 ? ' open' : ' shut');
+      if (m.gt != null && G.auto) {                           // the auto threshold, shown on the knob
+        const v = Math.max(0, Math.min(1, (m.gt + 90) / 70)), kel = $('gknobs').querySelector('[data-k="thr"]');
+        if (kel) kel.style.setProperty('--r', (-135 + v * 270) + 'deg');
+        $('gknobs').querySelector('[data-v="thr"]').textContent = m.gt.toFixed(0) + ' dB';
+      }
       m.leds.forEach((l, s) => {
         const ps = slotEl(s); if (!ps || !l) return;
         ps.querySelectorAll('.led').forEach((el, i) => el.classList.toggle('on', l[i] > 0.5));
@@ -1893,6 +2194,7 @@ async function ensureCtx() {
 }
 const cpuS = [];                                             // smoothed; the worklet clock may be 1 ms
 function disconnectSrc() {
+  if (REC.reamp) { REC.reamp = 0; renderTakes(); }
   if (src) { try { src.stop && src.stop(); } catch (e) {} src.disconnect(); src = null; }
 }
 async function startLive() {
@@ -1936,17 +2238,117 @@ $('file').addEventListener('change', async () => {
   const f = $('file').files[0]; if (!f) return;
   try {
     await ensureCtx(); await ctx.resume();
-    fileBuf = await ctx.decodeAudioData(await f.arrayBuffer());
-    disconnectSrc();
-    if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
-    src = ctx.createBufferSource(); src.buffer = fileBuf; src.loop = true;
-    src.connect(inGain); src.start();
-    $('status').textContent = `Looping ${f.name} (${fileBuf.duration.toFixed(1)} s). Channel 1 only.`;
-    $('live').hidden = false;
+    loopBuffer(await ctx.decodeAudioData(await f.arrayBuffer()), f.name);
   } catch (e) { $('status').textContent = 'Could not decode file: ' + e.message; }
   $('file').value = '';
 });
 $('live').addEventListener('click', startLive);
+function loopBuffer(buf, name) {
+  fileBuf = buf;
+  disconnectSrc();
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+  src = ctx.createBufferSource(); src.buffer = fileBuf; src.loop = true;
+  src.connect(inGain); src.start();
+  $('status').textContent = `Looping ${name} (${fileBuf.duration.toFixed(1)} s). Channel 1 only.`;
+  $('live').hidden = false;
+}
+
+// ---------- recorder: a floating panel; each take keeps the dry DI and the stereo wet output ----------
+const REC = { node: null, on: false, parts: [], t0: 0, timer: 0, takes: [], n: 0, done: null, play: null, playing: '' };
+const recp = $('recp');
+function recShow(v) {
+  recp.hidden = !v; $('recopen').setAttribute('aria-pressed', String(v));
+  if (v) { const p = JSON.parse(store.get('hh.recpos') || 'null'); if (p) recPlace(p.x, p.y); }
+}
+function recPlace(x, y) {
+  const r = recp.getBoundingClientRect();
+  x = Math.max(4, Math.min(innerWidth - r.width - 4, x)); y = Math.max(4, Math.min(innerHeight - 44, y));
+  recp.style.left = x + 'px'; recp.style.top = y + 'px'; recp.style.right = 'auto';
+}
+$('recopen').addEventListener('click', () => recShow(recp.hidden));
+$('recx').addEventListener('click', () => recShow(false));
+$('rech').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button')) return;
+  const r = recp.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+  $('rech').setPointerCapture(e.pointerId);
+  const mv = (ev) => recPlace(ev.clientX - dx, ev.clientY - dy);
+  const up = () => { $('rech').removeEventListener('pointermove', mv); $('rech').removeEventListener('pointerup', up);
+    const q = recp.getBoundingClientRect(); store.set('hh.recpos', JSON.stringify({ x: q.left, y: q.top })); };
+  $('rech').addEventListener('pointermove', mv); $('rech').addEventListener('pointerup', up);
+});
+const mmss = (s) => Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0');
+async function recStart() {
+  await ensureCtx(); await ctx.resume();
+  if (!REC.node) {
+    REC.node = new AudioWorkletNode(ctx, 'rec-tap', { numberOfInputs: 2, numberOfOutputs: 0, channelCount: 2, channelCountMode: 'explicit' });
+    inGain.connect(REC.node, 0, 0); A.clip.connect(REC.node, 0, 1);
+    REC.node.port.onmessage = (e) => { if (e.data.done) { if (REC.done) REC.done(); } else REC.parts.push(e.data); };
+  }
+  REC.parts = []; REC.on = true; REC.t0 = performance.now();
+  REC.node.port.postMessage({ on: true });
+  $('recgo').classList.add('rec'); ledLabel($('recgo'), 'Stop');
+  REC.timer = setInterval(() => { $('rect').textContent = mmss((performance.now() - REC.t0) / 1000); }, 100);
+}
+async function recStop() {
+  REC.on = false; clearInterval(REC.timer);
+  $('recgo').classList.remove('rec'); ledLabel($('recgo'), 'Record');
+  await new Promise((res) => { REC.done = res; REC.node.port.postMessage({ on: false }); });
+  const len = REC.parts.reduce((a, p) => a + p[0].length, 0);
+  if (!len) return;
+  const ch = [0, 1, 2].map((c) => { const out = new Float32Array(len); let o = 0; for (const p of REC.parts) { out.set(p[c], o); o += p[c].length; } return out; });
+  REC.parts = [];
+  const n = ++REC.n, stamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
+  REC.takes.unshift({ n, len, sr: ctx.sampleRate, dry: wavBlob([ch[0]], ctx.sampleRate), wet: wavBlob([ch[1], ch[2]], ctx.sampleRate), dryPcm: ch[0], name: `spaceaxe-take${n}-${stamp}` });
+  renderTakes();
+}
+$('recgo').addEventListener('click', () => REC.on ? recStop() : recStart().catch((e) => showErr('Recorder: ' + e.message)));
+function wavBlob(chs, sr) {                                  // 32-bit float WAV
+  const nc = chs.length, n = chs[0].length, data = n * nc * 4, b = new ArrayBuffer(44 + data), v = new DataView(b);
+  const str = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + data, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 3, true); v.setUint16(22, nc, true); v.setUint32(24, sr, true); v.setUint32(28, sr * nc * 4, true);
+  v.setUint16(32, nc * 4, true); v.setUint16(34, 32, true); str(36, 'data'); v.setUint32(40, data, true);
+  const f = new Float32Array(b, 44);
+  for (let i = 0; i < n; i++) for (let c = 0; c < nc; c++) f[i * nc + c] = chs[c][i];
+  return new Blob([b], { type: 'audio/wav' });
+}
+function renderTakes() {
+  $('takes').innerHTML = REC.takes.map((t) => `<li data-n="${t.n}"><b>Take ${t.n} <span>${mmss(t.len / t.sr)}</span></b>` +
+    `<button class="mini${REC.playing === t.n + 'w' ? ' on' : ''}" data-a="pw">${REC.playing === t.n + 'w' ? '■' : '▶'} Wet</button>` +
+    `<button class="mini${REC.playing === t.n + 'd' ? ' on' : ''}" data-a="pd">${REC.playing === t.n + 'd' ? '■' : '▶'} Dry</button>` +
+    `<button class="mini${REC.reamp === t.n ? ' on' : ''}" data-a="re" title="${REC.reamp === t.n ? 'Stop the loop' : 'Loop the dry take through the rig'}">${REC.reamp === t.n ? '■ Re-amp' : 'Re-amp'}</button>` +
+    `<button class="mini" data-a="sw" title="Download the wet take (stereo WAV)">⤓ Wet</button>` +
+    `<button class="mini" data-a="sd" title="Download the dry take (mono WAV)">⤓ Dry</button>` +
+    `<button class="mini" data-a="x" aria-label="Delete take">✕</button></li>`).join('');
+}
+$('takes').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button'), li = e.target.closest('li'); if (!btn || !li) return;
+  const t = REC.takes.find((x) => x.n === +li.dataset.n); if (!t) return;
+  const a = btn.dataset.a;
+  if (a === 'pw' || a === 'pd') {                            // listen back in the browser, outside the rig
+    const key = t.n + a[1], was = REC.playing === key;
+    if (REC.play) { REC.play.pause(); URL.revokeObjectURL(REC.play.src); REC.play = null; }
+    REC.playing = '';
+    if (!was) {
+      REC.play = new Audio(URL.createObjectURL(a === 'pw' ? t.wet : t.dry)); REC.playing = key;
+      REC.play.onended = () => { REC.playing = ''; renderTakes(); };
+      REC.play.play();
+    }
+    renderTakes();
+  } else if (a === 'sw' || a === 'sd') {
+    const l = document.createElement('a'); l.href = URL.createObjectURL(a === 'sw' ? t.wet : t.dry);
+    l.download = t.name + (a === 'sw' ? '-wet' : '-dry') + '.wav'; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 1000);
+  } else if (a === 're') {
+    if (REC.reamp === t.n) {                                  // second press: stop the loop
+      disconnectSrc(); REC.reamp = 0; renderTakes();
+      $('status').textContent = 'Re-amp stopped. Live or Start audio brings your guitar back.';
+      return;
+    }
+    if (REC.on) return showErr('Stop recording before re-amping.');
+    const buf = ctx.createBuffer(1, t.len, t.sr); buf.copyToChannel(t.dryPcm, 0);
+    loopBuffer(buf, 'take ' + t.n + ' (dry)'); REC.reamp = t.n; renderTakes();
+  } else if (a === 'x') { REC.takes = REC.takes.filter((x) => x !== t); renderTakes(); }
+});
 
 if (store.get('hh.ss') === '1') $('smallscreen').classList.add('gone');
 $('ssx').addEventListener('click', () => { $('smallscreen').classList.add('gone'); store.set('hh.ss', '1'); });

@@ -3,8 +3,12 @@
 // in-loop damping (Tone) and two-band decay (Low end), input diffusion, Freeze/Infinite.
 // Ensemble: 48 bands from 70 Hz to 6 kHz; each band's upper partials are rebuilt from its own phase,
 // bloom in and sustain, pass through a string-ensemble chorus, and feed the tank, so Freeze captures them.
-// No pitch tracking, so chords stay intact. T1 picks the partials (octave / octave + fifth / full),
-// T3 how fast they bloom; Tone colours them from dark to bright; knob 6 sets the amount (0 = off, no CPU).
+// No pitch tracking, so chords stay intact. Tone colours the partials from dark to bright;
+// knob 6 sets the amount (0 = off, no CPU).
+//
+// T1   Ensemble partials: Octave / Octave + fifth / Full
+// T2   Low end in the tail: Low cut / Tight / Full
+// T3   Ensemble bloom: Fast / Bloom / Slow
 // (The engine constant above also selects the earlier lab engines; see drafts/ensemble/.)
 //
 // FS1  tap: bypass with trails.

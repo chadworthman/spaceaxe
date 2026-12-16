@@ -12,7 +12,41 @@
         "treble": 0.55,
         "presence": 0.5
       },
-      "includesCab": true
+      "includesCab": true,
+      "fx": [
+        "reverb",
+        "chorus"
+      ],
+      "panel": [
+        [
+          "gain",
+          "Volume"
+        ],
+        [
+          "treble",
+          "Treble"
+        ],
+        [
+          "mid",
+          "Middle"
+        ],
+        [
+          "bass",
+          "Bass"
+        ],
+        [
+          "reverb",
+          "Reverb"
+        ],
+        [
+          "chspeed",
+          "Speed"
+        ],
+        [
+          "chdepth",
+          "Depth"
+        ]
+      ]
     },
     {
       "name": "Clean · Friedman IR-D preamp",
@@ -39,7 +73,41 @@
         "mid": 0.55,
         "treble": 0.55,
         "presence": 0.5
-      }
+      },
+      "fx": [
+        "reverb",
+        "trem"
+      ],
+      "panel": [
+        [
+          "gain",
+          "Volume"
+        ],
+        [
+          "treble",
+          "Treble"
+        ],
+        [
+          "bass",
+          "Bass"
+        ],
+        [
+          "reverb",
+          "Reverb"
+        ],
+        [
+          "trspeed",
+          "Speed"
+        ],
+        [
+          "trdepth",
+          "Intensity"
+        ]
+      ],
+      "dial": [
+        1,
+        10
+      ]
     },
     {
       "name": "Chime · Vox AC10",
@@ -52,7 +120,32 @@
         "mid": 0.45,
         "treble": 0.45,
         "presence": 0.45
-      }
+      },
+      "fx": [
+        "reverb"
+      ],
+      "panel": [
+        [
+          "gain",
+          "Gain"
+        ],
+        [
+          "treble",
+          "Treble"
+        ],
+        [
+          "bass",
+          "Bass"
+        ],
+        [
+          "reverb",
+          "Reverb"
+        ],
+        [
+          "master",
+          "Volume"
+        ]
+      ]
     },
     {
       "name": "Crunch · Marshall JCM800",
@@ -65,7 +158,33 @@
         "mid": 0.6,
         "treble": 0.55,
         "presence": 0.55
-      }
+      },
+      "panel": [
+        [
+          "presence",
+          "Presence"
+        ],
+        [
+          "bass",
+          "Bass"
+        ],
+        [
+          "mid",
+          "Middle"
+        ],
+        [
+          "treble",
+          "Treble"
+        ],
+        [
+          "master",
+          "Master"
+        ],
+        [
+          "gain",
+          "Pre-amp"
+        ]
+      ]
     },
     {
       "name": "Overdrive · Dumble ODS",
@@ -78,7 +197,33 @@
         "mid": 0.6,
         "treble": 0.5,
         "presence": 0.5
-      }
+      },
+      "panel": [
+        [
+          "gain",
+          "Volume"
+        ],
+        [
+          "treble",
+          "Treble"
+        ],
+        [
+          "mid",
+          "Middle"
+        ],
+        [
+          "bass",
+          "Bass"
+        ],
+        [
+          "presence",
+          "Presence"
+        ],
+        [
+          "master",
+          "Master"
+        ]
+      ]
     },
     {
       "name": "High gain · Boosted EVH 5153",
@@ -91,7 +236,37 @@
         "mid": 0.45,
         "treble": 0.5,
         "presence": 0.45
-      }
+      },
+      "panel": [
+        [
+          "gain",
+          "Gain"
+        ],
+        [
+          "bass",
+          "Low"
+        ],
+        [
+          "mid",
+          "Mid"
+        ],
+        [
+          "treble",
+          "High"
+        ],
+        [
+          "master",
+          "Volume"
+        ],
+        [
+          "presence",
+          "Presence"
+        ],
+        [
+          "res",
+          "Resonance"
+        ]
+      ]
     },
     {
       "name": "High gain · Omega Obsidian",
@@ -117,7 +292,29 @@
         "mid": 0.5,
         "treble": 0.5,
         "presence": 0.5
-      }
+      },
+      "panel": [
+        [
+          "gain",
+          "Volume"
+        ],
+        [
+          "bass",
+          "Bass"
+        ],
+        [
+          "mid",
+          "Midrange"
+        ],
+        [
+          "treble",
+          "Treble"
+        ],
+        [
+          "master",
+          "Master"
+        ]
+      ]
     },
     {
       "name": "Bass · Joel Jaffe's bass rig",
@@ -144,7 +341,10 @@
         "mid": 0.45,
         "treble": 0.55,
         "presence": 0.5
-      }
+      },
+      "fx": [
+        "reverb"
+      ]
     },
     {
       "name": "British chime",
@@ -157,7 +357,10 @@
         "mid": 0.5,
         "treble": 0.55,
         "presence": 0.55
-      }
+      },
+      "fx": [
+        "reverb"
+      ]
     },
     {
       "name": "Classic crunch",
