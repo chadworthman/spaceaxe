@@ -40,6 +40,9 @@ button,select,input{font:inherit;color:inherit}
 
 header{max-width:1720px;margin:0 auto;padding:24px 20px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
 header p{margin:0;color:var(--dim);max-width:62ch}
+.hright{display:flex;align-items:center;gap:14px;margin-left:auto}
+.glink{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border:1px solid var(--line);border-radius:8px;background:#2c3036;color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
+.glink:hover{border-color:var(--amber);color:var(--amber)}
 .toast{position:fixed;z-index:60;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;background:#2c3036;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0008;font-size:14px}
 .toast[hidden]{display:none}
 .dyb{display:flex;flex-direction:column;gap:6px}
@@ -406,7 +409,8 @@ h3.legend{font-size:15px}
   <circle cx="452" cy="150" r="16" fill="#ffd08a"/>
 </svg><span>spaceaxe</span></h1>
   <p>A guitar rig in the browser. Pedals that port to a Daisy Seed, neural amps and cabs, a strobe tuner, gate and compressor. Plug in and play.</p>
-  <span class="inst" id="inst" hidden><button class="mini" id="instb">Install app</button><span id="insth">Its own window, no tabs, one click from the Dock.</span></span>
+  <div class="hright"><a class="glink" href="/guide/" target="_blank" rel="noopener" title="User guide: every control, amp and pedal (printable)">Guide</a>
+  <span class="inst" id="inst" hidden><button class="mini" id="instb">Install app</button><span id="insth">Its own window, no tabs, one click from the Dock.</span></span></div>
 </header>
 
 <div class="recp" id="recp" hidden role="dialog" aria-label="Recorder">
