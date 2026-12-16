@@ -376,7 +376,101 @@ h3.legend{font-size:15px}
 .rack .gled{width:9px;height:9px;box-shadow:0 0 0 2px #1a1d20}
 .rack #acpu .vu{width:84px;height:46px}
 .rack .card.drop,.unit.drop{outline:2px dashed var(--warn);outline-offset:-6px}
-@media(max-width:800px){.unit{padding:12px 16px}.ear{display:none}.grp.sep{padding-left:0}.grp.sep::before{display:none}.strobe{grid-template-columns:minmax(0,1fr) 5em}}
+/* ---------- rack layout: one row per unit from 1280 px up ---------- */
+.unit{flex-wrap:nowrap;min-height:104px;gap:14px}
+.unit.u2{min-height:188px}
+.unit>.legend{flex:none}
+.rack .tgrp .rbtn,.rack .dyn .rbtn{min-height:28px;padding:5px 9px;font-size:13px}
+/* input: controls, then the meters, then a compact tuner. The status line may run to two lines */
+.ingrp{flex:1 1 430px;max-width:640px}
+.ingrp>.grp.col{gap:6px}
+.ingrp .inrow:last-child{min-height:30px}
+.fader{flex:0 1 150px;min-width:80px}
+@media(max-width:1439px){.fader{flex-basis:100px}}
+#status{flex:1 1 0;margin:0;min-width:0;max-width:none;white-space:normal;line-height:1.2;max-height:2.4em;text-wrap:pretty}
+.mgrp{flex:1 1 170px}
+.rack .meters{grid-template-columns:auto minmax(40px,1fr) 3.7em}
+.rack .meters .eng{white-space:nowrap}
+.rack .meters .readout{min-width:0}
+.rack .bar{container-type:inline-size}
+.rack .bar i{background-image:linear-gradient(90deg,#5bd36b 0 86%,#f2b33d 86% 95.4%,#f05545 95.4%);background-size:100cqw 100%}
+/* tuner: legend over its switches (as in Dynamics), strobe beside */
+.tungrp{flex:none;display:grid;grid-template-columns:auto clamp(196px,16vw,300px);gap:4px 10px;align-items:center}
+.tungrp>.legend{grid-area:1/1;line-height:15px}
+.tungrp>.tgrp{grid-area:2/1}
+.tungrp>.strobe{grid-area:1/2/3/3;max-width:none;grid-template-columns:minmax(0,1fr) 4.2em}
+/* amp: display, then every knob on one row whatever the count, switches at the right edge */
+.ahead,.swgrp{flex:none}
+.ampvfd{flex:1 1 400px;max-width:760px}
+.ampvfd #ampst{white-space:normal;line-height:1.25;height:2.5em;min-height:0;margin-top:5px;text-wrap:pretty}
+.kgrp{flex:1.3 1 386px}
+.rack #aknobs{flex:1;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(46px,1fr);gap:10px 8px}
+.swgrp #awidth{margin-left:0}
+/* dynamics: legend over its two switches, knobs beside, GR last; the three share the row by knob count */
+.udyn{gap:12px}
+.udyn .grp.sep{padding-left:12px}
+.dyn{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;grid-auto-columns:auto;gap:4px 8px;align-items:center;flex:2 1 auto}
+.dyn:has(.g5){flex-grow:5}
+.dyn>.legend{grid-area:1/1;line-height:15px}
+.dyn>.dyb{grid-area:2/1;gap:5px}
+.dyn>.aknobs{grid-area:1/2/3/3}
+.dyn>.grm{grid-area:1/3/3/4}
+.rack .dyn .aknobs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:5px}
+.rack .dyn .ak{min-width:46px}
+/* touch: 40 px targets */
+@media(pointer:coarse),(max-width:1129px){
+  .rack .rbtn,.rack .vsel,.rack .vbtn2,.rack .ampvfd .atab,.rack .tgrp .rbtn,.rack .dyn .rbtn{min-height:40px}
+  .rack .vbtn2{min-width:40px;justify-content:center}
+  .rack .mini-vfd{min-height:40px}
+  .fader{height:40px}
+}
+/* under 1280 the input unit takes two rows: controls, then meters + tuner */
+@media(max-width:1279px){
+  .uin{flex-wrap:wrap;row-gap:12px}
+  .ingrp{flex:1 1 calc(100% - 130px);max-width:none}
+  .uin .mgrp{flex:1 1 300px;padding-left:0}.uin .mgrp::before{display:none}
+}
+/* under 1130 the amp knobs take their own row and the Dynamics legend its own line */
+@media(max-width:1129px){
+  .uamp,.udyn{flex-wrap:wrap;row-gap:12px}
+  .ampvfd{max-width:none}
+  .swgrp{order:2}
+  .kgrp{order:3;flex:1 1 100%;padding-left:0}.kgrp::before{display:none}
+  .udyn>.legend{flex:1 1 100%}
+  .udyn #gatecard{padding-left:0}#gatecard::before{display:none}
+}
+/* phone: one column */
+@media(max-width:800px){
+  .unit{padding:12px 16px}.ear{display:none}
+  .unit>.grp.sep,.udyn .grp.sep{padding-left:0}.unit>.grp.sep::before{display:none}
+}
+@media(max-width:700px){
+  .unit>.legend,.unit>.grp{flex:1 1 100%}
+  .ingrp .inrow{flex-wrap:wrap}
+  .ingrp .inrow .vsel{order:9;flex:1 1 100%;max-width:none}
+  .fader{flex:1 1 90px}
+  #status{flex:1 1 100%}
+  .uin .mgrp{flex:1 1 100%}
+  .tungrp{grid-template-columns:minmax(0,1fr);gap:10px}
+  .tungrp>.legend{grid-area:1/1}
+  .tungrp>.strobe{grid-area:2/1;grid-template-columns:minmax(0,1fr) 5em}
+  .tungrp>.tgrp{grid-area:3/1;display:flex}
+  .tgrp .mini-vfd{flex:1}
+  .grp.ahead{flex-direction:row;align-items:center;justify-content:space-between}
+  .ampvfd{flex:1 1 100%;min-width:0}
+  .ampvfd .amprow{grid-template-columns:minmax(0,1fr) auto auto}
+  .ampvfd .amprow>label:not(.vbtn2){grid-column:1/-1;margin-bottom:-2px}
+  .grp.swgrp{flex-direction:row;align-items:center;gap:10px}
+  .rack #aknobs{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dyn{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+  .dyn>.legend{grid-area:1/1}
+  .dyn>.dyb{grid-area:1/2/2/4;flex-direction:row}
+  .dyn>.aknobs{grid-area:2/1/3/3}
+  .dyn>.grm{grid-area:2/3}
+  .rack .dyn .aknobs{grid-auto-columns:64px;gap:4px}
+  .rack .dyn .aknobs.g5{grid-auto-columns:minmax(0,1fr)}
+  .rack .dyn .ak{min-width:0}
+}
 
 /* ---------- tuner ---------- */
 
@@ -424,8 +518,8 @@ h3.legend{font-size:15px}
 <p class="smallscreen" id="smallscreen">spaceaxe works best on a larger screen, with an audio interface and headphones. <button class="mini" id="ssx" aria-label="Dismiss">✕</button></p>
 <main>
 <div class="rack" role="region" aria-label="Rack">
-  <!-- 1U: input + tuner -->
-  <section class="unit" aria-label="Input and tuner">
+  <!-- 1U: input + meters + tuner -->
+  <section class="unit uin" aria-label="Input and tuner">
     <span class="ear l"></span>
     <h2 class="legend">Input</h2>
     <div class="grp ingrp">
@@ -446,6 +540,12 @@ h3.legend{font-size:15px}
       </div>
     </div>
     </div>
+    <div class="grp sep meters mgrp">
+      <span class="eng">In</span><div class="bar"><i id="mi"></i></div><span class="readout" id="mit">–∞</span>
+      <span class="eng">Pedals</span><div class="bar"><i id="mo"></i></div><span class="readout" id="mot">–∞</span>
+      <span class="eng">Out L</span><div class="bar"><i id="mL"></i></div><span class="readout" id="mLt">–∞</span>
+      <span class="eng">Out R</span><div class="bar"><i id="mR"></i></div><span class="readout" id="mRt">–∞</span>
+    </div>
     <div class="grp sep tungrp">
     <h3 class="legend sm">Tuner</h3>
     <div class="vfd strobe off" id="strobe">
@@ -462,9 +562,9 @@ h3.legend{font-size:15px}
   </section>
 
   <!-- 2U amp head -->
-  <section class="unit u2" aria-label="Amp and cab" id="ampcard">
+  <section class="unit u2 uamp" aria-label="Amp and cab" id="ampcard">
     <span class="ear l"></span>
-    <div class="grp col">
+    <div class="grp col ahead">
       <h2 class="legend">Amp</h2>
       <span class="cpu" id="acpu" title="CPU: share of real time the amp models take (measured offline when a model loads)"></span>
     </div>
@@ -482,8 +582,8 @@ h3.legend{font-size:15px}
       </div>
       <div id="ampst">Drop a .nam model or a cab IR (.wav) here.</div>
     </div>
-    <div class="grp sep"><div class="aknobs" id="aknobs"></div></div>
-    <div class="grp sep col">
+    <div class="grp sep kgrp"><div class="aknobs" id="aknobs"></div></div>
+    <div class="grp sep col swgrp">
       <div id="awidth"></div>
       <button class="rbtn" id="astereo" aria-pressed="false" title="Two amps, panned left and right"><i></i>Mono</button>
       <button class="rbtn" id="ampon" aria-pressed="true"><i></i>On</button>
@@ -491,32 +591,26 @@ h3.legend{font-size:15px}
     <span class="ear r"></span>
   </section>
 
-  <!-- 1U: dynamics + master meters -->
-  <section class="unit" aria-label="Dynamics and meters">
+  <!-- 1U: dynamics -->
+  <section class="unit udyn" aria-label="Dynamics and meters">
     <span class="ear l"></span>
     <h2 class="legend">Dynamics</h2>
-    <div class="grp sep" id="gatecard" aria-label="Noise gate">
+    <div class="grp sep dyn" id="gatecard" aria-label="Noise gate">
       <h3 class="legend sm">Gate <span class="gled" id="gled" title="Gate open"></span></h3>
       <div class="dyb"><button class="rbtn" id="gon" aria-pressed="false"><i></i>Off</button><button class="rbtn" id="gauto" aria-pressed="false" title="Auto: threshold follows your noise floor (+8 dB), release 120 ms"><i></i>Auto</button></div>
       <div class="aknobs g2" id="gknobs"></div>
     </div>
-    <div class="grp sep" aria-label="Bus compressor">
+    <div class="grp sep dyn" aria-label="Bus compressor">
       <h3 class="legend sm">Comp</h3>
       <div class="dyb"><button class="rbtn" id="bcon" aria-pressed="false"><i></i>Off</button><button class="rbtn" id="bcauto" aria-pressed="false" title="Auto: threshold follows your playing level, attack and release are set for guitar, makeup matches the level going in"><i></i>Auto</button></div>
       <div class="aknobs g5" id="bcknobs"></div>
       <div class="grm" title="Compressor gain reduction"><div class="vbar"><i id="bcgr"></i></div><span class="eng">GR</span><span class="readout" id="bcgrt">0.0</span></div>
     </div>
-    <div class="grp sep" aria-label="Limiter">
+    <div class="grp sep dyn" aria-label="Limiter">
       <h3 class="legend sm">Limit</h3>
       <div class="dyb"><button class="rbtn" id="bclim" aria-pressed="false"><i></i>Off</button><button class="rbtn" id="lmauto" aria-pressed="false" title="Auto: release follows the playing, fast on picked notes, slow on sustained chords"><i></i>Auto</button></div>
       <div class="aknobs g2" id="lmknobs"></div>
       <div class="grm" title="Limiter gain reduction"><div class="vbar"><i id="lmgr"></i></div><span class="eng">GR</span><span class="readout" id="lmgrt">0.0</span></div>
-    </div>
-    <div class="grp sep meters mgrp">
-      <span class="eng">In</span><div class="bar"><i id="mi"></i></div><span class="readout" id="mit">–∞</span>
-      <span class="eng">Pedals</span><div class="bar"><i id="mo"></i></div><span class="readout" id="mot">–∞</span>
-      <span class="eng">Out L</span><div class="bar"><i id="mL"></i></div><span class="readout" id="mLt">–∞</span>
-      <span class="eng">Out R</span><div class="bar"><i id="mR"></i></div><span class="readout" id="mRt">–∞</span>
     </div>
     <span class="ear r"></span>
   </section>
@@ -2148,7 +2242,7 @@ function drawStrobe() {
 }
 
 // ---------- audio ----------
-const db = (v) => v > 0 ? (20 * Math.log10(v)).toFixed(1) : '–∞';
+const db = (v) => v > 1e-6 ? (20 * Math.log10(v)).toFixed(1) : '–∞';   // below −120 dB is silence
 function meter(barId, txtId, v) {
   const d = v > 0 ? 20 * Math.log10(v) : -90;
   $(barId).style.width = Math.max(0, Math.min(100, (d + 60) / 60 * 100)) + '%';
