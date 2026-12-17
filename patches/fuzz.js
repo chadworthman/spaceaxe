@@ -91,6 +91,6 @@ return {
     let out = tLp * (1 - tone) + hi * tone;
     out += [0, 0.35, 0.8][mids] * (tHp - tLp);                 // the band between the two corners
     const d = out - dcX + dcR * dcY; dcX = out; dcY = d;
-    return d * level * 0.6 + x * blend;
+    return d * level * 0.28 + x * blend;                       // saturated, so the level is ~fixed: about -20 dBFS RMS at noon
   },
 };

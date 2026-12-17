@@ -86,7 +86,7 @@ return {
     last = y;
 
     dryG += sC * (dryT - dryG); wetG += sC * (wetT - wetG);
-    const mk = 1 / Math.max(dryG, wetG, 0.7);                 // dry + wet sum stays near unity
+    const mk = 1 / Math.max(0.85, Math.sqrt(dryG * dryG + wetG * wetG));   // fills the notch dip, at most +1.4 dB (1/max(dry, wet) was up to +4.4 dB, and in-phase peaks went to full scale)
     return (x * dryG + y * wetG) * (engaged ? level * mk : 1);
   },
 };

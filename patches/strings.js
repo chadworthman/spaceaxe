@@ -30,7 +30,7 @@ const VOICES = [
   { n: 'Synth strings', mix: [0.5, 1, 0.35], att: 0.1, dark: 0.8, ens: 1.4, gain: 0.9 },
   { n: 'Choir', mix: [0.3, 1, 0], att: 0.3, dark: 0.6, vox: 1, ens: 0.8, gain: 0.33 },
   { n: 'Slow swell', mix: [0.4, 1, 0.4], att: 1.1, dark: 0.65, ens: 1, gain: 1 },
-  { n: 'Octave shimmer', mix: [0, 0.6, 0.9], att: 0.35, dark: 0.8, ens: 1.2, gain: 1.15 },
+  { n: 'Octave shimmer', mix: [0, 0.6, 0.9], att: 0.35, dark: 0.8, ens: 0.6, gain: 1.15 },   // ens 1.2 warbled: the pitch wobble on the octave up was too much
 ];
 
 // --- bow: a swell on each pick, and a leveller ---
@@ -39,7 +39,9 @@ const envA = coef(300), envR = coef(5), slowC = coef(3), levA = coef(40), levR =
 let inHX = 0, inHY = 0;
 const inHR = 1 - TAU * 90 / sr;
 
-// --- section: two-tap grain shifters on one buffer (Hann crossfade), octave down and up ---
+// --- section: four-tap grain shifters on one buffer (Hann windows a quarter apart), octave down and up ---
+// Two taps let the crossfading grains partly cancel at the grain rate (20 Hz on the octave up): it sounded like
+// clipping, with junk between the harmonics at -12 dB (+1 dB on Octave shimmer). Four taps average that out: -24..-44 dB.
 const GSZ = pow2(Math.ceil(sr * 0.25)), GM = GSZ - 1, gBuf = new Float32Array(GSZ);
 let gw = 0;
 const GW = [0.08 * sr, 0.05 * sr], gPh = new Float64Array([0, 0.37]);
@@ -48,8 +50,9 @@ function gread(d) { const p = gw - d, i = Math.floor(p), f = p - i; return gBuf[
 function shift(j) {
   const W = GW[j];
   let p = gPh[j] + (1 - gR[j]) / W; p -= Math.floor(p); gPh[j] = p;
-  const q = p + 0.5 - Math.floor(p + 0.5), a = Math.sin(Math.PI * p), b = Math.sin(Math.PI * q);
-  return gread(2 + p * W) * a * a + gread(2 + q * W) * b * b;
+  let y = 0;
+  for (let t = 0; t < 4; t++) { let r = p + t * 0.25; r -= Math.floor(r); const w = Math.sin(Math.PI * r); y += gread(2 + r * W) * w * w; }
+  return y * 0.5;                                              // four sin² windows a quarter apart sum to 2
 }
 
 // --- body EQ and choir formants: TPT state-variable filters ---
@@ -75,7 +78,7 @@ let fw = 0, fp = 0, fGain = 0, fBase = 0;
 const VSZ = pow2(Math.ceil(sr * 0.01)), VM = VSZ - 1, vBuf = new Float32Array(VSZ);
 let vw = 0, vPh = 0, vibD = 0;
 const CSZ = pow2(Math.ceil(sr * 0.05)), CM = CSZ - 1, cBuf = new Float32Array(CSZ);
-let cw = 0, cSlow = 0, cFast = 0, ens = 1;
+let cw = 0, cSlow = 0, cFast = 0, ens = 1, rate = 1;          // rate: an optional 7th knob value scales the LFOs (Nimbus's Mod)
 const ch = new Float32Array(3);
 function cread(d) { const p = cw - d, i = Math.floor(p), f = p - i; return cBuf[i & CM] * (1 - f) + cBuf[(i + 1) & CM] * f; }
 
@@ -124,14 +127,14 @@ function voiceSample(x) {
 
   // vibrato: 5.2 Hz, a few cents
   if (vibD) {
-    vBuf[vw & VM] = y; vPh += 5.2 / sr; if (vPh >= 1) vPh -= 1;
+    vBuf[vw & VM] = y; vPh += 5.2 * rate / sr; if (vPh >= 1) vPh -= 1;
     const d = 2 + vibD * sr * (0.5 + 0.5 * Math.sin(TAU * vPh)), p = vw - d, i = Math.floor(p), fr = p - i;
     y = vBuf[i & VM] * (1 - fr) + vBuf[(i + 1) & VM] * fr; vw++;
   }
   // ensemble
   cBuf[cw & CM] = y;
-  cSlow += 0.63 / sr; if (cSlow >= 1) cSlow -= 1;
-  cFast += 6.3 / sr; if (cFast >= 1) cFast -= 1;
+  cSlow += 0.63 * rate / sr; if (cSlow >= 1) cSlow -= 1;
+  cFast += 6.3 * rate / sr; if (cFast >= 1) cFast -= 1;
   for (let v = 0; v < 3; v++) {
     const o = v / 3, dep = ens * V.ens;
     ch[v] = cread((9 + dep * 2.8 * Math.sin(TAU * (cSlow + o)) + dep * 0.4 * Math.sin(TAU * (cFast + o))) * sr / 1000);
@@ -163,7 +166,8 @@ return {
     oct = t[0] - 1;
     gR = oct < 0 ? [0.25, 1] : oct > 0 ? [1, 4] : [0.5, 2];   // the layers move with the section switch
     sus = [1.5, 6, 20][t[1]];                                 // how far the leveller may lift a fading note
-    vibD = [0, 0.00035, 0.0011][t[2]];
+    rate = k.length > 6 ? k[6] : 1;
+    vibD = t[2] <= 1 ? 0.00035 * t[2] : 0.00035 + 0.00075 * (t[2] - 1);   // Off / Light / Deep; in-between values glide (Nimbus's Mod)
     return [engaged ? 1 : 0, freeze ? 1 : 0];
   },
 

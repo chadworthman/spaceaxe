@@ -137,7 +137,7 @@ footer{color:var(--dim);font-size:14px;margin:48px 0 32px;padding-top:14px;borde
 <div class="card"><h3>Gate</h3>
 <dl><dt>Threshold</dt><dd>−90 to −20 dB, with 6 dB hysteresis and a 40 ms hold</dd><dt>Release</dt><dd>10 ms to 1 s</dd><dt>Auto</dt><dd>tracks your noise floor and sits 8 dB above it; release 120 ms</dd><dt>LED</dt><dd>green open, red shut</dd></dl></div>
 <div class="card"><h3>Comp</h3>
-<dl><dt>Threshold · Ratio</dt><dd>−40 to 0 dB; 1:1 to 20:1</dd><dt>Attack · Release</dt><dd>0.1–100 ms; 20 ms–1 s</dd><dt>Makeup</dt><dd>0 to +18 dB</dd><dt>Auto</dt><dd>threshold 4 dB under your playing level, attack and release set for guitar, makeup brings the output to −14 dB RMS. Ratio stays yours.</dd><dt>GR</dt><dd>gain reduction, dB</dd></dl></div>
+<dl><dt>Threshold · Ratio</dt><dd>−40 to 0 dB; 1:1 to 20:1</dd><dt>Attack · Release</dt><dd>0.1–100 ms; 20 ms–1 s</dd><dt>Makeup</dt><dd>0 to +18 dB</dd><dt>Auto</dt><dd>threshold 4 dB under your playing level, attack and release set for guitar, makeup brings the output to −18 dB RMS. Use Out for more volume. Ratio stays yours.</dd><dt>GR</dt><dd>gain reduction, dB</dd></dl></div>
 <div class="card"><h3>Limit and meters</h3>
 <dl><dt>Ceiling</dt><dd>−12 to 0 dB, then a soft clip just under it</dd><dt>Release</dt><dd>10–500 ms; Auto follows the playing (fast on picked notes, slow on chords)</dd><dt>Meters</dt><dd>In (the interface), Pedals (the chain's output), Out L and Out R (after the limiter)</dd></dl></div>
 </div>
@@ -236,6 +236,10 @@ footer{color:var(--dim);font-size:14px;margin:48px 0 32px;padding-top:14px;borde
 <dl><dt>Time · Repeats · Mix · Tone · Mod</dt><dd>as on Delay</dd><dt>Spread</dt><dd>depends on the mode</dd>
 <dt>T2</dt><dd>Ping-pong: repeats alternate L and R · Dual: the right side runs up to 1.5x longer · Wide: same time, opposite modulation</dd><dt>T1 · T3 · FS2</dt><dd>as on Delay</dd></dl>
 <div class="try"><b>Try:</b> Ping-pong, dotted 1/8, Repeats 4, Mix 3. In mono it's a plain delay.</div></div>
+<div class="card"><h3>Reverb</h3><p class="tag">A plain room, plate or hall for every day.</p>
+<dl><dt>Decay · Mix</dt><dd>length (Room 0.3–2.5 s, Plate 0.5–6 s, Hall 1–10 s), blend</dd><dt>Tone</dt><dd>how fast the highs die: dark to bright</dd><dt>Pre-delay · Size</dt><dd>0–150 ms gap, room size</dd><dt>Mod</dt><dd>a light chorus in the tail: 0 is static</dd>
+<dt>T1</dt><dd>Room / Plate / Hall</dd><dt>T2</dt><dd>low end in the tail: Cut / Tight / Full</dd><dt>T3</dt><dd>Cut / Trails / Wet only</dd><dt>FS2</dt><dd>Long: 3x the decay, a little louder</dd></dl>
+<div class="try"><b>Try:</b> Plate, Mix 3, Decay 5. Stomp Long for a solo.</div></div>
 <div class="card"><h3>Ambient</h3><p class="tag">Rooms to 50-second clouds, with a harmonic Ensemble pad that blooms under your playing.</p>
 <dl><dt>Decay · Mix · Pre-delay</dt><dd>length, blend, gap before the tail</dd><dt>Tone · Mod</dt><dd>darkness, movement in the tail</dd><dt>Ensemble</dt><dd>the pad: 0 is off</dd>
 <dt>T1</dt><dd>pad partials: Octave / Octave + fifth / Full</dd><dt>T2</dt><dd>low end in the tail</dd><dt>T3</dt><dd>pad bloom: Fast / Bloom / Slow</dd><dt>FS2</dt><dd>tap: Freeze · hold: Infinite</dd></dl>
@@ -255,6 +259,10 @@ footer{color:var(--dim);font-size:14px;margin:48px 0 32px;padding-top:14px;borde
 <dl><dt>Voice</dt><dd>Machine, Orchestra, Cellos, Violins, Pizzicato, Synth strings, Choir, Slow swell, Octave shimmer</dd><dt>Strings · Dry</dt><dd>levels (Strings 6.5 ≈ the dry guitar)</dd><dt>Attack</dt><dd>bow speed; noon is the voice's own</dd><dt>Ensemble · Tone</dt><dd>string-machine chorus, brightness</dd>
 <dt>T1</dt><dd>section: octave down / normal / up</dd><dt>T2</dt><dd>sustain: Natural / Bowed / Endless</dd><dt>T3</dt><dd>vibrato: off / light / deep</dd><dt>FS2</dt><dd>Freeze: hold the chord, play over it</dd></dl>
 <div class="try"><b>Try:</b> Orchestra, Bowed, Light vibrato, Dry 0, in stereo into the JC-120 with Reverb 3.</div></div>
+<div class="card"><h3>Nimbus</h3><p class="tag">Our take on a Cloudburst: your playing becomes a synth string section, swelling into a long modulated reverb. You choose the voice.</p>
+<dl><dt>Decay</dt><dd>small rooms (0.3 s) to 20 s</dd><dt>Mix</dt><dd>your guitar stays on top while the synth and cloud come in behind it (about −8 dB at noon); full is the effect alone</dd><dt>Pre-delay</dt><dd>0 to 500 ms</dd><dt>Tone</dt><dd>dark to bright</dd><dt>Mod</dt><dd>the strings' chorus and vibrato and the cloud's drift; above noon, faster and with a short chorus on the cloud</dd><dt>Voice</dt><dd>Machine, Orchestra, Cellos, Violins, Pizzicato, Synth strings, Choir, Slow swell, Octave shimmer</dd>
+<dt>Ensemble</dt><dd>off: plain reverb; mp: strings; forte: more strings, with a bass pad. Only notes held past half a second get padded: strum a chord, let it swell, then play over it with reverb only. The longer you hold a note, the more the strings swell. Every note leaves a sustained layer that fades over about three times the Decay time; a new note takes over.</dd><dt>Bass</dt><dd>the bass pad's voice: Cellos / Synth / Choir</dd><dt>Stereo</dt><dd>Mono / Stereo (strings spread) / Wide (a cloud per side)</dd><dt>FS2</dt><dd>tap: Freeze; hold: Infinite</dd></dl>
+<div class="try"><b>Try:</b> Choir, forte, Wide, Mix at noon, in stereo into the JC-120. Play a chord and let go.</div></div>
 <div class="card"><h3>Kawaii</h3><p class="tag">Your guitar sings: a bright synthetic voice follows single notes and sings a syllable per pick. Our own voice, no character or samples.</p>
 <dl><dt>Lyric</dt><dd>La, A i u e o, Do re mi, Na na, Sa ku ra, Hi ka ri, Ru ru, Oo wa, Ah</dd><dt>Voice · Dry</dt><dd>levels</dd><dt>Glide · Vibrato</dt><dd>portamento; singer's vibrato that grows in</dd><dt>Character</dt><dd>mature to cute</dd>
 <dt>T1</dt><dd>octave down / normal / up</dd><dt>T2</dt><dd>pitch: Free / Snap / Hard snap (robotic)</dd><dt>T3</dt><dd>new syllable: every pick / after a gap / vowels only</dd><dt>FS2</dt><dd>hold the note</dd></dl>
@@ -289,7 +297,7 @@ footer{color:var(--dim);font-size:14px;margin:48px 0 32px;padding-top:14px;borde
 <tr><td>Funk</td><td>Comp → Phaser</td><td>JC-120</td><td>Envelope phaser, a touch of JC chorus</td></tr>
 <tr><td>Surf</td><td>Tremolo (off)</td><td>Deluxe Reverb</td><td>The amp's spring reverb turned way up</td></tr>
 <tr><td>Ambient</td><td>Chorus → Stereo Delay → Ambient</td><td>JC-120, stereo</td><td>Dotted-eighth ping-pong, long reverb</td></tr>
-<tr><td>Shoegaze</td><td>Fuzz → Chorus → Stereo Delay → Ambient</td><td>AC10, stereo</td><td>Germanium fuzz behind a gate, dual-time repeats</td></tr>
+<tr><td>Shoegaze</td><td>Fuzz → Chorus → Stereo Delay → Ambient</td><td>JC-120, stereo</td><td>Germanium fuzz behind a gate, dual-time repeats</td></tr>
 <tr><td>Bass</td><td>Comp → Pegasus (off)</td><td>Bass rig</td><td>Opto comp; clean-blend drive to stomp</td></tr>
 </table></div>
 

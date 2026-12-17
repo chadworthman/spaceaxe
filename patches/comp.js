@@ -42,8 +42,9 @@ return {
     scR = 1 - TAU * [10, 100, 250][t[2]] / sr;
     tilt = (k[3] - 0.5) * 2;                                  // dark .. bright
     toneC = coef(2500);
-    // make-up gain: roughly what the gain computer takes off at the threshold, so Level is ~unity at noon
-    const makeup = Math.pow(10, (-thr * (1 - 1 / ratio)) * 0.7 / 20);
+    // make-up gain: what the gain computer takes off a typical playing level (detector at -16 dBFS), so Level is
+    // ~unity at noon. (Matching a 0 dBFS signal instead made it +15 dB too hot and pushed transients to full scale.)
+    const makeup = Math.pow(10, Math.max(0, -16 - thr) * (1 - 1 / ratio) / 20);
     level = k[4] * 2 * makeup;
     blend = k[5];
     return [engaged ? 1 : 0, engaged && grDb < -3 ? 1 : 0];
@@ -69,6 +70,9 @@ return {
     // tone: tilt around 2.5 kHz
     toneLp += toneC * (y - toneLp);
     y = toneLp + (y - toneLp) * (1 + tilt);
-    return y * level * (1 - blend) + x * blend;
+    y = y * level * (1 - blend) + x * blend;
+    // transients that beat the attack: a soft knee from -3 dBFS, so they round off instead of hitting the clamp
+    const m = y < 0 ? -y : y;
+    return m > 0.7 ? (y < 0 ? -1 : 1) * (0.7 + 0.3 * Math.tanh((m - 0.7) / 0.3)) : y;
   },
 };

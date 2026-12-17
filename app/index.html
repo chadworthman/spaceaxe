@@ -143,6 +143,7 @@ main{max-width:1720px;margin:0 auto;padding:12px 20px 40px}
 .slot{width:20px;height:40px;border-radius:10px;background:#1a1a1a;box-shadow:0 0 0 3px #c9c9c9 inset;position:relative}
 .lever{position:absolute;left:3px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9a9a9a);transition:top .08s}
 .tog .kl{min-height:2.4em}
+.tog .kl.tn{min-height:0}.tog .kv{margin-top:-4px}   /* a named switch: name, then its value, as on the knobs */
 .frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center}
 .led{width:12px;height:12px;border-radius:50%;margin:0 auto 8px;background:#4a1410;box-shadow:0 0 0 2px #0004}
 .led.on{background:var(--led);box-shadow:0 0 12px 3px #ff3b2faa,0 0 0 2px #0004}
@@ -654,6 +655,7 @@ h3.legend{font-size:15px}
         <option value="patches/delay.js">Delay</option>
         <option value="patches/stereo-delay.js">Stereo delay</option>
         <option value="patches/comp.js">Comp</option>
+        <option value="patches/reverb.js">Reverb</option>
         <option value="patches/ambient-reverb.js">Ambient reverb</option>
         <option value="patches/phaser.js">Phaser</option>
         <option value="patches/chorus.js">Chorus · vibrato · flange</option>
@@ -662,6 +664,7 @@ h3.legend{font-size:15px}
         <option value="patches/drawbar.js">Revival (organ)</option>
         <option value="patches/console.js">Parlour (keys)</option>
         <option value="patches/strings.js">Orchestrion (strings)</option>
+        <option value="patches/nimbus.js">Nimbus (bowed cloud)</option>
         <option value="patches/kawaii.js">Kawaii (singing)</option>
         <option value="patches/vinyl.js">Vinyl</option>
         <option value="patches/canon.js">Canon</option>
@@ -1031,12 +1034,15 @@ const PICK = [
   ['patches/drawbar.js', 'Polyphonic guitar-to-organ: nine drawbar voicings, key click, vibrato or rotary', ['#6b4a2b', '#4c341e']],
   ['patches/console.js', 'More organs and keys: tonewheel, prog, combo, shimmer, tape flutes, Clavioline', ['#5a3f6b', '#402c4c']],
   ['patches/strings.js', 'Polyphonic string machine and orchestra from your guitar, stereo ensemble, Freeze', ['#2f6b6b', '#214c4c']],
+  ['patches/nimbus.js', 'A bowed ambient cloud: the Orchestrion bows a long modulated reverb; pick the voice, up to 300 s, Freeze', ['#6f7fa6', '#4e5a78']],
   ['patches/kawaii.js', 'Your guitar sings: a bright synthetic voice, a syllable per pick', ['#c25b8f', '#8f3f68']],
   ['patches/vinyl.js', 'Crackle, hiss and wow that follow your playing, on a worn record', ['#3a3a3a', '#232323']],
   ['patches/canon.js', 'A harmony voice that plays your earlier notes against the one you play now', ['#3a8f6e', '#27654d']],
+  ['patches/reverb.js', 'Plain room, plate or hall: decay, tone, pre-delay, size and a touch of chorus', ['#7d8a35', '#5a6425']],
 ];
-const PCOL = { Pegasus: ['#c9a24a', '#9a7a2e'], Drive: ['#d4471f', '#a8350f'], Delay: ['#5f7486', '#43525f'], Comp: ['#5a5f9e', '#3f437a'], Fuzz: ['#3f7a4a', '#2b5a34'], 'Drive Delay': PICK[0][2], Ambient: PICK[1][2], Phaser: PICK[2][2], Chorus: PICK[3][2], Tremolo: PICK[4][2], Rotary: PICK[5][2], Canon: ['#3a8f6e', '#27654d'], 'Stereo Delay': ['#4f6f96', '#384f6c'], Herzog: ['#8a3b2e', '#62291f'], Drawbar: ['#6b4a2b', '#4c341e'], Console: ['#5a3f6b', '#402c4c'], Strings: ['#2f6b6b', '#214c4c'], Revival: ['#6b4a2b', '#4c341e'], Parlour: ['#5a3f6b', '#402c4c'], Orchestrion: ['#2f6b6b', '#214c4c'], Kawaii: ['#c25b8f', '#8f3f68'], Vinyl: ['#3a3a3a', '#232323'] };   // colour by pedal type
-const BUNDLED = { 'patches/pegasus.js': 'Pegasus', 'patches/delay.js': 'Delay', 'patches/comp.js': 'Comp', 'patches/fuzz.js': 'Fuzz', 'patches/ambient-reverb.js': 'Ambient reverb', 'patches/phaser.js': 'Phaser', 'patches/chorus.js': 'Chorus', 'patches/tremolo.js': 'Tremolo', 'patches/rotary.js': 'Rotary', 'patches/canon.js': 'Canon', 'patches/stereo-delay.js': 'Stereo Delay', 'patches/herzog.js': 'Herzog', 'patches/drawbar.js': 'Revival', 'patches/console.js': 'Parlour', 'patches/strings.js': 'Orchestrion', 'patches/kawaii.js': 'Kawaii', 'patches/vinyl.js': 'Vinyl' };
+const pickCol = (f) => (PICK.find((p) => p[0] === f) || [0, 0, ['#5f7486', '#43525f']])[2];   // by file: row numbers shift as pedals are added
+const PCOL = { Pegasus: ['#c9a24a', '#9a7a2e'], Drive: ['#d4471f', '#a8350f'], Delay: ['#5f7486', '#43525f'], Comp: ['#5a5f9e', '#3f437a'], Fuzz: ['#3f7a4a', '#2b5a34'], 'Drive Delay': pickCol('default'), Ambient: pickCol('patches/ambient-reverb.js'), Phaser: pickCol('patches/phaser.js'), Chorus: pickCol('patches/chorus.js'), Tremolo: pickCol('patches/tremolo.js'), Rotary: pickCol('patches/rotary.js'), Canon: ['#3a8f6e', '#27654d'], 'Stereo Delay': ['#4f6f96', '#384f6c'], Herzog: ['#8a3b2e', '#62291f'], Drawbar: ['#6b4a2b', '#4c341e'], Console: ['#5a3f6b', '#402c4c'], Strings: ['#2f6b6b', '#214c4c'], Revival: ['#6b4a2b', '#4c341e'], Parlour: ['#5a3f6b', '#402c4c'], Orchestrion: ['#2f6b6b', '#214c4c'], Nimbus: ['#6f7fa6', '#4e5a78'], Kawaii: ['#c25b8f', '#8f3f68'], Vinyl: ['#3a3a3a', '#232323'], Reverb: ['#7d8a35', '#5a6425'] };   // colour by pedal type
+const BUNDLED = { 'patches/pegasus.js': 'Pegasus', 'patches/delay.js': 'Delay', 'patches/comp.js': 'Comp', 'patches/fuzz.js': 'Fuzz', 'patches/reverb.js': 'Reverb', 'patches/ambient-reverb.js': 'Ambient reverb', 'patches/phaser.js': 'Phaser', 'patches/chorus.js': 'Chorus', 'patches/tremolo.js': 'Tremolo', 'patches/rotary.js': 'Rotary', 'patches/canon.js': 'Canon', 'patches/stereo-delay.js': 'Stereo Delay', 'patches/herzog.js': 'Herzog', 'patches/drawbar.js': 'Revival', 'patches/console.js': 'Parlour', 'patches/strings.js': 'Orchestrion', 'patches/nimbus.js': 'Nimbus', 'patches/kawaii.js': 'Kawaii', 'patches/vinyl.js': 'Vinyl' };
 let ctx = null, node = null, inGain = null, src = null, stream = null, fileBuf = null;
 
 // ---------- persistence ----------
@@ -1122,9 +1128,24 @@ function tipOf(c, kind, i) {
   return v ? ` title="${esc(v)}"` : '';
 }
 chain.forEach((c) => { c.labels = readLabels(c.code); });
-function kval(c, i, v) {                                       // knob readout: a step name, or 0..10
-  const st = c.labels && !c.labels.error && c.labels.steps && c.labels.steps[i];
-  return st ? st[Math.min(st.length - 1, Math.floor(v * st.length))] : (v * 10).toFixed(1);
+// knob readout: a step name, the patch's own units (labels.units[i] = [curve, min, max, unit], curve lin | sq | exp),
+// or 0..10
+function kval(c, i, v) {
+  const L = c.labels && !c.labels.error ? c.labels : null, st = L && L.steps && L.steps[i], u = L && L.units && L.units[i];
+  if (st) return st[Math.min(st.length - 1, Math.floor(v * st.length))];
+  if (Array.isArray(u) && u.length >= 3) {
+    const [cv, lo, hi, unit = ''] = u, x = cv === 'exp' && lo > 0 ? lo * Math.pow(hi / lo, v) : lo + (hi - lo) * (cv === 'sq' ? v * v : v);
+    return (x < 10 ? x.toFixed(1) : Math.round(x)) + (unit ? ' ' + unit : '');
+  }
+  return (v * 10).toFixed(1);
+}
+// a switch's name, shown with its value: labels.tnames[i], else the header's "T1  name: …" (short names only)
+function tname(c, i) {
+  const L = c.labels && !c.labels.error ? c.labels : null;
+  if (L && L.tnames && L.tnames[i]) return L.tnames[i];
+  const t = L && L.tips && L.tips.t && L.tips.t[i], m = t && t.match(/^([^:\n]{1,40}):/);
+  const n = m && m[1].replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  return n && n.length <= 18 ? n[0].toUpperCase() + n.slice(1) : '';
 }
 function lab(c, kind, i, j) {
   const L = c.labels && !c.labels.error ? c.labels : null;
@@ -1175,7 +1196,7 @@ function pedalHTML(c, s) {
   const knobs = c.k.map((v, i) =>
     `<div class="kw"${tipOf(c, 'k', i)}><div class="knob" role="slider" tabindex="0" data-i="${i}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v * 100)}" aria-label="${esc(pname(c, s) + ' ' + lab(c, 'k', i))}" style="--r:${-135 + v * 270}deg"></div><div class="kl">${esc(lab(c, 'k', i))}</div><div class="kv">${esc(kval(c, i, v))}</div></div>`).join('');
   const togs = c.t.map((v, i) =>
-    `<button class="tog" data-i="${i}"${tipOf(c, 't', i)} aria-label="Toggle ${i + 1}: ${esc(lab(c, 't', i, v))}"><div class="slot"><div class="lever" style="top:${[3, 13, 23][v]}px"></div></div><div class="kl">${esc(lab(c, 't', i, v))}</div></button>`).join('');
+    `<button class="tog" data-i="${i}"${tipOf(c, 't', i)} aria-label="Toggle ${i + 1}: ${esc(lab(c, 't', i, v))}"><div class="slot"><div class="lever" style="top:${[3, 13, 23][v]}px"></div></div>${tname(c, i) ? `<div class="kl tn">${esc(tname(c, i))}</div><div class="kv">${esc(lab(c, 't', i, v))}</div>` : `<div class="kl">${esc(lab(c, 't', i, v))}</div>`}</button>`).join('');
   const fsw = c.fs.map((v, i) =>
     `<div><div class="led" data-i="${i}"></div><button class="fs" data-i="${i}"${tipOf(c, 'fs', i)} aria-label="Footswitch ${i + 1}: ${esc(lab(c, 'fs', i))}"></button><div class="kl" style="margin-top:8px">${esc(lab(c, 'fs', i))}</div></div>`).join('');
   return `<div class="pslot${s === sel ? ' sel' : ''}" data-s="${s}">
@@ -1343,7 +1364,7 @@ chainEl.addEventListener('click', (e) => {
     const i = +tg.dataset.i, c = chain[s]; c.t[i] = (c.t[i] + 1) % 3;
     const v = c.t[i];
     tg.querySelector('.lever').style.top = [3, 13, 23][v] + 'px';
-    tg.querySelector('.kl').textContent = lab(c, 't', i, v);
+    (tg.querySelector('.kv') || tg.querySelector('.kl')).textContent = lab(c, 't', i, v);
     tg.setAttribute('aria-label', `Toggle ${i + 1}: ${lab(c, 't', i, v)}`);
     sendCtl(s);
   } else if (e.target.closest('.fs')) stomp(s, +e.target.closest('.fs').dataset.i);
@@ -1593,7 +1614,7 @@ $('lmauto').addEventListener('click', () => { BC.lauto = !BC.lauto; if (BC.lauto
 // and makeup brings the output to AUTO_OUT dB RMS (0 to +18 dB of makeup), whatever the level going in.
 // Auto limit: release follows the crest factor: picked notes (spiky) 30 ms, sustained chords 250 ms.
 const AUTO = { lvl: null, mk: 0, rel: 100, thr: -20 };
-const AUTO_OUT = -14;                                         // Comp Auto's output level, dB RMS: loud, with room for peaks
+const AUTO_OUT = -18;                                         // Comp Auto's output level, dB RMS. Clean playing peaks 15+ dB over its RMS: at -14 they hit the clip. Out makes it louder.
 function busAutoText() {                                      // put the knobs' manual values back when Auto goes off
   if (!BC.cauto) ['bcthr', 'bcatk', 'bcrel', 'bcmk'].forEach((k) => { const el = $('bcknobs').querySelector(`[data-v="${k}"]`); if (el) el.textContent = BCK[k][2](bcv(k)); });
   if (!BC.lauto) { const el = $('lmknobs').querySelector('[data-v="lmrel"]'); if (el) el.textContent = BCK.lmrel[2](bcv('lmrel')); }
@@ -1603,7 +1624,9 @@ function busAuto(inRms, outPk, outRms) {
   const t = ctx.currentTime, dB = (x) => 20 * Math.log10(x + 1e-9), txt = (box, k, v) => { const el = $(box).querySelector(`[data-v="${k}"]`); if (el) el.textContent = v; };
   if (BC.cauto && BC.on) {
     const li = dB(inRms);
-    if (li > -60) AUTO.lvl = AUTO.lvl == null ? li : AUTO.lvl + 0.04 * (li - AUTO.lvl);
+    // the playing level: follows you while you play, holds through tails and gaps (within 10 dB of it, or louder).
+    // Followed into a decaying tail, it dropped the threshold and raised makeup, and the tail bloomed back up.
+    if (li > -60 && (AUTO.lvl == null || li > AUTO.lvl - 10)) AUTO.lvl = AUTO.lvl == null ? li : AUTO.lvl + 0.04 * (li - AUTO.lvl);
     if (AUTO.lvl != null) AUTO.thr = Math.max(-40, Math.min(0, AUTO.lvl - 4));
     if (AUTO.lvl != null) AUTO.mk += 0.03 * (Math.max(0, Math.min(18, AUTO_OUT - AUTO.lvl - A.comp.reduction)) - AUTO.mk);   // reduction is ≤ 0
     A.comp.threshold.setTargetAtTime(AUTO.thr, t, 0.2); A.comp.attack.setTargetAtTime(0.01, t, 0.05); A.comp.release.setTargetAtTime(0.2, t, 0.05);
@@ -2053,12 +2076,12 @@ const RIGS = [
              ['patches/ambient-reverb.js', [0.72, 0.45, 0.25, 0.4, 0.3, 0.15], [0, 1, 1], [true, false]]],
     amp: { model: 'Clean · Roland JC-120', kn: { gain: 0.45, bass: 0.5, mid: 0.5, treble: 0.5, presence: 0.5 } },
     stereo: true, gate: { on: false } },
-  { name: 'Shoegaze', desc: 'Germanium fuzz behind a gate, a slow chorus, dual-time stereo repeats and a big reverb into a Vox',
+  { name: 'Shoegaze', desc: 'Germanium fuzz behind a gate, a slow chorus, dual-time stereo repeats and a big reverb into a clean JC-120',
     pedals: [['patches/fuzz.js', [0.4, 0.45, 0.45, 0.05, 0, 0.15], [1, 1, 1], [true, false]],
              ['patches/chorus.js', [0.25, 0.35, 0.4, 0.55, 0.35, 0.5], [1, 0, 0], [true, false]],
              ['patches/stereo-delay.js', [0.55, 0.35, 0.22, 0.4, 0.6, 0.2], [0, 1, 1], [true, false]],
              ['patches/ambient-reverb.js', [0.7, 0.4, 0.15, 0.4, 0.35, 0], [0, 1, 1], [true, false]]],
-    amp: { model: 'Chime · Vox AC10', kn: { gain: 0.4, bass: 0.45, mid: 0.45, treble: 0.45, presence: 0.45 } },
+    amp: { model: 'Clean · Roland JC-120', kn: { bass: 0.5, mid: 0.55, treble: 0.5, presence: 0.5 } },   // fuzz wants a clean amp: the AC10 capture is already crunchy, and fuzz into it turned to mush
     stereo: true, gate: { on: true, thr: 0.4, rel: 0.55 } },   // the fuzz lifts pickup hiss ~36 dB; the gate keeps it out of the tails
   { name: 'Bass', desc: 'Opto compression and a clean-blend drive ready to stomp, into a bass rig',
     pedals: [['patches/comp.js', [0.5, 0.4, 0.5, 0.5, 0.5, 0.3], [0, 0, 0], [true, false]],

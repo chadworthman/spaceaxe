@@ -73,7 +73,7 @@ return {
     xPrev = into;
     dLp += dLpC * (0.5 * (y0 + y1) - dLp);
     // sum with the clean path, then the mid hump, bass and active treble
-    let y = x * cleanG + dLp * 1.5;
+    let y = x * cleanG + dLp * 0.75;                          // drive path: about +3 dB over bypass at the defaults
     m1 += m1C * (y - m1); m2 += m2C * (y - m2);
     y += (m2 - m1) * hump;
     bsLp += bsC * (y - bsLp); y += bsLp * (bassG - 1);
