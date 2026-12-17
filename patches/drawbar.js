@@ -1,4 +1,4 @@
-// Drawbar: guitar-to-organ, polyphonic, in the spirit of the EHX B9 but our own algorithm.
+// Revival: guitar-to-organ, polyphonic, in the spirit of the EHX B9 but our own algorithm.
 // 48 complex resonators (60 Hz .. 5 kHz) give each band's phase. From that phase we rebuild drawbar
 // pipes: 16' is the band's phase halved (a clean sub-octave, sign kept continuous), 8' the phase itself,
 // 4' / 2' its square / 4th power, 5 1/3' and 2 2/3' the 3/2 and 3rd powers. Only a band that's a local
@@ -84,7 +84,7 @@ let first = true, engaged = true, fast = false, p1 = false, p2 = false;
 
 return {
   labels: {
-    name: "Drawbar",
+    name: "Revival",
     defaults: {
       k: [
         0,

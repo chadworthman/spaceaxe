@@ -21,9 +21,9 @@ const CONTROLS = (mod, click) => `//
 const PEDALS = [
   {
     file: 'patches/drawbar.js',
-    head: '// Drawbar: guitar-to-organ, polyphonic, in the spirit of the EHX B9 but our own algorithm.',
+    head: '// Revival: guitar-to-organ, polyphonic, in the spirit of the EHX B9 but our own algorithm.',
     mod: 'vibrato or rotary depth', click: 'key click and percussion',
-    labels: { name: 'Drawbar', t: [2, 0, 1] },
+    labels: { name: 'Revival', t: [2, 0, 1] },
     voices: [
       { n: 'Jazz', bars: [8, 8, 8, 0, 0, 0], perc: 3 },
       { n: 'Gospel', bars: [8, 8, 8, 8, 0, 8] },
@@ -38,10 +38,10 @@ const PEDALS = [
   },
   {
     file: 'patches/console.js',
-    head: '// Console: nine more organ and keyboard voices, in the spirit of the EHX C9 but our own algorithm.\n' +
+    head: '// Parlour: nine more organ and keyboard voices, in the spirit of the EHX C9 but our own algorithm.\n' +
       '// On Prog, Combo, Purple and Reed the Click knob brings in extra upper drawbars, not a click.',
     mod: 'vibrato or rotary depth', click: 'key click, or extra drawbars on some voices',
-    labels: { name: 'Console', t: [2, 0, 1] },
+    labels: { name: 'Parlour', t: [2, 0, 1] },
     voices: [
       { n: 'Tonewheel', bars: [8, 8, 8, 6, 0, 0], perc: 3 },
       { n: 'Prog', bars: [8, 8, 8, 8, 0, 0], xbars: [0, 0, 0, 0, 8, 8], drive: 0.35, gain: 0.7 },

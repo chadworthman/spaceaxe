@@ -1,4 +1,4 @@
-// Console: nine more organ and keyboard voices, in the spirit of the EHX C9 but our own algorithm.
+// Parlour: nine more organ and keyboard voices, in the spirit of the EHX C9 but our own algorithm.
 // On Prog, Combo, Purple and Reed the Click knob brings in extra upper drawbars, not a click.
 // 48 complex resonators (60 Hz .. 5 kHz) give each band's phase. From that phase we rebuild drawbar
 // pipes: 16' is the band's phase halved (a clean sub-octave, sign kept continuous), 8' the phase itself,
@@ -85,7 +85,7 @@ let first = true, engaged = true, fast = false, p1 = false, p2 = false;
 
 return {
   labels: {
-    name: "Console",
+    name: "Parlour",
     defaults: {
       k: [
         0,

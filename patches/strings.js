@@ -1,4 +1,4 @@
-// Strings: your guitar, bowed and played by a string section. In the spirit of the EHX STRING9, but it
+// Orchestrion: your guitar, bowed and played by a string section. In the spirit of the EHX STRING9, but it
 // doesn't synthesize anything: it reshapes the guitar itself, so chords stay exactly what you played.
 //  - Bow: each pick fades in (no pluck), and a leveller holds the note up as the string decays.
 //  - Section: grain pitch shifters add an octave down (cellos) and an octave up (violins).
@@ -141,7 +141,7 @@ function voiceSample(x) {
 
 return {
   labels: {
-    name: 'Strings',
+    name: 'Orchestrion',
     defaults: { k: [0, 0.65, 0, 0.5, 0.65, 0.45], t: [1, 1, 1] },
     knobs: ['Voice', 'Strings', 'Dry', 'Attack', 'Ensemble', 'Tone'],
     steps: { 0: VOICES.map((v) => v.n) },

@@ -385,6 +385,9 @@ h3.legend{font-size:15px}
 .ingrp{flex:1 1 430px;max-width:640px}
 .ingrp>.grp.col{gap:6px}
 .ingrp .inrow:last-child{min-height:30px}
+.fgrp{display:flex;align-items:center;gap:8px;min-width:0}
+#start{min-width:8.2em}                                        /* fits "Restart audio": the row doesn't shift when it changes */
+.ingrp>.grp.col>#status{flex:none;white-space:nowrap;max-height:none}   /* its own line under the faders */
 .fader{flex:0 1 150px;min-width:80px}
 @media(max-width:1439px){.fader{flex-basis:100px}}
 #status{flex:1 1 0;margin:0;min-width:0;max-width:none;white-space:normal;line-height:1.2;max-height:2.4em;text-wrap:pretty}
@@ -447,6 +450,7 @@ h3.legend{font-size:15px}
 @media(max-width:700px){
   .unit>.legend,.unit>.grp{flex:1 1 100%}
   .ingrp .inrow{flex-wrap:wrap}
+  .fgrp{flex:1 1 100%}
   .ingrp .inrow .vsel{order:9;flex:1 1 100%;max-width:none}
   .fader{flex:1 1 90px}
   #status{flex:1 1 100%}
@@ -533,11 +537,14 @@ h3.legend{font-size:15px}
         <button class="rbtn" id="recopen" aria-pressed="false" title="Recorder: dry and wet takes (R)"><i></i>Rec</button>
       </div>
       <div class="inrow">
-        <label class="eng" for="ing">Trim</label>
+        <span class="fgrp"><label class="eng" for="ing">Trim</label>
         <input type="range" class="fader" id="ing" min="0" max="4" step="0.01" value="1">
-        <span class="readout" id="ingv">0.0 dB</span>
-        <div id="status">Use headphones. Guitar into input 1; only channel 1 is processed.</div>
+        <span class="readout" id="ingv">0.0 dB</span></span>
+        <span class="fgrp" title="Output volume: after the comp, before the limiter. Louder without changing the tone, up to full scale."><label class="eng" for="ovol">Out</label>
+        <input type="range" class="fader" id="ovol" min="-24" max="18" step="0.5" value="0">
+        <span class="readout" id="ovolv">0.0 dB</span></span>
       </div>
+      <div id="status">Use headphones. Guitar into input 1; only channel 1 is processed.</div>
     </div>
     </div>
     <div class="grp sep meters mgrp">
@@ -652,9 +659,9 @@ h3.legend{font-size:15px}
         <option value="patches/chorus.js">Chorus · vibrato · flange</option>
         <option value="patches/tremolo.js">Tremolo</option>
         <option value="patches/rotary.js">Rotary</option>
-        <option value="patches/drawbar.js">Drawbar (organ)</option>
-        <option value="patches/console.js">Console (organ)</option>
-        <option value="patches/strings.js">Strings</option>
+        <option value="patches/drawbar.js">Revival (organ)</option>
+        <option value="patches/console.js">Parlour (keys)</option>
+        <option value="patches/strings.js">Orchestrion (strings)</option>
         <option value="patches/kawaii.js">Kawaii (singing)</option>
         <option value="patches/vinyl.js">Vinyl</option>
         <option value="patches/canon.js">Canon</option>
@@ -1028,8 +1035,8 @@ const PICK = [
   ['patches/vinyl.js', 'Crackle, hiss and wow that follow your playing, on a worn record', ['#3a3a3a', '#232323']],
   ['patches/canon.js', 'A harmony voice that plays your earlier notes against the one you play now', ['#3a8f6e', '#27654d']],
 ];
-const PCOL = { Pegasus: ['#c9a24a', '#9a7a2e'], Drive: ['#d4471f', '#a8350f'], Delay: ['#5f7486', '#43525f'], Comp: ['#5a5f9e', '#3f437a'], Fuzz: ['#3f7a4a', '#2b5a34'], 'Drive Delay': PICK[0][2], Ambient: PICK[1][2], Phaser: PICK[2][2], Chorus: PICK[3][2], Tremolo: PICK[4][2], Rotary: PICK[5][2], Canon: ['#3a8f6e', '#27654d'], 'Stereo Delay': ['#4f6f96', '#384f6c'], Herzog: ['#8a3b2e', '#62291f'], Drawbar: ['#6b4a2b', '#4c341e'], Console: ['#5a3f6b', '#402c4c'], Strings: ['#2f6b6b', '#214c4c'], Kawaii: ['#c25b8f', '#8f3f68'], Vinyl: ['#3a3a3a', '#232323'] };   // colour by pedal type
-const BUNDLED = { 'patches/pegasus.js': 'Pegasus', 'patches/delay.js': 'Delay', 'patches/comp.js': 'Comp', 'patches/fuzz.js': 'Fuzz', 'patches/ambient-reverb.js': 'Ambient reverb', 'patches/phaser.js': 'Phaser', 'patches/chorus.js': 'Chorus', 'patches/tremolo.js': 'Tremolo', 'patches/rotary.js': 'Rotary', 'patches/canon.js': 'Canon', 'patches/stereo-delay.js': 'Stereo Delay', 'patches/herzog.js': 'Herzog', 'patches/drawbar.js': 'Drawbar', 'patches/console.js': 'Console', 'patches/strings.js': 'Strings', 'patches/kawaii.js': 'Kawaii', 'patches/vinyl.js': 'Vinyl' };
+const PCOL = { Pegasus: ['#c9a24a', '#9a7a2e'], Drive: ['#d4471f', '#a8350f'], Delay: ['#5f7486', '#43525f'], Comp: ['#5a5f9e', '#3f437a'], Fuzz: ['#3f7a4a', '#2b5a34'], 'Drive Delay': PICK[0][2], Ambient: PICK[1][2], Phaser: PICK[2][2], Chorus: PICK[3][2], Tremolo: PICK[4][2], Rotary: PICK[5][2], Canon: ['#3a8f6e', '#27654d'], 'Stereo Delay': ['#4f6f96', '#384f6c'], Herzog: ['#8a3b2e', '#62291f'], Drawbar: ['#6b4a2b', '#4c341e'], Console: ['#5a3f6b', '#402c4c'], Strings: ['#2f6b6b', '#214c4c'], Revival: ['#6b4a2b', '#4c341e'], Parlour: ['#5a3f6b', '#402c4c'], Orchestrion: ['#2f6b6b', '#214c4c'], Kawaii: ['#c25b8f', '#8f3f68'], Vinyl: ['#3a3a3a', '#232323'] };   // colour by pedal type
+const BUNDLED = { 'patches/pegasus.js': 'Pegasus', 'patches/delay.js': 'Delay', 'patches/comp.js': 'Comp', 'patches/fuzz.js': 'Fuzz', 'patches/ambient-reverb.js': 'Ambient reverb', 'patches/phaser.js': 'Phaser', 'patches/chorus.js': 'Chorus', 'patches/tremolo.js': 'Tremolo', 'patches/rotary.js': 'Rotary', 'patches/canon.js': 'Canon', 'patches/stereo-delay.js': 'Stereo Delay', 'patches/herzog.js': 'Herzog', 'patches/drawbar.js': 'Revival', 'patches/console.js': 'Parlour', 'patches/strings.js': 'Orchestrion', 'patches/kawaii.js': 'Kawaii', 'patches/vinyl.js': 'Vinyl' };
 let ctx = null, node = null, inGain = null, src = null, stream = null, fileBuf = null;
 
 // ---------- persistence ----------
@@ -1491,6 +1498,10 @@ function softClip(ceil) {
   return new Float32Array(2049).map((_, i) => { const x = i / 1024 - 1, a = Math.abs(x); return a < kn ? x : Math.sign(x) * (kn + room * Math.tanh((a - kn) / room)); });
 }
 let clipFor = null;
+// Chrome's DynamicsCompressorNode adds its own makeup gain, (1 / gain at 0 dBFS)^0.6. Take it back out, so
+// Makeup (and Comp Auto's) is the only makeup: stacked, the two drove dense signals into the output clip.
+const ckMk = (thr, ratio) => 0.55 * -thr * (1 - 1 / ratio);   // 0.6 in the spec; 0.55 fits what Chrome measures with our 6 dB knee (±0.3 dB)
+const mkLin = (wantDb, thr, ratio) => Math.pow(10, (wantDb - ckMk(thr, ratio)) / 20);
 function applyBus() {
   store.set('hh.bcomp', JSON.stringify(BC));
   ledLabel($('bcon'), BC.on ? 'On' : 'Off'); $('bcon').setAttribute('aria-pressed', String(BC.on));
@@ -1504,12 +1515,13 @@ function applyBus() {
   c.ratio.setTargetAtTime(BC.on ? bcv('bcrat') : 1, t, 0.02);
   c.attack.setTargetAtTime(BC.cauto ? 0.01 : bcv('bcatk') / 1000, t, 0.02);
   c.release.setTargetAtTime(BC.cauto ? 0.2 : bcv('bcrel') / 1000, t, 0.02);
-  A.mk.gain.setTargetAtTime(BC.on ? Math.pow(10, (BC.cauto ? AUTO.mk : bcv('bcmk')) / 20) : 1, t, 0.03);
+  A.mk.gain.setTargetAtTime(BC.on ? mkLin(BC.cauto ? AUTO.mk : bcv('bcmk'), BC.cauto ? AUTO.thr : bcv('bcthr'), bcv('bcrat')) : 1, t, 0.03);
   const ceil = bcv('lmceil');
   l.threshold.setTargetAtTime(BC.lim ? ceil - 1 : 0, t, 0.01); l.ratio.setTargetAtTime(BC.lim ? 20 : 1, t, 0.01);
+  A.limMk.gain.setTargetAtTime(BC.lim ? mkLin(0, ceil - 1, 20) : 1, t, 0.01);
   l.release.setTargetAtTime((BC.lauto ? AUTO.rel : bcv('lmrel')) / 1000, t, 0.02);
   if (BC.lim && clipFor !== ceil) { A.clip.curve = softClip(ceil); clipFor = ceil; }   // catches the fast peaks the limiter lets through
-  if (!BC.lim) { A.clip.curve = null; clipFor = null; }
+  if (!BC.lim && clipFor !== 'off') { A.clip.curve = softClip(0); clipFor = 'off'; }   // limiter off: still no hard digital clip at the output
 }
 // amp knobs: [key, label, dB at 0, dB at 1]; noon is flat / unity
 const AK = [['gain', 'Gain', -18, 18], ['bass', 'Bass', -12, 12], ['mid', 'Middle', -12, 12], ['treble', 'Treble', -12, 12], ['presence', 'Presence', -9, 9], ['master', 'Master', -18, 18], ['res', 'Resonance', -9, 9]];
@@ -1578,9 +1590,10 @@ $('bcon').addEventListener('click', () => { BC.on = !BC.on; if (!BC.on) BC.cauto
 $('bcauto').addEventListener('click', () => { BC.cauto = !BC.cauto; if (BC.cauto) BC.on = true; AUTO.lvl = null; applyBus(); busAutoText(); });
 $('lmauto').addEventListener('click', () => { BC.lauto = !BC.lauto; if (BC.lauto) BC.lim = true; applyBus(); busAutoText(); });
 // Auto comp: threshold sits 4 dB under your playing level (silence ignored), attack 10 ms, release 200 ms,
-// and makeup follows the smoothed gain reduction, so the level out matches the level in.
+// and makeup brings the output to AUTO_OUT dB RMS (0 to +18 dB of makeup), whatever the level going in.
 // Auto limit: release follows the crest factor: picked notes (spiky) 30 ms, sustained chords 250 ms.
 const AUTO = { lvl: null, mk: 0, rel: 100, thr: -20 };
+const AUTO_OUT = -14;                                         // Comp Auto's output level, dB RMS: loud, with room for peaks
 function busAutoText() {                                      // put the knobs' manual values back when Auto goes off
   if (!BC.cauto) ['bcthr', 'bcatk', 'bcrel', 'bcmk'].forEach((k) => { const el = $('bcknobs').querySelector(`[data-v="${k}"]`); if (el) el.textContent = BCK[k][2](bcv(k)); });
   if (!BC.lauto) { const el = $('lmknobs').querySelector('[data-v="lmrel"]'); if (el) el.textContent = BCK.lmrel[2](bcv('lmrel')); }
@@ -1592,9 +1605,9 @@ function busAuto(inRms, outPk, outRms) {
     const li = dB(inRms);
     if (li > -60) AUTO.lvl = AUTO.lvl == null ? li : AUTO.lvl + 0.04 * (li - AUTO.lvl);
     if (AUTO.lvl != null) AUTO.thr = Math.max(-40, Math.min(0, AUTO.lvl - 4));
-    AUTO.mk += 0.03 * (Math.min(18, -A.comp.reduction * 0.9) - AUTO.mk);
+    if (AUTO.lvl != null) AUTO.mk += 0.03 * (Math.max(0, Math.min(18, AUTO_OUT - AUTO.lvl - A.comp.reduction)) - AUTO.mk);   // reduction is ≤ 0
     A.comp.threshold.setTargetAtTime(AUTO.thr, t, 0.2); A.comp.attack.setTargetAtTime(0.01, t, 0.05); A.comp.release.setTargetAtTime(0.2, t, 0.05);
-    A.mk.gain.setTargetAtTime(Math.pow(10, AUTO.mk / 20), t, 0.2);
+    A.mk.gain.setTargetAtTime(mkLin(AUTO.mk, AUTO.thr, bcv('bcrat')), t, 0.2);
     txt('bcknobs', 'bcthr', AUTO.thr.toFixed(0) + ' dB'); txt('bcknobs', 'bcatk', '10 ms'); txt('bcknobs', 'bcrel', '200 ms'); txt('bcknobs', 'bcmk', '+' + AUTO.mk.toFixed(1) + ' dB');
   }
   if (BC.lauto && BC.lim && outRms > 1e-4) {
@@ -1855,7 +1868,7 @@ async function setupAmp() {
   A.mk = ctx.createGain(); A.out.connect(A.comp); A.comp.connect(A.mk);
   A.lim = new DynamicsCompressorNode(ctx, { threshold: 0, ratio: 1, knee: 0, attack: 0.001, release: 0.06 });   // output limiter
   A.clip = new WaveShaperNode(ctx, { oversample: '2x' });
-  A.mk.connect(A.lim); A.lim.connect(A.clip); A.clip.connect(ctx.destination);
+  A.vol = new GainNode(ctx, { gain: Math.pow(10, +$('ovol').value / 20) }); A.limMk = ctx.createGain(); A.mk.connect(A.vol); A.vol.connect(A.lim); A.lim.connect(A.limMk); A.limMk.connect(A.clip); A.clip.connect(ctx.destination);
   applyBus();
   const sp = ctx.createChannelSplitter(2); A.clip.connect(sp);
   A.an = [0, 1].map((c) => { const an = ctx.createAnalyser(); an.fftSize = 1024; sp.connect(an, c); return an; });
@@ -2344,6 +2357,14 @@ document.addEventListener('pointerdown', function first(e) {
   if (!stream && !src) startLive();
 }, true);
 $('dev').addEventListener('change', () => { store.set('hh.dev', $('dev').value); if (ctx) startLive(); });
+// Out: plain output volume after the comp, before the limiter (which, with the soft clip, guards full scale)
+const ovolTxt = () => { const v = +$('ovol').value; $('ovolv').textContent = (v > 0 ? '+' : '') + v.toFixed(1) + ' dB'; };
+$('ovol').value = store.get('hh.ovol') || 0; ovolTxt();
+$('ovol').addEventListener('input', () => {
+  ovolTxt(); store.set('hh.ovol', $('ovol').value);
+  if (A.vol) A.vol.gain.setTargetAtTime(Math.pow(10, +$('ovol').value / 20), ctx.currentTime, 0.02);
+});
+$('ovol').addEventListener('dblclick', () => { $('ovol').value = 0; $('ovol').dispatchEvent(new Event('input')); });
 $('ing').addEventListener('input', () => {
   const v = +$('ing').value; $('ingv').textContent = db(v) + ' dB';
   if (inGain) inGain.gain.value = v;

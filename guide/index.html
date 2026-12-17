@@ -106,7 +106,7 @@ footer{color:var(--dim);font-size:14px;margin:48px 0 32px;padding-top:14px;borde
 <p class="sub">How the sound flows, left to right.</p>
 <div class="chain"><span>Guitar</span><i>→</i><span>Tuner</span><i>→</i><span>Gate</span><i>→</i><span>Pedals 1–4</span><i>→</i><span>Amp</span><i>→</i><span>Cab</span><i>→</i><span>Comp</span><i>→</i><span>Limit</span><i>→</i><span>Out</span></div>
 <ul class="tips">
-  <li><b>Pedal order:</b> note-tracking pedals first (Drawbar, Console, Kawaii, Canon), then compressor, drives, modulation, delay, reverb. Strings and Vinyl work anywhere; Strings sounds best first or after a light compressor.</li>
+  <li><b>Pedal order:</b> note-tracking pedals first (Revival, Parlour, Kawaii, Canon), then compressor, drives, modulation, delay, reverb. Orchestrion and Vinyl work anywhere; Orchestrion sounds best first or after a light compressor.</li>
   <li><b>Gate</b> sits before the pedals, so it cleans the guitar before a fuzz or high-gain amp multiplies the hiss. <b>Auto</b> sets the threshold 8 dB above your noise floor.</li>
   <li><b>Stereo:</b> the Mono/Stereo button adds a second amp on the right. Each pedal then gets L / Both / R. Stereo Delay and Strings spread across both amps only on Both.</li>
   <li><b>Recorder</b> (Rec or R) keeps the dry DI and the stereo output of every take. Re-amp loops the dry take back through the rig, so you can dial tones without playing.</li>
@@ -115,7 +115,7 @@ footer{color:var(--dim);font-size:14px;margin:48px 0 32px;padding-top:14px;borde
 <h2 id="input">Input and tuner</h2>
 <div class="grid">
 <div class="card"><h3>Input</h3><p class="tag">Where the guitar comes in.</p>
-<dl><dt>Start audio</dt><dd>opens the interface; press again to restart</dd><dt>Input menu</dt><dd>which device</dd><dt>Recording…</dt><dd>loop an audio file as the input</dd><dt>Live</dt><dd>back to the interface</dd><dt>Rec</dt><dd>opens the recorder</dd><dt>Trim</dt><dd>input gain, −∞ to +12 dB; aim for the In meter peaking around −12 dB</dd></dl></div>
+<dl><dt>Start audio</dt><dd>opens the interface; press again to restart</dd><dt>Input menu</dt><dd>which device</dd><dt>Recording…</dt><dd>loop an audio file as the input</dd><dt>Live</dt><dd>back to the interface</dd><dt>Rec</dt><dd>opens the recorder</dd><dt>Trim</dt><dd>input gain, −∞ to +12 dB; aim for the In meter peaking around −12 dB</dd><dt>Out</dt><dd>output volume, −24 to +18 dB, after the comp and before the limiter: louder without changing the tone, up to full scale; double-click for 0 dB</dd></dl></div>
 <div class="card"><h3>Strobe tuner</h3><p class="tag">On the chain input, before the gate and pedals.</p>
 <dl><dt>On / Off</dt><dd>also the T key</dd><dt>Mute</dt><dd>silences the output while tuning (on by default)</dd><dt>A4</dt><dd>reference pitch, 440 Hz by default</dd><dt>Display</dt><dd>note name and cents; the bands drift left when flat, right when sharp, and stand still in tune</dd></dl></div>
 </div>
@@ -137,7 +137,7 @@ footer{color:var(--dim);font-size:14px;margin:48px 0 32px;padding-top:14px;borde
 <div class="card"><h3>Gate</h3>
 <dl><dt>Threshold</dt><dd>−90 to −20 dB, with 6 dB hysteresis and a 40 ms hold</dd><dt>Release</dt><dd>10 ms to 1 s</dd><dt>Auto</dt><dd>tracks your noise floor and sits 8 dB above it; release 120 ms</dd><dt>LED</dt><dd>green open, red shut</dd></dl></div>
 <div class="card"><h3>Comp</h3>
-<dl><dt>Threshold · Ratio</dt><dd>−40 to 0 dB; 1:1 to 20:1</dd><dt>Attack · Release</dt><dd>0.1–100 ms; 20 ms–1 s</dd><dt>Makeup</dt><dd>0 to +18 dB</dd><dt>Auto</dt><dd>threshold 4 dB under your playing level, attack and release set for guitar, makeup matched to the level going in. Ratio stays yours.</dd><dt>GR</dt><dd>gain reduction, dB</dd></dl></div>
+<dl><dt>Threshold · Ratio</dt><dd>−40 to 0 dB; 1:1 to 20:1</dd><dt>Attack · Release</dt><dd>0.1–100 ms; 20 ms–1 s</dd><dt>Makeup</dt><dd>0 to +18 dB</dd><dt>Auto</dt><dd>threshold 4 dB under your playing level, attack and release set for guitar, makeup brings the output to −14 dB RMS. Ratio stays yours.</dd><dt>GR</dt><dd>gain reduction, dB</dd></dl></div>
 <div class="card"><h3>Limit and meters</h3>
 <dl><dt>Ceiling</dt><dd>−12 to 0 dB, then a soft clip just under it</dd><dt>Release</dt><dd>10–500 ms; Auto follows the playing (fast on picked notes, slow on chords)</dd><dt>Meters</dt><dd>In (the interface), Pedals (the chain's output), Out L and Out R (after the limiter)</dd></dl></div>
 </div>
@@ -223,7 +223,7 @@ footer{color:var(--dim);font-size:14px;margin:48px 0 32px;padding-top:14px;borde
 <div class="card"><h3>Rotary</h3><p class="tag">Spinning horn and drum, with real inertia.</p>
 <dl><dt>Slow · Fast</dt><dd>0.3–1.5 Hz and 4–8 Hz</dd><dt>Accel</dt><dd>how long the ramp takes</dd><dt>Balance · Drive</dt><dd>horn vs drum; preamp grit</dd>
 <dt>T1</dt><dd>mic: Close / Mid / Far</dd><dt>T2</dt><dd>tone: Dark / Normal / Bright</dd><dt>T3</dt><dd>slow: Chorale / Brake / fast horn</dd><dt>FS2</dt><dd>slow / fast</dd></dl>
-<div class="try"><b>Try:</b> after Drawbar or Console with their own mod off; or on guitar with Drive 3, Mic far.</div></div>
+<div class="try"><b>Try:</b> after Revival or Parlour with their own mod off; or on guitar with Drive 3, Mic far.</div></div>
 </div>
 
 <div class="grp">Delay and reverb</div>
@@ -244,14 +244,14 @@ footer{color:var(--dim);font-size:14px;margin:48px 0 32px;padding-top:14px;borde
 
 <div class="grp">Keys, strings and voice</div>
 <div class="grid">
-<div class="card"><h3>Drawbar</h3><p class="tag">Polyphonic guitar-to-organ, in the spirit of the EHX B9. Chords stay chords.</p>
+<div class="card"><h3>Revival</h3><p class="tag">Polyphonic guitar-to-organ, in the spirit of the EHX B9. Chords stay chords.</p>
 <dl><dt>Voice</dt><dd>Jazz, Gospel, Rock, Ballad, Flute, Combo, Bass + organ, Cathedral, Bells</dd><dt>Organ · Dry</dt><dd>levels (Organ 7 ≈ the dry guitar)</dd><dt>Mod · Click · Tone</dt><dd>vibrato or rotary depth, key click and percussion, brightness</dd>
 <dt>T1</dt><dd>Off / Vibrato / Rotary</dd><dt>T2</dt><dd>Organ (holds) / Follow (decays) / Swell</dd><dt>T3</dt><dd>octave down / normal / up</dd><dt>FS2</dt><dd>rotary slow / fast</dd></dl>
 <div class="try"><b>Try:</b> Jazz, Rotary, Click 4, into the JC-120. First in the chain; play cleanly, one chord at a time.</div></div>
-<div class="card"><h3>Console</h3><p class="tag">Nine more organs and keys, in the spirit of the EHX C9. Same engine as Drawbar.</p>
-<dl><dt>Voice</dt><dd>Tonewheel, Prog, Combo, Shimmer, Purple, Tape flutes, Blimp, Reed, Clavioline (mono lead)</dd><dt>Click</dt><dd>key click; on Prog, Combo, Purple and Reed it brings in extra upper drawbars</dd><dt>Others</dt><dd>as on Drawbar</dd></dl>
+<div class="card"><h3>Parlour</h3><p class="tag">Nine more organs and keys, in the spirit of the EHX C9. Same engine as Revival.</p>
+<dl><dt>Voice</dt><dd>Tonewheel, Prog, Combo, Shimmer, Purple, Tape flutes, Blimp, Reed, Clavioline (mono lead)</dd><dt>Click</dt><dd>key click; on Prog, Combo, Purple and Reed it brings in extra upper drawbars</dd><dt>Others</dt><dd>as on Revival</dd></dl>
 <div class="try"><b>Try:</b> Purple, Rotary fast, Click 6, into the JCM800: overdriven rock organ.</div></div>
-<div class="card"><h3>Strings</h3><p class="tag">Your guitar, bowed and played by a string section, in the spirit of the EHX STRING9. It reshapes your real playing, so chords stay exact.</p>
+<div class="card"><h3>Orchestrion</h3><p class="tag">Your guitar, bowed and played by a string section, in the spirit of the EHX STRING9. It reshapes your real playing, so chords stay exact.</p>
 <dl><dt>Voice</dt><dd>Machine, Orchestra, Cellos, Violins, Pizzicato, Synth strings, Choir, Slow swell, Octave shimmer</dd><dt>Strings · Dry</dt><dd>levels (Strings 6.5 ≈ the dry guitar)</dd><dt>Attack</dt><dd>bow speed; noon is the voice's own</dd><dt>Ensemble · Tone</dt><dd>string-machine chorus, brightness</dd>
 <dt>T1</dt><dd>section: octave down / normal / up</dd><dt>T2</dt><dd>sustain: Natural / Bowed / Endless</dd><dt>T3</dt><dd>vibrato: off / light / deep</dd><dt>FS2</dt><dd>Freeze: hold the chord, play over it</dd></dl>
 <div class="try"><b>Try:</b> Orchestra, Bowed, Light vibrato, Dry 0, in stereo into the JC-120 with Reverb 3.</div></div>
