@@ -47,7 +47,6 @@ header p{margin:0;color:var(--dim);max-width:62ch}
 .toast[hidden]{display:none}
 .dyb{display:flex;flex-direction:column;gap:6px}
 .aknobs .ak.auto .aknob{opacity:.55}
-.ak.ro .aknob{opacity:.55;cursor:default}.ak.ro .akv{opacity:.7}
 .aknobs .ak.auto .akv{color:var(--amber)}
 .recp{position:fixed;z-index:50;top:120px;right:24px;width:340px;max-width:calc(100vw - 16px);background:#262a2f;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 40px #0008;font-size:13px}
 .recp[hidden]{display:none}
@@ -1466,6 +1465,7 @@ try {
     if (Array.isArray(s.kn)) s.kn.forEach((k, i) => AMPS[i] && Object.assign(AMPS[i].kn, k));
     else if (s.kn) Object.assign(AMPS[0].kn, s.kn);
     else { AMPS[0].kn.gain = 0.5 + (+s.gainDb || 0) / 36; AMPS[0].kn.master = 0.5 + (+s.levelDb || 0) / 36; }
+    if (!s.g0) AMPS.forEach((a) => { a.autoLevel = 'cap'; });   // saved before captures ran at 0 dB in: their Master was set for the old Gain
   }
 } catch (e) {}
 const cur = () => AMPS[A.cur];
@@ -1523,13 +1523,13 @@ function knobHTML(id, label, v, val) {
 function bindKnobs(box, get, set) {
   let dr = null;
   const upd = (id, v) => { v = Math.min(1, Math.max(0, v)); set(id, v); const el = box.querySelector(`[data-k="${id}"]`); el.style.setProperty('--r', (-135 + v * 270) + 'deg'); el.setAttribute('aria-valuenow', Math.round(v * 100)); };
-  box.addEventListener('pointerdown', (e) => { const k = e.target.closest('.ak:not(.ro) .aknob'); if (!k) return; k.setPointerCapture(e.pointerId); dr = { id: k.dataset.k, y: e.clientY, v: get(k.dataset.k) }; });
+  box.addEventListener('pointerdown', (e) => { const k = e.target.closest('.aknob'); if (!k) return; k.setPointerCapture(e.pointerId); dr = { id: k.dataset.k, y: e.clientY, v: get(k.dataset.k) }; });
   box.addEventListener('pointermove', (e) => { if (dr) upd(dr.id, dr.v + (dr.y - e.clientY) / (e.shiftKey ? 800 : 200)); });
   box.addEventListener('pointerup', () => { dr = null; }); box.addEventListener('pointercancel', () => { dr = null; });
-  box.addEventListener('wheel', (e) => { const k = e.target.closest('.ak:not(.ro) .aknob'); if (!k) return; e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) - e.deltaY * 0.0015); }, { passive: false });
-  box.addEventListener('dblclick', (e) => { const k = e.target.closest('.ak:not(.ro) .aknob'); if (k) upd(k.dataset.k, 0.5); });
+  box.addEventListener('wheel', (e) => { const k = e.target.closest('.aknob'); if (!k) return; e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) - e.deltaY * 0.0015); }, { passive: false });
+  box.addEventListener('dblclick', (e) => { const k = e.target.closest('.aknob'); if (k) upd(k.dataset.k, 0.5); });
   box.addEventListener('keydown', (e) => {
-    const k = e.target.closest('.ak:not(.ro) .aknob'); if (!k) return;
+    const k = e.target.closest('.aknob'); if (!k) return;
     const st = e.shiftKey ? 0.1 : 0.01;
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) + st); }
     if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) - st); }
@@ -1546,16 +1546,16 @@ const ampFx = (a) => { const p = a.model && PRESETS.models.find((x) => x.name ==
 // a model with "panel" shows the real amp's knobs, in its order, read as its dial (0–10, or 1–10 on a Fender).
 // Tone-stack bands the real amp doesn't have stay flat.
 const ampPre = (a) => a.model && PRESETS.models.find((x) => x.name === a.model.name);
-const ampPanel = (a) => { const p = ampPre(a); return p && p.panel ? p.panel : AKG.map(([k, l]) => [k, l]).concat(ampFx(a).flatMap((f) => AFX[f] || [])); };
+const ampPanel = (a) => {
+  const p = ampPre(a), pan = p && p.panel ? p.panel : AKG.map(([k, l]) => [k, l]).concat(ampFx(a).flatMap((f) => AFX[f] || []));
+  if (!isCap(a)) return pan;
+  // a capture has no drive knob: it's one amp at one setting. Its Volume is the output level (Master).
+  const hasM = pan.some(([k]) => k === 'master');
+  return pan.flatMap(([k, l]) => k === 'gain' ? (hasM ? [] : [['master', 'Volume']]) : [[k, k === 'master' && !(p && p.panel) ? 'Volume' : l]]);
+};
 const akv = (a, k) => a.kn[k] ?? AKDEF[k] ?? (AFXK[k] ? 0 : 0.5);
-// A capture is one amp at one setting, so its drive knob can't turn: it shows the capture's gain rating
-// (the trainer's metadata.gain, 0 clean .. 1 saturated) and the model runs at 0 dB in. Built-ins keep a live Gain.
+// A capture is one amp at one setting: it runs at 0 dB in and has no drive knob (ampPanel). Built-ins keep Gain.
 const isCap = (a) => !!(a.model && !a.model.builtin);
-function capGain(a) {
-  const m = a.model; if (!m || m.builtin) return null;
-  if (m.cg === undefined) { try { const g = (JSON.parse(m.text).metadata || {}).gain; m.cg = typeof g === 'number' ? Math.max(0, Math.min(1, g)) : null; } catch (e) { m.cg = null; } }
-  return m.cg;
-}
 const akEff = (a, k) => { if (k === 'gain' && isCap(a)) return 0.5; const p = ampPre(a); return p && p.panel && !p.panel.some(([x]) => x === k) && k !== 'master' && k !== 'gain' ? 0.5 : akv(a, k); };
 function akShow(a, k) {
   const p = ampPre(a);
@@ -1565,11 +1565,7 @@ function akShow(a, k) {
 const akTxt = (a, k) => k === 'trspeed' ? trHz(akv(a, k)).toFixed(1) + ' Hz' : k === 'chspeed' ? chHz(a.kn[k] ?? 0.4).toFixed(1) + ' Hz' : AFXK[k] ? ((a.kn[k] || 0) < 0.01 ? 'Off' : Math.round(a.kn[k] * 100) + '%') : fmtDb(akDb(a, k));
 function renderAmpKnobs() {
   const a = cur();
-  $('aknobs').innerHTML = ampPanel(a).map(([k, l]) => {
-    if (k !== 'gain' || !isCap(a)) return knobHTML(k, l, akv(a, k), akShow(a, k));
-    const g = capGain(a), p = ampPre(a), [lo, hi] = (p && p.dial) || [0, 10];
-    return knobHTML(k, l, g ?? 0.5, g == null ? '–' : (lo + (hi - lo) * g).toFixed(1)).replace('class="ak"', 'class="ak ro" title="As captured: a capture is one amp at one setting. Gain rating from the model file."').replace('tabindex="0"', 'tabindex="-1" aria-readonly="true"');
-  }).join('');
+  $('aknobs').innerHTML = ampPanel(a).map(([k, l]) => knobHTML(k, l, akv(a, k), akShow(a, k))).join('');
 }
 renderAmpKnobs();
 function bcKnobs(box, keys) {
@@ -1705,7 +1701,7 @@ function springIr(c) {
   }
   return (springBuf = b);
 }
-function saveAmp() { store.set('hh.amp', JSON.stringify({ on: A.on, stereo: A.stereo, width: A.width, kn: AMPS.map((a) => a.kn) })); }
+function saveAmp() { store.set('hh.amp', JSON.stringify({ g0: 1, on: A.on, stereo: A.stereo, width: A.width, kn: AMPS.map((a) => a.kn) })); }
 function applyAmp() {
   if (!A.dry) return;
   const t = ctx.currentTime;
@@ -1798,6 +1794,7 @@ async function benchAmp(i) {
   const a = AMPS[i], m = a.model;
   if (!m || !A.NAM) return;
   const key = m.builtin ? 'builtin:' + m.builtin + ':' + a.kn.gain : m.name + ':' + m.text.length;
+  if (a.autoLevel === 'cap' && m.builtin) a.autoLevel = false;   // a built-in's Gain still works: keep its Master
   if (cpuCache[key] == null || a.autoLevel) {
     try {
       const sr = ctx.sampleRate, oc = new OfflineAudioContext(1, sr, sr);
@@ -2072,7 +2069,7 @@ function snapshot(name) {
   keepDraft();
   const known = (list, x) => list.some((p) => p.name === x.name);
   return {
-    app: 'spaceaxe', version: 1, name, savedAt: new Date().toISOString(),
+    app: 'spaceaxe', version: 1, g0: 1, name, savedAt: new Date().toISOString(),
     chain: chain.map((c) => ({ code: c.code, k: c.k, t: c.t, fs: c.fs, route: c.route })),
     amp: { on: A.on, stereo: A.stereo, width: A.width, amps: AMPS.map((a) => ({
       kn: a.kn,
@@ -2094,7 +2091,7 @@ async function applySnapshot(d) {
     for (let i = 0; i < 2; i++) {
       const a = AMPS[i], s = (d.amp.amps || [])[i] || {};
       if (s.kn) Object.assign(a.kn, s.kn);
-      a.autoLevel = false;                                   // the rig's own Master wins
+      a.autoLevel = d.g0 ? false : 'cap';                    // the rig's own Master wins, unless it was saved for the old capture Gain
       const m = s.model;
       if (!m) a.model = null;
       else {
@@ -2340,6 +2337,12 @@ async function listDevices() {
   } catch (e) {}
 }
 $('start').addEventListener('click', startLive);
+// the first click anywhere starts audio (browsers need a gesture). Once: a refused mic prompt isn't asked again.
+document.addEventListener('pointerdown', function first(e) {
+  if (e.target.closest('#start, #dev, label[for="file"]')) return;  // these start audio their own way
+  document.removeEventListener('pointerdown', first, true);
+  if (!stream && !src) startLive();
+}, true);
 $('dev').addEventListener('change', () => { store.set('hh.dev', $('dev').value); if (ctx) startLive(); });
 $('ing').addEventListener('input', () => {
   const v = +$('ing').value; $('ingv').textContent = db(v) + ' dB';

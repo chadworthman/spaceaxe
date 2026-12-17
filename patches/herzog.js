@@ -40,7 +40,7 @@ function nonlin(x) {                                          // one 2x-rate sam
     // grid conduction: positive peaks charge the cap and push stage 2 toward cutoff. As the note decays the
     // bias outlasts it, so only the peaks get through: the sputter. Rasp sets how far it pushes.
     shift += (vv > shift ? shC : shRel) * ((vv > 0 ? vv : 0) - shift);
-    const g2 = stages === 2 ? 24 : 6, bias = rasp * 0.9;
+    const g2 = stages === 2 ? 18 : 6, bias = rasp * 0.45;
     v = triode((vv - shift * block - bias) * g2) - triode(-bias * g2);
   }
   aa2 += aaC * (v - aa2);
@@ -65,7 +65,7 @@ return {
     drive = 0.6 + 40 * k[0] * k[0];
     tLpC = coef(1200 * Math.pow(8, k[1]));                   // 1.2 .. 9.6 kHz
     level = k[2] * k[2] * 4;
-    body = k[3]; rasp = k[4] * k[4]; blend = k[5]; block = 0.3 + 1.1 * k[4];
+    body = k[3]; rasp = k[4] * k[4]; blend = k[5]; block = 0.25 + 0.3 * k[4];
     stages = t[0]; bright = [0, 0.6, 1.6][t[1]]; sagAmt = [0, 0.35, 0.7][t[2]];
     boost = boostOn ? 2.5 : 1;
     return [engaged ? 1 : 0, engaged && boostOn ? 1 : 0];
