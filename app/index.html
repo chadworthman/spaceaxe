@@ -47,6 +47,7 @@ header p{margin:0;color:var(--dim);max-width:62ch}
 .toast[hidden]{display:none}
 .dyb{display:flex;flex-direction:column;gap:6px}
 .aknobs .ak.auto .aknob{opacity:.55}
+.ak.ro .aknob{opacity:.55;cursor:default}.ak.ro .akv{opacity:.7}
 .aknobs .ak.auto .akv{color:var(--amber)}
 .recp{position:fixed;z-index:50;top:120px;right:24px;width:340px;max-width:calc(100vw - 16px);background:#262a2f;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 40px #0008;font-size:13px}
 .recp[hidden]{display:none}
@@ -349,7 +350,7 @@ label.small{font-size:14px;color:var(--dim)}
 .mgrp{margin-left:auto}
 /* segmented LED meters */
 .grm{display:grid;grid-template-columns:auto;justify-items:center;gap:3px}
-.grm .readout{min-width:0;font-size:11px}
+.grm .readout{min-width:0;width:4ch;text-align:center;font-size:11px}
 .vbar{width:9px;height:42px;background:repeating-linear-gradient(180deg,#1f2427 0 3px,#0000 3px 4px);border-radius:1px;position:relative;overflow:hidden}
 .vbar i{position:absolute;top:0;left:0;right:0;height:0;background:#f2b33d;-webkit-mask:repeating-linear-gradient(180deg,#000 0 3px,#0000 3px 4px);mask:repeating-linear-gradient(180deg,#000 0 3px,#0000 3px 4px)}
 .rack .aknobs.g5{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 12px}
@@ -1522,13 +1523,13 @@ function knobHTML(id, label, v, val) {
 function bindKnobs(box, get, set) {
   let dr = null;
   const upd = (id, v) => { v = Math.min(1, Math.max(0, v)); set(id, v); const el = box.querySelector(`[data-k="${id}"]`); el.style.setProperty('--r', (-135 + v * 270) + 'deg'); el.setAttribute('aria-valuenow', Math.round(v * 100)); };
-  box.addEventListener('pointerdown', (e) => { const k = e.target.closest('.aknob'); if (!k) return; k.setPointerCapture(e.pointerId); dr = { id: k.dataset.k, y: e.clientY, v: get(k.dataset.k) }; });
+  box.addEventListener('pointerdown', (e) => { const k = e.target.closest('.ak:not(.ro) .aknob'); if (!k) return; k.setPointerCapture(e.pointerId); dr = { id: k.dataset.k, y: e.clientY, v: get(k.dataset.k) }; });
   box.addEventListener('pointermove', (e) => { if (dr) upd(dr.id, dr.v + (dr.y - e.clientY) / (e.shiftKey ? 800 : 200)); });
   box.addEventListener('pointerup', () => { dr = null; }); box.addEventListener('pointercancel', () => { dr = null; });
-  box.addEventListener('wheel', (e) => { const k = e.target.closest('.aknob'); if (!k) return; e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) - e.deltaY * 0.0015); }, { passive: false });
-  box.addEventListener('dblclick', (e) => { const k = e.target.closest('.aknob'); if (k) upd(k.dataset.k, 0.5); });
+  box.addEventListener('wheel', (e) => { const k = e.target.closest('.ak:not(.ro) .aknob'); if (!k) return; e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) - e.deltaY * 0.0015); }, { passive: false });
+  box.addEventListener('dblclick', (e) => { const k = e.target.closest('.ak:not(.ro) .aknob'); if (k) upd(k.dataset.k, 0.5); });
   box.addEventListener('keydown', (e) => {
-    const k = e.target.closest('.aknob'); if (!k) return;
+    const k = e.target.closest('.ak:not(.ro) .aknob'); if (!k) return;
     const st = e.shiftKey ? 0.1 : 0.01;
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) + st); }
     if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); upd(k.dataset.k, get(k.dataset.k) - st); }
@@ -1547,7 +1548,15 @@ const ampFx = (a) => { const p = a.model && PRESETS.models.find((x) => x.name ==
 const ampPre = (a) => a.model && PRESETS.models.find((x) => x.name === a.model.name);
 const ampPanel = (a) => { const p = ampPre(a); return p && p.panel ? p.panel : AKG.map(([k, l]) => [k, l]).concat(ampFx(a).flatMap((f) => AFX[f] || [])); };
 const akv = (a, k) => a.kn[k] ?? AKDEF[k] ?? (AFXK[k] ? 0 : 0.5);
-const akEff = (a, k) => { const p = ampPre(a); return p && p.panel && !p.panel.some(([x]) => x === k) && k !== 'master' && k !== 'gain' ? 0.5 : akv(a, k); };
+// A capture is one amp at one setting, so its drive knob can't turn: it shows the capture's gain rating
+// (the trainer's metadata.gain, 0 clean .. 1 saturated) and the model runs at 0 dB in. Built-ins keep a live Gain.
+const isCap = (a) => !!(a.model && !a.model.builtin);
+function capGain(a) {
+  const m = a.model; if (!m || m.builtin) return null;
+  if (m.cg === undefined) { try { const g = (JSON.parse(m.text).metadata || {}).gain; m.cg = typeof g === 'number' ? Math.max(0, Math.min(1, g)) : null; } catch (e) { m.cg = null; } }
+  return m.cg;
+}
+const akEff = (a, k) => { if (k === 'gain' && isCap(a)) return 0.5; const p = ampPre(a); return p && p.panel && !p.panel.some(([x]) => x === k) && k !== 'master' && k !== 'gain' ? 0.5 : akv(a, k); };
 function akShow(a, k) {
   const p = ampPre(a);
   if (p && p.panel) { const [lo, hi] = p.dial || [0, 10]; return (lo + (hi - lo) * akv(a, k)).toFixed(1); }
@@ -1556,7 +1565,11 @@ function akShow(a, k) {
 const akTxt = (a, k) => k === 'trspeed' ? trHz(akv(a, k)).toFixed(1) + ' Hz' : k === 'chspeed' ? chHz(a.kn[k] ?? 0.4).toFixed(1) + ' Hz' : AFXK[k] ? ((a.kn[k] || 0) < 0.01 ? 'Off' : Math.round(a.kn[k] * 100) + '%') : fmtDb(akDb(a, k));
 function renderAmpKnobs() {
   const a = cur();
-  $('aknobs').innerHTML = ampPanel(a).map(([k, l]) => knobHTML(k, l, akv(a, k), akShow(a, k))).join('');
+  $('aknobs').innerHTML = ampPanel(a).map(([k, l]) => {
+    if (k !== 'gain' || !isCap(a)) return knobHTML(k, l, akv(a, k), akShow(a, k));
+    const g = capGain(a), p = ampPre(a), [lo, hi] = (p && p.dial) || [0, 10];
+    return knobHTML(k, l, g ?? 0.5, g == null ? '–' : (lo + (hi - lo) * g).toFixed(1)).replace('class="ak"', 'class="ak ro" title="As captured: a capture is one amp at one setting. Gain rating from the model file."').replace('tabindex="0"', 'tabindex="-1" aria-readonly="true"');
+  }).join('');
 }
 renderAmpKnobs();
 function bcKnobs(box, keys) {
@@ -1858,8 +1871,8 @@ async function setupAmp() {
     meter(c ? 'mR' : 'mL', c ? 'mRt' : 'mLt', pk);
     if (c === 0) {                                          // gain reduction, comp and limiter, 0..12 dB
       const g1 = A.comp ? -A.comp.reduction : 0, g2 = A.lim ? -A.lim.reduction : 0;
-      $('bcgr').style.height = Math.min(100, g1 / 12 * 100) + '%'; $('bcgrt').textContent = g1.toFixed(1);
-      $('lmgr').style.height = Math.min(100, g2 / 12 * 100) + '%'; $('lmgrt').textContent = g2.toFixed(1);
+      $('bcgr').style.height = Math.min(100, g1 / 12 * 100) + '%'; $('bcgrt').textContent = Math.min(g1, 99.9).toFixed(1);
+      $('lmgr').style.height = Math.min(100, g2 / 12 * 100) + '%'; $('lmgrt').textContent = Math.min(g2, 99.9).toFixed(1);
     }
   }), 90);
   A.dry = ctx.createGain(); node.connect(A.dry); A.dry.connect(A.out); A.dry.gain.value = 1;

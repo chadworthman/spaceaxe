@@ -4,7 +4,7 @@
 // cap between stages whose bias shift makes the note sag and bloom when you dig in. Our own design.
 // Ports to DaisySP as one-pole filters + soft clippers; the clipping runs at 2x.
 //
-// Knobs  Drive · Tone · Level · Body (low end into stage 2) · Rasp (stage 2 bias: sputter, fizz) · Blend (dry)
+// Knobs  Drive · Tone · Level · Body (low end into stage 2) · Rasp (blocking: the note sputters and gates as it decays) · Blend (dry)
 // T1     stages: One (gritty preamp) / Two (the classic) / Hot (two, cranked into each other)
 // T2     voice: Dark / Normal / Bright (cathode bypass treble)
 // T3     sag: Off / Some / Lots (supply sag: softer attack, compressed sustain)
@@ -18,8 +18,8 @@ let drive = 20, level = 0.5, body = 0.5, rasp = 0, blend = 0, stages = 1, bright
 let hpX = 0, hpY = 0, hpR = 1 - TAU * 90 / sr;              // input coupling
 let bX = 0, bY = 0, bR = 1 - TAU * 160 / sr;                // cathode bypass shelf (Bright)
 let cX = 0, cY = 0, cR = 1 - TAU * 120 / sr;                // interstage coupling cap (Body)
-let shift = 0;                                               // the coupling cap's bias shift (blocking)
-const shC = coef2(6), shRel = coef2(1.5);
+let shift = 0, block = 0.35;                                 // the coupling cap's bias shift (blocking)
+const shC = coef2(400), shRel = coef2(3);                     // grid conduction charges it fast; it bleeds off slowly
 let aa1 = 0, aa2 = 0, aaC = coef2(10000);
 let xPrev = 0, dcX = 0, dcY = 0, dcR = 1 - TAU * 12 / sr;
 let tLp = 0, tLpC = coef(3000), tLp2 = 0;
@@ -37,9 +37,11 @@ function nonlin(x) {                                          // one 2x-rate sam
   if (stages > 0) {
     const c = v - cX + cR * cY; cX = v; cY = c;              // coupling cap: Body sets how much low end passes
     const vv = c * (1 + body) + (v - c) * body * 0.6;
-    const a = vv < 0 ? -vv : vv;                             // big signals charge the cap: the bias shifts
-    shift += (a > shift ? shC : shRel) * (a - shift);
-    v = triode((vv - shift * 0.35 - rasp * 0.6) * (stages === 2 ? 14 : 6)) - triode(-rasp * 0.6 * (stages === 2 ? 14 : 6));
+    // grid conduction: positive peaks charge the cap and push stage 2 toward cutoff. As the note decays the
+    // bias outlasts it, so only the peaks get through: the sputter. Rasp sets how far it pushes.
+    shift += (vv > shift ? shC : shRel) * ((vv > 0 ? vv : 0) - shift);
+    const g2 = stages === 2 ? 24 : 6, bias = rasp * 0.9;
+    v = triode((vv - shift * block - bias) * g2) - triode(-bias * g2);
   }
   aa2 += aaC * (v - aa2);
   return aa2;
@@ -63,7 +65,7 @@ return {
     drive = 0.6 + 40 * k[0] * k[0];
     tLpC = coef(1200 * Math.pow(8, k[1]));                   // 1.2 .. 9.6 kHz
     level = k[2] * k[2] * 4;
-    body = k[3]; rasp = k[4] * k[4]; blend = k[5];
+    body = k[3]; rasp = k[4] * k[4]; blend = k[5]; block = 0.3 + 1.1 * k[4];
     stages = t[0]; bright = [0, 0.6, 1.6][t[1]]; sagAmt = [0, 0.35, 0.7][t[2]];
     boost = boostOn ? 2.5 : 1;
     return [engaged ? 1 : 0, engaged && boostOn ? 1 : 0];
