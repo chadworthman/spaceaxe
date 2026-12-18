@@ -36,7 +36,10 @@ const knee = (y) => { const m = y < 0 ? -y : y; return m > 0.7 ? (y < 0 ? -1 : 1
 
 // the bass pad hears only the low end (two poles at 240 Hz), so it bows the bass strings, and its output is kept
 // to the bass (two poles at 350 Hz; the cello body adds top), with make-up for what the filters take off
-const bC = 1 - Math.exp(-TAU * 240 / sr), oC = 1 - Math.exp(-TAU * 350 / sr), BMK = 1.9;
+// (240 Hz in, 350 out heard only your low strings, and the pad was mostly an octave below them, which a guitar cab
+// barely plays: Tone right of noon did nothing; left jumped +8 dB on chords and lost notes above the open G)
+const BIN = 400, BOUT = 500;
+const bC = 1 - Math.exp(-TAU * BIN / sr), oC = 1 - Math.exp(-TAU * BOUT / sr), BMK = 1.9;
 let bi1 = 0, bi2 = 0, bo1 = 0, bo2 = 0, bp1 = 0, bp2 = 0;
 const lowIn = (v) => { bi1 += bC * (v - bi1); bi2 += bC * (bi1 - bi2); return bi2; };
 const lowOutL = (v) => { bo1 += oC * (v - bo1); bo2 += oC * (bo1 - bo2); return bo2 * BMK; };
@@ -130,11 +133,11 @@ return {
     kR[2] = Math.min(1, k[2] + 0.03);
     // Tone and Mod: noon is the chain's own settings; Mod goes stronger above it (depth and speed together)
     const tone = k[3], m = k[4];
-    // Tone balances the strings against the bass pad: both full at noon. Down, the strings fade and the bass pad comes
-    // up to +14 dB (it carries only your low strings, 20 dB under the strings at equal gain); up, the bass pad fades.
+    // Tone balances the strings against the bass pad: both present at noon (the pad at 2x, +6 dB). Left, the strings fade
+    // and the bass pad comes up another 6 dB; right, the bass pad fades out and the strings stay.
     // Brightness stays at the chain's.
     balS = tone < 0.5 ? 2 * tone : 1;
-    balB = tone > 0.5 ? 2 * (1 - tone) : 1 + 4 * (1 - 2 * tone);
+    balB = 2 * (tone > 0.5 ? 2 * (1 - tone) : 1 + (1 - 2 * tone));
     kA[3] = 0.5; kS[5] = 0.45; kB[5] = 0.2;
     kA[4] = 0.8 * m;                                             // the tank's drift
     // strings: ensemble chorus, vibrato (Light at noon), LFO speed. Above noon the chorus deepens only a little (its

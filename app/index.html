@@ -532,6 +532,7 @@ h3.legend{font-size:15px}
       <div class="inrow">
         <button class="rbtn pri" id="start"><i></i>Start audio</button>
         <select class="vsel" id="dev" aria-label="Input device"><option value="">Default input</option></select>
+        <select class="vsel" id="ch" aria-label="Input channel" title="Which input of the interface to play through" hidden></select>
         <label class="rbtn" for="file" title="Loop a recording of dry guitar (a DI track) instead of playing live">Recording…</label>
         <input type="file" id="file" accept="audio/*" hidden>
         <button class="rbtn" id="live" hidden title="Back to the live input">Live</button>
@@ -1043,7 +1044,7 @@ const PICK = [
 const pickCol = (f) => (PICK.find((p) => p[0] === f) || [0, 0, ['#5f7486', '#43525f']])[2];   // by file: row numbers shift as pedals are added
 const PCOL = { Pegasus: ['#c9a24a', '#9a7a2e'], Drive: ['#d4471f', '#a8350f'], Delay: ['#5f7486', '#43525f'], Comp: ['#5a5f9e', '#3f437a'], Fuzz: ['#3f7a4a', '#2b5a34'], 'Drive Delay': pickCol('default'), Ambient: pickCol('patches/ambient-reverb.js'), Phaser: pickCol('patches/phaser.js'), Chorus: pickCol('patches/chorus.js'), Tremolo: pickCol('patches/tremolo.js'), Rotary: pickCol('patches/rotary.js'), Canon: ['#3a8f6e', '#27654d'], 'Stereo Delay': ['#4f6f96', '#384f6c'], Herzog: ['#8a3b2e', '#62291f'], Drawbar: ['#6b4a2b', '#4c341e'], Console: ['#5a3f6b', '#402c4c'], Strings: ['#2f6b6b', '#214c4c'], Revival: ['#6b4a2b', '#4c341e'], Parlour: ['#5a3f6b', '#402c4c'], Orchestrion: ['#2f6b6b', '#214c4c'], Nimbus: ['#6f7fa6', '#4e5a78'], Kawaii: ['#c25b8f', '#8f3f68'], Vinyl: ['#3a3a3a', '#232323'], Reverb: ['#7d8a35', '#5a6425'] };   // colour by pedal type
 const BUNDLED = { 'patches/pegasus.js': 'Pegasus', 'patches/delay.js': 'Delay', 'patches/comp.js': 'Comp', 'patches/fuzz.js': 'Fuzz', 'patches/reverb.js': 'Reverb', 'patches/ambient-reverb.js': 'Ambient reverb', 'patches/phaser.js': 'Phaser', 'patches/chorus.js': 'Chorus', 'patches/tremolo.js': 'Tremolo', 'patches/rotary.js': 'Rotary', 'patches/canon.js': 'Canon', 'patches/stereo-delay.js': 'Stereo Delay', 'patches/herzog.js': 'Herzog', 'patches/drawbar.js': 'Revival', 'patches/console.js': 'Parlour', 'patches/strings.js': 'Orchestrion', 'patches/nimbus.js': 'Nimbus', 'patches/kawaii.js': 'Kawaii', 'patches/vinyl.js': 'Vinyl' };
-let ctx = null, node = null, inGain = null, src = null, stream = null, fileBuf = null;
+let ctx = null, node = null, inGain = null, src = null, stream = null, fileBuf = null, chSplit = null;
 
 // ---------- persistence ----------
 const store = {
@@ -2340,6 +2341,20 @@ const cpuS = [];                                             // smoothed; the wo
 function disconnectSrc() {
   if (REC.reamp) { REC.reamp = 0; renderTakes(); }
   if (src) { try { src.stop && src.stop(); } catch (e) {} src.disconnect(); src = null; }
+  if (chSplit) { chSplit.disconnect(); chSplit = null; }
+}
+// Input channel: the stream opens with every channel the interface offers; a splitter hands the chosen one to the rig
+function routeCh() {
+  if (!chSplit) return;
+  chSplit.disconnect();
+  const n = chSplit.numberOfOutputs, c = Math.min(n - 1, Math.max(0, +$('ch').value || 0));
+  chSplit.connect(inGain, c, 0);
+}
+function listCh(n) {
+  const el = $('ch'), want = +(store.get('hh.ch') || 0);
+  el.innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i}">In ${i + 1}</option>`).join('');
+  el.value = String(Math.min(n - 1, want));
+  el.hidden = n < 2;
 }
 async function startLive() {
   try {
@@ -2349,9 +2364,13 @@ async function startLive() {
     stream = await navigator.mediaDevices.getUserMedia({ audio: {
       deviceId: id ? { exact: id } : undefined,
       echoCancellation: false, noiseSuppression: false, autoGainControl: false, latency: 0,
+      channelCount: { ideal: 32 },                          // every input the interface has, not just the first pair
     } });
     disconnectSrc();
-    src = ctx.createMediaStreamSource(stream); src.connect(inGain);
+    const t0 = stream.getAudioTracks()[0], nch = Math.max(1, (t0 && t0.getSettings().channelCount) || 1);
+    src = ctx.createMediaStreamSource(stream);
+    chSplit = ctx.createChannelSplitter(nch); src.connect(chSplit);
+    listCh(nch); routeCh();
     await listDevices();
     const lat = ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000;
     const tr = stream.getAudioTracks()[0];
@@ -2375,11 +2394,12 @@ async function listDevices() {
 $('start').addEventListener('click', startLive);
 // the first click anywhere starts audio (browsers need a gesture). Once: a refused mic prompt isn't asked again.
 document.addEventListener('pointerdown', function first(e) {
-  if (e.target.closest('#start, #dev, label[for="file"]')) return;  // these start audio their own way
+  if (e.target.closest('#start, #dev, #ch, label[for="file"]')) return;  // these start audio their own way
   document.removeEventListener('pointerdown', first, true);
   if (!stream && !src) startLive();
 }, true);
 $('dev').addEventListener('change', () => { store.set('hh.dev', $('dev').value); if (ctx) startLive(); });
+$('ch').addEventListener('change', () => { store.set('hh.ch', $('ch').value); routeCh(); });
 // Out: plain output volume after the comp, before the limiter (which, with the soft clip, guards full scale)
 const ovolTxt = () => { const v = +$('ovol').value; $('ovolv').textContent = (v > 0 ? '+' : '') + v.toFixed(1) + ' dB'; };
 $('ovol').value = store.get('hh.ovol') || 0; ovolTxt();
@@ -2406,7 +2426,7 @@ function loopBuffer(buf, name) {
   disconnectSrc();
   if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
   src = ctx.createBufferSource(); src.buffer = fileBuf; src.loop = true;
-  src.connect(inGain); src.start();
+  src.connect(inGain); src.start(); $('ch').hidden = true;
   $('status').textContent = `Looping ${name} (${fileBuf.duration.toFixed(1)} s). Channel 1 only.`;
   $('live').hidden = false;
 }
